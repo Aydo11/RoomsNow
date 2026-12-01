@@ -119,6 +119,14 @@ export function MembershipBoosts({
       </div>
 
       {result && <p className="mt-4 text-[14px] text-ink-soft" role="status">{result}</p>}
+
+      <div className="mt-5 flex flex-wrap items-center justify-between gap-3 rounded-[12px] border border-pine/30 bg-pine-light/40 p-4">
+        <span className="min-w-0">
+          <span className="block text-[14.5px] font-semibold text-ink">Never re-buy: always-on visibility</span>
+          <span className="block text-[13px] text-ink-soft">Keep an advert sponsored for £59/month, or get 30 boosts every month for £79.</span>
+        </span>
+        <Link href="/provider/pro-services#visibility" className="btn-secondary">See monthly plans</Link>
+      </div>
     </div>
   );
 }
