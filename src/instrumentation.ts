@@ -18,6 +18,8 @@ export async function register() {
     scheduleListingFreshnessCheck();
     const { scheduleInsuranceExpiryCheck } = await import("./lib/verification-expiry");
     scheduleInsuranceExpiryCheck();
+    const { scheduleMembershipExpiryReminders } = await import("./lib/membership-expiry");
+    scheduleMembershipExpiryReminders();
     const { scheduleResponseTimeRefresh } = await import("./lib/response-time");
     scheduleResponseTimeRefresh();
     const { scheduleRequestChasers } = await import("./lib/request-chasers");
