@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { db } from "@/lib/db";
 import { requireCompany } from "@/lib/rbac";
 import { billingAvailable, billingIsLive, boostAllowance, planLimits } from "@/lib/billing";
@@ -84,6 +85,14 @@ export default async function MembershipPage({ searchParams }: { searchParams: P
           value={`${limits.used.listings} / ${limit(limits.membership.maxListings)}`}
         />
         <StatCard className="col-span-2 sm:col-span-1" label="Rooms" value={`${limits.used.rooms} / ${limit(limits.membership.maxRooms)}`} />
+      </div>
+
+      <div className="card mt-5 flex flex-wrap items-center justify-between gap-3 p-5">
+        <span className="min-w-0">
+          <span className="block text-[15px] font-semibold text-ink">{limits.enterprise ? "Enterprise is on: unlimited adverts and staff" : "Need more than Business? Enterprise, £599/month"}</span>
+          <span className="block text-[13.5px] text-ink-soft">{limits.enterprise ? "Your account manager is there to help. Manage it in Pro Services." : "Unlimited adverts and staff, a named account manager and priority referral matching."}</span>
+        </span>
+        <Link href="/provider/pro-services#enterprise" className={limits.enterprise ? "btn-secondary" : "btn-primary"}>{limits.enterprise ? "Pro Services" : "See Enterprise"}</Link>
       </div>
 
       <section className="mt-8">
