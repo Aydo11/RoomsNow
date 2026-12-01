@@ -6,7 +6,7 @@ import { stripe, stripeCustomer } from "./billing";
 import { cataloguePriceId, type CataloguePlan } from "./stripe-catalogue";
 import { money } from "./format";
 import { sendEmail } from "./notify";
-import { PRO_BUYABLES, PRO_SERVICES, hourlyCharge, proBuyable, type ProBuyable } from "./pro-services";
+import { PRO_BUYABLES, PRO_SERVICES, TRANSLATION_HOURLY_RATE, hourlyCharge, proBuyable, type ProBuyable } from "./pro-services";
 
 /**
  * Card payments for Pro Services. Every item is a real Stripe product, found
@@ -36,10 +36,22 @@ export function expertHoursPlan(perHour: number): CataloguePlan {
   };
 }
 
+export const TRANSLATION_HOURS_KEY = "pro_translation_hours";
+
+export function translationHoursPlan(): CataloguePlan {
+  return {
+    key: TRANSLATION_HOURS_KEY,
+    name: "RoomsNow Pro Services: Translation hours",
+    description: "Written translation or interpreting by phone or video for your residents. Priced per hour, plus VAT.",
+    unitAmount: TRANSLATION_HOURLY_RATE,
+    once: true,
+  };
+}
+
 /** Makes sure every Pro Services product and price exists in the connected Stripe account. */
 export async function syncProCatalogue(hourlyRates: number[]) {
   const client = stripe();
-  const plans = [...PRO_BUYABLES.map(proCataloguePlan), ...[...new Set(hourlyRates.flatMap((r) => [hourlyCharge(r, false), hourlyCharge(r, true)]))].map(expertHoursPlan)];
+  const plans = [...PRO_BUYABLES.map(proCataloguePlan), translationHoursPlan(), ...[...new Set(hourlyRates.flatMap((r) => [hourlyCharge(r, false), hourlyCharge(r, true)]))].map(expertHoursPlan)];
   for (const plan of plans) await cataloguePriceId(client, plan);
   return plans.length;
 }
@@ -47,7 +59,7 @@ export async function syncProCatalogue(hourlyRates: number[]) {
 type Start = { companyId: string; userId: string; successUrl: string; cancelUrl: string };
 
 /** Stripe Checkout for one Pro Services item, or for hours of expert time. */
-export async function startProCheckout(params: Start & ({ item: string } | { hours: number; perHour: number; expertId?: string; expertName?: string })) {
+export async function startProCheckout(params: Start & ({ item: string; listingId?: string; listingTitle?: string } | { hours: number; perHour: number; expertId?: string; expertName?: string } | { translationHours: number })) {
   const client = stripe();
   const customer = await stripeCustomer(params.companyId);
   let price: string;
@@ -60,8 +72,13 @@ export async function startProCheckout(params: Start & ({ item: string } | { hou
     if (!item) throw new Error("That Pro Services item isn't available.");
     price = await cataloguePriceId(client, proCataloguePlan(item));
     mode = item.mode;
-    label = item.label;
+    label = "listingTitle" in params && params.listingTitle ? `${item.label}: ${params.listingTitle}` : item.label;
     service = item.service;
+  } else if ("translationHours" in params) {
+    price = await cataloguePriceId(client, translationHoursPlan());
+    quantity = params.translationHours;
+    label = `Translation, ${params.translationHours} hour${params.translationHours === 1 ? "" : "s"}`;
+    service = "TRANSLATION";
   } else {
     price = await cataloguePriceId(client, expertHoursPlan(params.perHour));
     quantity = params.hours;
@@ -74,8 +91,9 @@ export async function startProCheckout(params: Start & ({ item: string } | { hou
     userId: params.userId,
     service,
     label,
-    item: "item" in params ? params.item : ONE_OFF_HOURS_KEY,
-    hours: "hours" in params ? String(params.hours) : "",
+    item: "item" in params ? params.item : "translationHours" in params ? TRANSLATION_HOURS_KEY : ONE_OFF_HOURS_KEY,
+    hours: "hours" in params ? String(params.hours) : "translationHours" in params ? String(params.translationHours) : "",
+    listingId: "item" in params ? params.listingId ?? "" : "",
     expertId: "expertId" in params ? params.expertId ?? "" : "",
     expertName: "expertName" in params ? params.expertName ?? "" : "",
   };
