@@ -18,7 +18,7 @@ export type ProService = {
   nextSteps: string[];
 };
 
-export const PRO_SERVICE_KEYS = ["CRM", "BESPOKE_CRM", "WEBSITE", "EXPERT"] as const;
+export const PRO_SERVICE_KEYS = ["CRM", "BESPOKE_CRM", "WEBSITE", "EXPERT", "ENTERPRISE", "MANAGED", "VISIBILITY", "COMPLIANCE", "TRANSLATION"] as const;
 export type ProServiceKey = (typeof PRO_SERVICE_KEYS)[number];
 export const isProServiceKey = (v: unknown): v is ProServiceKey => typeof v === "string" && (PRO_SERVICE_KEYS as readonly string[]).includes(v);
 
@@ -140,6 +140,114 @@ export const PRO_SERVICES: Record<ProServiceKey, ProService> = {
       "Pay to confirm and we'll set up your first call or WhatsApp line.",
     ],
   },
+  ENTERPRISE: {
+    key: "ENTERPRISE",
+    name: "Enterprise account",
+    headline: "No advert or staff limits, and a named account manager",
+    helps: "For groups and larger providers who've outgrown Business. Your adverts and staff accounts are unlimited, a named RoomsNow account manager looks after you, and your adverts are matched to suitable referrals first.",
+    outcomes: [
+      "Unlimited live adverts and staff accounts, switched on as soon as you pay.",
+      "A named account manager and a monthly review of your enquiries and referrals.",
+      "Your adverts put forward first when referrers ask us for a match.",
+    ],
+    prices: [
+      { label: "Enterprise", price: "£599/month", detail: "One company.", includes: ["Unlimited adverts and staff accounts", "Named account manager", "Priority referral matching", "Monthly performance review call", "Same-day support, Monday to Friday"], popular: true },
+      { label: "Enterprise Group", price: "£899/month", detail: "Up to 5 companies in your group.", includes: ["Everything in Enterprise", "We set up and look after accounts for up to 5 companies", "One combined monthly report", "Quarterly planning session"] },
+    ],
+    terms: "Monthly, cancel any time. Works alongside a Professional or Business membership. Unlimited adverts and staff accounts stay on while the Enterprise plan is paid.",
+    nextSteps: [
+      "Reply with your company, or the companies in your group, and how many properties you run.",
+      "We'll introduce your account manager and book your first review call.",
+      "Subscribe online, or ask us to invoice you.",
+    ],
+  },
+  MANAGED: {
+    key: "MANAGED",
+    name: "Managed adverts",
+    headline: "We keep your adverts current and reply to enquiries for you",
+    helps: "Fast replies and up-to-date adverts get the most referrals on RoomsNow, but they take time. Our team joins your account, keeps availability and photos current, answers enquiries and handles referrals the way you tell us to.",
+    outcomes: [
+      "Enquiries answered quickly, so your adverts rank as fast repliers.",
+      "Availability, prices and photos kept up to date every week.",
+      "Referrals screened against your eligibility rules and passed to you to decide.",
+    ],
+    prices: [
+      { label: "Essentials", price: "£199/month", detail: "Up to 3 adverts.", includes: ["Weekly availability updates", "Enquiries answered within 1 working day", "Monthly summary email"] },
+      { label: "Standard", price: "£399/month", detail: "Up to 12 adverts.", includes: ["Everything in Essentials", "Same-day replies, Monday to Friday", "Referrals screened and passed to you", "Monthly report and call"], popular: true },
+      { label: "Portfolio", price: "£699/month", detail: "Up to 30 adverts.", includes: ["Everything in Standard", "Replies within 2 working hours", "Photo and description refresh each quarter", "Fortnightly call"] },
+    ],
+    terms: "Monthly, cancel any time. You add our team as a staff member on your account and stay in control: we never accept a referral or agree terms without your say-so. Replies are made Monday to Friday, 9am to 5pm.",
+    nextSteps: [
+      "Reply with how many adverts you have and how you want enquiries handled.",
+      "Add our team to your account and tell us your eligibility rules.",
+      "We take over the day-to-day and send you a monthly report.",
+    ],
+  },
+  VISIBILITY: {
+    key: "VISIBILITY",
+    name: "Always-on visibility",
+    headline: "Stay sponsored and boosted every month, without re-buying",
+    helps: "Sponsored placement and boosts put your adverts in front of more people. These monthly plans keep them running automatically, so your adverts never drop out of the top spots between purchases.",
+    outcomes: [
+      "One advert stays sponsored for as long as the plan runs.",
+      "30 boosts added to your account every month, ready to use.",
+      "Everything switches on automatically when each payment goes through.",
+    ],
+    prices: [
+      { label: "Monthly sponsorship", price: "£59/month per advert", detail: "Choose the advert when you subscribe. It stays sponsored, renewed every month." , popular: true },
+      { label: "Monthly boosts", price: "£79/month", detail: "30 boosts added every month. Unused boosts carry over." },
+    ],
+    terms: "Monthly, cancel any time. Sponsorship runs for 31 days after each payment. Take out one sponsorship plan for each advert you want sponsored.",
+    nextSteps: [
+      "Pick the advert you want sponsored, or the boosts plan.",
+      "Subscribe online. It switches on as soon as payment goes through.",
+      "Cancel any time from your billing page.",
+    ],
+  },
+  COMPLIANCE: {
+    key: "COMPLIANCE",
+    name: "Compliance support",
+    headline: "Stay ready for licensing, inspections and council checks",
+    helps: "Licensing, exempt accommodation evidence and council checks keep changing. A RoomsNow manager reviews your documents, keeps your certificates and policies on track, and helps you prepare before anyone visits.",
+    outcomes: [
+      "A monthly check-in on certificates, licences and policies that are due.",
+      "Your documents reviewed, with clear notes on what to fix.",
+      "Help preparing HMO licence applications and inspection evidence.",
+    ],
+    prices: [
+      { label: "Compliance Essentials", price: "£299/month", detail: "For one or two services.", includes: ["Monthly 45-minute compliance call", "Up to 10 pages of documents reviewed a month", "Certificate and licence tracker checked monthly", "Updates when rules change"], popular: true },
+      { label: "Compliance Plus", price: "£499/month", detail: "For growing portfolios.", includes: ["Everything in Essentials", "Up to 25 pages reviewed a month", "Remote mock inspection every quarter", "Policy pack updates"] },
+      { label: "HMO licence application", price: "£495 one-off", detail: "We prepare your application pack and supporting documents for one property. The council's fee isn't included." },
+    ],
+    terms: "Monthly plans can be cancelled any time. Advice is guidance: decisions on licences, exempt status and enforcement rest with the council or body concerned. Council fees aren't included.",
+    nextSteps: [
+      "Reply with where you operate and what's coming up: a licence, an inspection or a review.",
+      "We'll agree what to check first and book your first call.",
+      "Subscribe or pay online, or ask us to invoice you.",
+    ],
+  },
+  TRANSLATION: {
+    key: "TRANSLATION",
+    name: "Translation",
+    headline: "Help residents understand their home, in their own language",
+    helps: "Many residents read English as a second language. We translate welcome packs, house rules, notices and letters, and can join calls as an interpreter, so residents understand what's expected and what support is on offer.",
+    outcomes: [
+      "Welcome packs, house rules and notices residents can read.",
+      "Interpreting on calls, so meetings and support sessions go further.",
+      "Arabic, Tigrinya, Amharic, Farsi, Kurdish, Pashto, Somali, Urdu, Polish, Romanian and more on request.",
+    ],
+    prices: [
+      { label: "By the hour", price: "£20/hour", detail: "Written translation or interpreting by phone or video. Buy 1 to 10 hours at a time.", popular: true },
+      { label: "Welcome pack", price: "£100 one-off", detail: "Your welcome pack, house rules and key licence terms in one language (up to 5 hours)." },
+      { label: "Monthly translation", price: "£150/month", detail: "Up to 8 hours a month for notices, letters and calls." },
+    ],
+    terms: "Translations help residents understand documents; they aren't certified legal translations, and the English version stays the binding one. Unused monthly hours end with the billing month. Remove anything residents haven't agreed to share before sending documents.",
+    nextSteps: [
+      "Reply with the language, what needs translating or interpreting, and roughly how long it is.",
+      "We'll confirm the hours and when it'll be ready.",
+      "Pay online by the hour, or take a pack or monthly plan.",
+    ],
+  },
 };
 
 /** What happens in an expert session, in order. */
@@ -224,8 +332,13 @@ export const DEMO_STORIES: Record<ProServiceKey, { title: string; endTitle: stri
   BESPOKE_CRM: { title: "Bespoke CRM build", endTitle: "Bespoke CRM", endLine: "Built around your workflows", captions: ["Start with your existing checklist", "Turn each row into a task", "Send completed checks for approval", "See what still needs action"] },
   WEBSITE: { title: "Website for your housing service", endTitle: "Provider websites", endLine: "Give referrers a clear route", captions: ["Show what accommodation you offer", "Explain who can make a referral", "Give enquiries a clear route", "See the enquiry come through"] },
   EXPERT: { title: "Expert sessions", endTitle: "RoomsNow Expert Sessions", endLine: "Calls, advice and catch-ups", captions: ["Talk through a question on WhatsApp", "Work through a checklist on video", "Send a question between sessions", "Review progress at your weekly catch-up"] },
+  ENTERPRISE: { title: "Enterprise account", endTitle: "RoomsNow Enterprise", endLine: "No limits, one account manager", captions: ["Add as many adverts as you need", "Meet your account manager", "Get matched to referrals first", "Review the month together"] },
+  MANAGED: { title: "Managed adverts", endTitle: "Managed adverts", endLine: "We reply, you decide", captions: ["An enquiry comes in", "We reply the same day", "Availability kept up to date", "Your monthly report"] },
+  VISIBILITY: { title: "Always-on visibility", endTitle: "Always-on visibility", endLine: "Sponsored and boosted every month", captions: ["Pick the advert to sponsor", "It stays at the top of search", "30 boosts land every month", "Renewed automatically"] },
+  COMPLIANCE: { title: "Compliance support", endTitle: "Compliance support", endLine: "Ready before anyone visits", captions: ["See what's due this month", "Get your documents reviewed", "Prepare for the inspection", "Track every certificate"] },
+  TRANSLATION: { title: "Translation", endTitle: "RoomsNow Translation", endLine: "Every resident understands", captions: ["Send the document to translate", "Choose the language", "Get it back ready to share", "Book an interpreter for a call"] },
 };
-export const DEMO_SLUG: Record<ProServiceKey, string> = { CRM: "crm", BESPOKE_CRM: "bespoke-crm", WEBSITE: "website", EXPERT: "expert-sessions" };
+export const DEMO_SLUG: Record<ProServiceKey, string> = { CRM: "crm", BESPOKE_CRM: "bespoke-crm", WEBSITE: "website", EXPERT: "expert-sessions", ENTERPRISE: "enterprise", MANAGED: "managed-adverts", VISIBILITY: "visibility", COMPLIANCE: "compliance", TRANSLATION: "translation" };
 
 export const ADVICE_FORMATS = [
   { label: "WhatsApp calls", body: "Talk it through from your phone, wherever you are." },
@@ -259,6 +372,8 @@ export type ProBuyable = {
   amount: number;
   mode: "subscription" | "payment";
   note: string;
+  /** Monthly sponsorship: the buyer picks which advert it applies to. */
+  needsListing?: boolean;
 };
 
 export const PRO_BUYABLES: ProBuyable[] = [
@@ -278,7 +393,27 @@ export const PRO_BUYABLES: ProBuyable[] = [
   { key: "expert_weekly", service: "EXPERT", label: "Weekly catch-ups", amount: 52500, mode: "subscription", note: "Four 45-minute calls a month" },
   { key: "expert_daily", service: "EXPERT", label: "Daily WhatsApp advice", amount: 59500, mode: "subscription", note: "Written advice Monday to Friday" },
   { key: "expert_mentoring", service: "EXPERT", label: "Mentoring plan", amount: 99500, mode: "subscription", note: "Weekly calls plus the daily WhatsApp line" },
+  { key: "enterprise_account", service: "ENTERPRISE", label: "Enterprise", amount: 59900, mode: "subscription", note: "Unlimited adverts and staff, named account manager" },
+  { key: "enterprise_group", service: "ENTERPRISE", label: "Enterprise Group", amount: 89900, mode: "subscription", note: "Enterprise for up to 5 companies" },
+  { key: "managed_essentials", service: "MANAGED", label: "Managed adverts Essentials", amount: 19900, mode: "subscription", note: "Up to 3 adverts" },
+  { key: "managed_standard", service: "MANAGED", label: "Managed adverts Standard", amount: 39900, mode: "subscription", note: "Up to 12 adverts, same-day replies" },
+  { key: "managed_portfolio", service: "MANAGED", label: "Managed adverts Portfolio", amount: 69900, mode: "subscription", note: "Up to 30 adverts, replies within 2 hours" },
+  { key: "visibility_sponsor", service: "VISIBILITY", label: "Monthly sponsorship", amount: 5900, mode: "subscription", note: "One advert kept sponsored every month", needsListing: true },
+  { key: "visibility_boosts", service: "VISIBILITY", label: "Monthly boosts", amount: 7900, mode: "subscription", note: "30 boosts added every month" },
+  { key: "compliance_essentials", service: "COMPLIANCE", label: "Compliance Essentials", amount: 29900, mode: "subscription", note: "Monthly call and document reviews" },
+  { key: "compliance_plus", service: "COMPLIANCE", label: "Compliance Plus", amount: 49900, mode: "subscription", note: "Adds quarterly mock inspections" },
+  { key: "compliance_licence", service: "COMPLIANCE", label: "HMO licence application", amount: 49500, mode: "payment", note: "Application pack for one property" },
+  { key: "translation_pack", service: "TRANSLATION", label: "Welcome pack translation", amount: 10000, mode: "payment", note: "Welcome pack and house rules, one language" },
+  { key: "translation_monthly", service: "TRANSLATION", label: "Monthly translation", amount: 15000, mode: "subscription", note: "Up to 8 hours a month" },
 ];
+
+/** What a paid invoice for these items switches on (see the billing webhook). */
+export const ENTERPRISE_ITEMS = ["enterprise_account", "enterprise_group"];
+export const MONTHLY_BOOST_CREDITS = 30;
+export const MONTHLY_SPONSOR_DAYS = 31;
+
+/** Translation bought by the hour. */
+export const TRANSLATION_HOURLY_RATE = 2000;
 
 export const proBuyable = (key: string) => PRO_BUYABLES.find((b) => b.key === key);
 
