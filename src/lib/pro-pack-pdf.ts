@@ -2,7 +2,7 @@ import { PdfDoc, A4, hex, textWidth, wrap } from "./pdf";
 import { ADVICE_FORMATS, DEMO_SLUG, DEMO_STORIES, HOW_IT_WORKS_STEPS, PRO_SERVICES, PRO_SERVICE_KEYS, SESSION_STEPS, type ProServiceKey } from "./pro-services";
 
 /**
- * The RoomsNow Pro Services information pack as a PDF: one service, or all four.
+ * The RoomsNow Pro Services information pack as a PDF: one service, or all of them.
  * Generic RoomsNow branding; prices come straight from PRO_SERVICES so the PDF
  * never drifts from the website. An emailed copy is stamped with the reference.
  */
