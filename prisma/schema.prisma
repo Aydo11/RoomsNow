@@ -484,6 +484,8 @@ model Company {
   lastTeamReplyAt        DateTime?
   /// "<end ISO>:<7d|1d>" of the last membership-ending reminder (lib/membership-expiry.ts).
   membershipReminderKey  String?
+  /// Enterprise Pro Services plan paid up to here: unlimited adverts and staff (lib/billing.ts planLimits).
+  enterpriseUntil        DateTime?
   /// Weekly performance summary email (lib/weekly-summary.ts). On by default;
   /// providers can turn it off in their company settings.
   weeklySummary          Boolean            @default(true)
