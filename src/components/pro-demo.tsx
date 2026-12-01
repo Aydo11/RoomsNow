@@ -58,6 +58,31 @@ export const tick = (
   <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7" /></svg>
 );
 
+
+type Tone = "blue" | "amber" | "green" | "grey";
+
+/** Simple window-and-rows scenes, for the services that don't need a bespoke animation. */
+function listScenes(screens: [string, [string, string, Tone][]][]): { scenes: Scene[] } {
+  return {
+    scenes: screens.map(([title, rows]) => ({
+      render: () => (
+        <Win title={title} style={{ left: 120, top: 40, width: 720, height: 360 }}>
+          <div className="space-y-3">
+            {rows.map(([label, chip, tone], i) => (
+              <div key={label} className="pd-in" style={d(0.2 + i * 0.35)}>
+                <div className={`flex items-center justify-between rounded-[12px] bg-white px-4 py-3.5 ${i === 0 ? "pd-select" : ""}`} style={{ border: `1.5px solid ${C.mist}`, ...(i === 0 ? d(1.6) : {}) }}>
+                  <span className="text-[17px] font-semibold">{label}</span>
+                  {chip && <Chip tone={tone}>{chip}</Chip>}
+                </div>
+              </div>
+            ))}
+          </div>
+        </Win>
+      ),
+    })),
+  };
+}
+
 /* ---------------- Storyboards ---------------- */
 
 const SCENES: Record<DemoKind, { scenes: Scene[] }> = {
@@ -393,6 +418,36 @@ const SCENES: Record<DemoKind, { scenes: Scene[] }> = {
       },
     ],
   },
+  ENTERPRISE: listScenes([
+    ["Adverts · Enterprise", [["Live adverts", "Unlimited", "green"], ["Staff accounts", "Unlimited", "green"], ["New advert: 9 Ash Grove", "Published", "blue"]]],
+    ["Your account manager", [["Priya, RoomsNow account manager", "Your contact", "blue"], ["Same-day support", "Mon to Fri", "green"], ["Next review call", "Thu 10:00", "amber"]]],
+    ["Referral matching", [["Probation referral · male, 30s", "Matched to you", "green"], ["Council referral · low support", "Matched to you", "green"], ["Referrer waiting", "Reply today", "amber"]]],
+    ["Monthly review", [["Enquiries this month", "48", "blue"], ["Referrals received", "11", "green"], ["Rooms let", "6", "green"]]],
+  ]),
+  MANAGED: listScenes([
+    ["Messages", [["New enquiry · room at 14 Oak Road", "Just now", "amber"], ["Referral from support worker", "Today", "blue"], ["Viewing request", "Today", "blue"]]],
+    ["Reply sent by RoomsNow team", [["Room available from Monday", "Sent", "green"], ["Asked about support needs", "Sent", "green"], ["Your rating", "Replies fast", "green"]]],
+    ["Availability", [["14 Oak Road · Room 2", "Let", "grey"], ["7 Elm Street · Room 1", "Available now", "green"], ["Photos refreshed", "Updated", "blue"]]],
+    ["Your monthly report", [["Enquiries answered", "37", "blue"], ["Average reply", "2 hours", "green"], ["Referrals passed to you", "9", "green"]]],
+  ]),
+  VISIBILITY: listScenes([
+    ["Monthly sponsorship", [["7 Elm Street · 3 rooms", "Chosen", "blue"], ["14 Oak Road · 2 rooms", "", "grey"], ["Plan", "£59/month", "amber"]]],
+    ["Search results · Birmingham", [["7 Elm Street", "Sponsored", "amber"], ["Room in Handsworth", "", "grey"], ["Shared house, Erdington", "", "grey"]]],
+    ["Boosts", [["Boosts added this month", "+30", "green"], ["Boosts ready to use", "34", "blue"], ["Boost an advert", "24 hours at the top", "amber"]]],
+    ["Billing", [["Monthly sponsorship", "Renewed", "green"], ["Monthly boosts", "Renewed", "green"], ["Next payment", "In 30 days", "grey"]]],
+  ]),
+  COMPLIANCE: listScenes([
+    ["Due this month", [["Gas safety · 14 Oak Road", "Due in 12 days", "amber"], ["HMO licence · 7 Elm Street", "Renewal due", "amber"], ["Fire risk assessment", "In date", "green"]]],
+    ["Document review", [["Safeguarding policy", "2 changes needed", "amber"], ["Support plan template", "Looks good", "green"], ["Tenancy licence", "Reviewed", "green"]]],
+    ["Mock inspection", [["Fire doors and alarms", "Checked", "green"], ["Room sizes", "Checked", "green"], ["Evidence folder", "Ready", "green"]]],
+    ["Certificate tracker", [["Electrical (EICR)", "Valid to 2029", "green"], ["Gas safety", "Booked", "blue"], ["HMO licence", "Submitted", "blue"]]],
+  ]),
+  TRANSLATION: listScenes([
+    ["New translation", [["Welcome pack.pdf", "6 pages", "blue"], ["House rules.docx", "2 pages", "blue"], ["Estimate", "4 hours", "amber"]]],
+    ["Choose a language", [["Arabic", "Selected", "green"], ["Tigrinya", "", "grey"], ["Farsi", "", "grey"]]],
+    ["Ready", [["Welcome pack · Arabic", "Ready", "green"], ["House rules · Arabic", "Ready", "green"], ["Shared with resident", "Sent", "blue"]]],
+    ["Interpreter booking", [["Support session · video call", "Tue 14:00", "amber"], ["Language", "Tigrinya", "blue"], ["Interpreter", "Confirmed", "green"]]],
+  ]),
 };
 
 export function Phone({ children, dark = false }: { children: ReactNode; dark?: boolean }) {
