@@ -847,3 +847,85 @@ export function renderSeekerAboutText(params: { mode: "welcome" | "broadcast"; a
   }
   return lines.join("\n");
 }
+// ---------------------------------------------------------------- membership ending
+
+export type MembershipExpiryEmail = {
+  firstName?: string;
+  planName: string;
+  endsOn: string;
+  /** "in 7 days", "tomorrow"... */
+  endsIn: string;
+  /** What stops when the plan ends, already plain text. */
+  losing: string[];
+  renewUrl: string;
+  advertsUrl: string;
+};
+
+/** The six things that decide how many good referrals a provider gets. */
+export const REFERRAL_CHECKLIST = [
+  { icon: "&#9719;", title: "Reply within a day", text: "Fast repliers rank higher in search. Leave someone waiting 14 days and your adverts show \u201cmay be slow to reply\u201d." },
+  { icon: "&#10003;", title: "Keep availability current", text: "Mark rooms let as soon as they fill and add new vacancies the day they come up. Referrers trust adverts that are up to date." },
+  { icon: "&#9998;", title: "Say who you support", text: "Fill in support needs, eligibility, support hours and your Housing Benefit position, so you get referrals that fit." },
+  { icon: "&#8962;", title: "Add real photos", text: "Bright photos of the room, kitchen and bathroom. Adverts with several photos get more enquiries." },
+  { icon: "&#9733;", title: "Get verified", text: "The verified badge shows referrers you\u2019ve passed our identity and document checks." },
+  { icon: "&#9993;", title: "Answer referrals properly", text: "Accept or decline each referral with a short reason. Referrers come back to providers who close the loop." },
+];
+
+export function renderMembershipExpiryEmail(params: MembershipExpiryEmail) {
+  const plan = escapeHtml(params.planName);
+  const rows = [
+    mkRow(
+      `<p style="margin:0; font-size:16px; line-height:26px; color:${COLORS.ink};">Hi ${escapeHtml(params.firstName || "there")},</p>` +
+        mkParagraph(`Your <strong>${plan}</strong> membership ends <strong>${escapeHtml(params.endsIn)}</strong>, on ${escapeHtml(params.endsOn)}. Renew now and nothing changes for the people and referrers looking at your adverts.`),
+      34,
+    ),
+    params.losing.length
+      ? mkRow(
+          mkTintNote(
+            `<strong>If it ends, you lose:</strong><br />` + params.losing.map((item) => `&bull; ${escapeHtml(item)}`).join("<br />"),
+          ),
+          22,
+        )
+      : "",
+    `<tr>
+              <td class="mk-px" align="center" style="padding:28px 40px 0;">
+                ${mkButton("Renew my membership", escapeHtml(params.renewUrl))}
+              </td>
+            </tr>`,
+    mkRow(mkSectionHeading("Keep the referrals coming", "What gets providers the best referrals"), 38),
+    mkRow(mkFeatureGrid(REFERRAL_CHECKLIST), 16),
+    mkRow(
+      mkParagraph(
+        `It takes about ten minutes to <a href="${escapeHtml(params.advertsUrl)}" style="color:${COLORS.pine}; font-weight:bold;">check your adverts</a> against this list. Questions about your plan? Just reply to this email.`,
+        true,
+      ),
+      24,
+    ),
+    mkRow(`<p style="margin:0; font-size:15px; line-height:22px; color:${COLORS.ink};">Kind regards,<br /><strong>The ${brand.name} team</strong></p>`, 28),
+    `<tr><td style="padding:34px 0 0; font-size:0; line-height:0;">&nbsp;</td></tr>`,
+  ].join("\n            ");
+
+  return marketingDocument({
+    preheader: escapeHtml(`Your ${params.planName} membership ends ${params.endsIn}. Renew to keep your adverts working for you.`),
+    badge: "Membership",
+    heroEyebrow: "Membership ending",
+    heroTitle: `Your ${plan} membership ends ${escapeHtml(params.endsIn)}`,
+    heroIntro: "Renew to keep your adverts working for you, and use the checklist below to get more of the right referrals.",
+    rows,
+  });
+}
+
+export function renderMembershipExpiryText(params: MembershipExpiryEmail) {
+  const strip = (html: string) => html.replace(/&#?\w+;/g, "").replace(/<[^>]+>/g, "").trim();
+  return [
+    `Hi ${params.firstName || "there"},`,
+    `Your ${params.planName} membership ends ${params.endsIn}, on ${params.endsOn}. Renew now and nothing changes for the people and referrers looking at your adverts.`,
+    params.losing.length ? `If it ends, you lose:\n${params.losing.map((item) => `- ${item}`).join("\n")}` : "",
+    `Renew my membership: ${params.renewUrl}`,
+    `WHAT GETS PROVIDERS THE BEST REFERRALS\n${REFERRAL_CHECKLIST.map((item) => `- ${strip(item.title)}: ${item.text}`).join("\n")}`,
+    `Check your adverts: ${params.advertsUrl}`,
+    `Kind regards,\nThe ${brand.name} team`,
+  ]
+    .filter(Boolean)
+    .join("\n\n");
+}
