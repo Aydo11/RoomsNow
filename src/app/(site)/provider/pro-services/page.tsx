@@ -12,7 +12,7 @@ import { MembershipTabs } from "@/components/membership-tabs";
 import { ProDemo } from "@/components/pro-demo";
 import { providerNav } from "../nav";
 import { buyProServiceAction, proServiceEnquiryAction } from "@/server/actions/pro-services";
-import { packPdfPath, ADVICE_FORMATS, HOW_IT_WORKS_STEPS, DEMO_SLUG, DEMO_STORIES, MEETING_TYPES, TIME_WINDOWS, ukMeetingTime, EXPERT_PLANS, PRO_SERVICES, PRO_SERVICE_KEYS, SESSION_HOURS, SESSION_STEPS, canUseProServices, sessionLabel, sessionPrice, PRO_BUYABLES, MAX_HOURS_PER_PURCHASE, STANDARD_HOURLY_RATE, hourlyCharge, type ProService, type ProServiceKey } from "@/lib/pro-services";
+import { packPdfPath, ADVICE_FORMATS, HOW_IT_WORKS_STEPS, DEMO_SLUG, DEMO_STORIES, MEETING_TYPES, TIME_WINDOWS, ukMeetingTime, EXPERT_PLANS, PRO_SERVICES, PRO_SERVICE_KEYS, SESSION_HOURS, SESSION_STEPS, canUseProServices, sessionLabel, sessionPrice, PRO_BUYABLES, MAX_HOURS_PER_PURCHASE, STANDARD_HOURLY_RATE, TRANSLATION_HOURLY_RATE, hourlyCharge, type ProService, type ProServiceKey } from "@/lib/pro-services";
 
 export const metadata = { title: "Pro Services" };
 export const dynamic = "force-dynamic";
@@ -24,12 +24,14 @@ const ERRORS: Record<string, string> = {
   meeting: "Choose a weekday between tomorrow and 60 days ahead for your call, or leave the date blank and we'll suggest one.",
   payments: "Card payments aren't switched on yet. Send an enquiry and we'll invoice you instead.",
   checkout: "We couldn't open the payment page. Please try again, or email info@roomsnow.co.uk.",
+  advert: "Choose one of your live adverts to sponsor.",
 };
 
 type BuyExpert = { id: string; name: string; hourlyRate: number };
+type BuyListing = { id: string; title: string };
 
 /** Pay by card for a service, a monthly plan or hours of expert time. */
-function BuyPanel({ serviceKey, experts, business, blocked }: { serviceKey: ProServiceKey; experts: BuyExpert[]; business: boolean; blocked: string | null }) {
+function BuyPanel({ serviceKey, experts, listings, business, blocked }: { serviceKey: ProServiceKey; experts: BuyExpert[]; listings: BuyListing[]; business: boolean; blocked: string | null }) {
   const items = PRO_BUYABLES.filter((b) => b.service === serviceKey);
   const disabled = Boolean(blocked);
   return (
@@ -42,9 +44,22 @@ function BuyPanel({ serviceKey, experts, business, blocked }: { serviceKey: ProS
         {items.map((b) => (
           <form key={b.key} action={buyProServiceAction} className="flex items-center justify-between gap-3 rounded-[12px] border border-line bg-white p-3">
             <input type="hidden" name="item" value={b.key} />
-            <span className="min-w-0">
+            <span className="min-w-0 flex-1">
               <span className="block text-[14.5px] font-semibold text-ink">{b.label}</span>
               <span className="block text-[12.5px] text-ink-soft">{b.note}</span>
+              {b.needsListing && (
+                listings.length ? (
+                  <>
+                    <label className="sr-only" htmlFor={`buy-${b.key}-advert`}>Advert to sponsor</label>
+                    <select id={`buy-${b.key}-advert`} name="listingId" required className="input mt-1.5 w-full bg-[#fff]! text-[#111]! [color-scheme:light]" defaultValue="">
+                      <option value="" disabled>Choose an advert</option>
+                      {listings.map((l) => <option key={l.id} value={l.id}>{l.title}</option>)}
+                    </select>
+                  </>
+                ) : (
+                  <span className="mt-1 block text-[12.5px] text-ink-soft">Publish an advert first to sponsor it.</span>
+                )
+              )}
             </span>
             <span className="flex shrink-0 items-center gap-2.5">
               <span className="text-[15px] font-bold tabular-nums text-ink">{money(b.amount)}{b.mode === "subscription" && <span className="text-[12px] font-medium text-ink-soft">/mo</span>}</span>
@@ -73,6 +88,19 @@ function BuyPanel({ serviceKey, experts, business, blocked }: { serviceKey: ProS
           {business && <p className="w-full text-[12.5px] text-pine-dark">Your Business 10% discount is already taken off.</p>}
         </form>
       )}
+      {serviceKey === "TRANSLATION" && (
+        <form action={buyProServiceAction} className="mt-3 flex flex-wrap items-end gap-3 rounded-[12px] border border-line bg-white p-3">
+          <input type="hidden" name="item" value="translation_hours" />
+          <p className="min-w-[180px] flex-1 text-[14.5px] font-semibold text-ink">Translation or interpreting · {money(TRANSLATION_HOURLY_RATE)}/hour</p>
+          <div className="w-[120px]">
+            <label className="label" htmlFor="buy-translation-hours">Hours</label>
+            <select id="buy-translation-hours" name="hours" className="input bg-[#fff]! text-[#111]! [color-scheme:light]" defaultValue="1">
+              {Array.from({ length: MAX_HOURS_PER_PURCHASE }, (_, i) => i + 1).map((h) => <option key={h} value={h}>{h}</option>)}
+            </select>
+          </div>
+          <button type="submit" disabled={disabled} className="btn-primary disabled:opacity-50">Buy hours</button>
+        </form>
+      )}
       {blocked && <p className="mt-3 text-[13px] text-ink-soft">{blocked}</p>}
     </div>
   );
@@ -92,6 +120,11 @@ const ICONS = {
   inbox: "M4 13l2.5-8h11L20 13v6H4zM4 13h5l1 2h4l1-2h5",
   reply: "M10 8L5 12l5 4M5 12h9a5 5 0 0 1 5 5v1",
   rocket: "M14 4c3 0 6 3 6 6l-7 7-6-6 7-7ZM7 11l-3 1 2 2M13 17l-1 3-2-2M14.5 9.5h.01",
+  enterprise: "M4 20V6l8-3v17M12 9h8v11M7 8h2M7 12h2M7 16h2M15 13h2M15 16h2M3 20h18",
+  managed: "M4 11v3l11 4V7L4 11ZM15 9.5h3a2 2 0 0 1 0 4h-3M7 15l1 4h3l-1-3",
+  visibility: "M13 3 5 14h6l-1 7 8-11h-6l1-7Z",
+  compliance: "M12 3l7 3v5c0 5-3 8-7 10-4-2-7-5-7-10V6l7-3ZM9 12l2 2 4-4",
+  translation: "M4 5h9M8.5 3v2M6 5c.5 3 3 6 6 7M11 5c-.5 3-3 6-6.5 8M13 20l4-9 4 9M14.3 17h5.4",
 } as const;
 
 function Icon({ name, className = "h-5 w-5" }: { name: keyof typeof ICONS; className?: string }) {
@@ -102,8 +135,8 @@ function Icon({ name, className = "h-5 w-5" }: { name: keyof typeof ICONS; class
   );
 }
 
-const SERVICE_ICON: Record<ProServiceKey, keyof typeof ICONS> = { CRM: "crm", BESPOKE_CRM: "bespoke", WEBSITE: "website", EXPERT: "expert" };
-const STARTS_AT: Record<ProServiceKey, string> = { CRM: "From £59/month", BESPOKE_CRM: "From £1,000", WEBSITE: "From £249.50", EXPERT: "From £150" };
+const SERVICE_ICON: Record<ProServiceKey, keyof typeof ICONS> = { CRM: "crm", BESPOKE_CRM: "bespoke", WEBSITE: "website", EXPERT: "expert", ENTERPRISE: "enterprise", MANAGED: "managed", VISIBILITY: "visibility", COMPLIANCE: "compliance", TRANSLATION: "translation" };
+const STARTS_AT: Record<ProServiceKey, string> = { CRM: "From £59/month", BESPOKE_CRM: "From £1,000", WEBSITE: "From £249.50", EXPERT: "From £150", ENTERPRISE: "From £599/month", MANAGED: "From £199/month", VISIBILITY: "From £59/month", COMPLIANCE: "From £299/month", TRANSLATION: "£20/hour" };
 
 const FORMAT_ICONS: (keyof typeof ICONS)[] = ["phone", "video", "message", "calendar"];
 const FORMATS = ADVICE_FORMATS.map((f, i) => ({ ...f, icon: FORMAT_ICONS[i] }));
@@ -243,11 +276,12 @@ export default async function ProServicesPage({ searchParams }: { searchParams: 
   const preview = !signedIn.staffOf[0] && hasAdminPermission(signedIn);
   const { user, companyId } = preview ? { user: signedIn, companyId: null } : await requireCompany();
   const query = await searchParams;
-  const [nav, limits, experts, enquiries] = await Promise.all([
+  const [nav, limits, experts, enquiries, listings] = await Promise.all([
     companyId ? providerNav(companyId) : adminNav(),
     companyId ? planLimits(companyId) : null,
     db.proExpert.findMany({ where: { active: true }, orderBy: [{ sortOrder: "asc" }, { name: "asc" }] }),
     companyId ? db.proServiceEnquiry.findMany({ where: { companyId }, orderBy: { createdAt: "desc" }, take: 10 }) : [],
+    companyId ? db.listing.findMany({ where: { companyId, status: "ACTIVE" }, orderBy: { title: "asc" }, select: { id: true, title: true }, take: 200 }) : [],
   ]);
   const tier = limits?.membership.tier ?? "PROFESSIONAL";
   const allowed = canUseProServices(tier);
@@ -263,7 +297,7 @@ export default async function ProServicesPage({ searchParams }: { searchParams: 
   return (
     <DashboardShell
       title="Pro Services"
-      subtitle="CRM, websites and expert advice from the RoomsNow team, for Professional and Business members. Prices are plus VAT."
+      subtitle="CRM, websites, expert advice, Enterprise, managed adverts, visibility, compliance and translation from the RoomsNow team, for Professional and Business members. Prices are plus VAT."
       nav={nav}
       active={preview ? "/admin/pro-services" : "/provider/pro-services"}
     >
@@ -442,7 +476,7 @@ export default async function ProServicesPage({ searchParams }: { searchParams: 
                 )}
 
                 <p className="mt-5 text-[13px] leading-relaxed text-ink-faint">{s.terms}</p>
-                <div className="mt-5"><BuyPanel serviceKey={key} experts={experts} business={business} blocked={buyBlocked} /></div>
+                <div className="mt-5"><BuyPanel serviceKey={key} experts={experts} listings={listings} business={business} blocked={buyBlocked} /></div>
                 <div className="mt-5"><EnquiryForm service={s} experts={experts} allowed={allowed} preview={preview} /></div>
               </div>
             </section>
