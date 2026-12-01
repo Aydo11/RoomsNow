@@ -295,7 +295,7 @@ export async function buyProServiceAction(form: FormData) {
   if (!canUseProServices(tier)) redirect("/provider/pro-services?error=plan");
   if (!billingIsLive()) redirect("/provider/pro-services?error=payments");
   const item = text(form, "item", 60);
-  if (item !== "hours" && !proBuyable(item)) redirect("/provider/pro-services?error=service");
+  if (item !== "hours" && item !== "translation_hours" && !proBuyable(item)) redirect("/provider/pro-services?error=service");
 
   let url: string | null = null;
   try {
@@ -313,6 +313,15 @@ export async function buyProServiceAction(form: FormData) {
         expertId: expert?.id,
         expertName: expert?.name,
       });
+    } else if (item === "translation_hours") {
+      const translationHours = Math.min(MAX_HOURS_PER_PURCHASE, Math.max(1, Math.floor(Number(form.get("hours"))) || 1));
+      url = await startProCheckout({ companyId, userId: user.id, successUrl: base, cancelUrl: base, translationHours });
+    } else if (proBuyable(item)?.needsListing) {
+      // Monthly sponsorship applies to one of this provider's live adverts.
+      const listing = await db.listing.findFirst({ where: { id: text(form, "listingId", 40), companyId, status: "ACTIVE" }, select: { id: true, title: true } });
+      url = listing
+        ? await startProCheckout({ companyId, userId: user.id, successUrl: base, cancelUrl: base, item, listingId: listing.id, listingTitle: listing.title })
+        : "/provider/pro-services?error=advert#visibility";
     } else {
       url = await startProCheckout({ companyId, userId: user.id, successUrl: base, cancelUrl: base, item });
     }
