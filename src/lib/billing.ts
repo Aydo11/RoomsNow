@@ -742,15 +742,19 @@ export async function activateListingBoost(params: {
 
 export async function planLimits(companyId: string) {
   await ensureProviderMembershipCatalogue();
-  const [subscription, grant, freeMembership] = await Promise.all([
+  const [subscription, grant, freeMembership, company] = await Promise.all([
     db.subscription.findUnique({ where: { companyId }, include: { membership: true } }),
     activeProviderMembershipGrant(companyId),
     db.membership.findUnique({ where: { tier: "FREE" } }),
+    db.company.findUnique({ where: { id: companyId }, select: { enterpriseUntil: true } }),
   ]);
   const entitled = subscription && ["ACTIVE", "TRIALING", "PAST_DUE"].includes(subscription.status);
   const paidMembership = entitled ? subscription.membership : null;
-  const membership = highestProviderMembership(paidMembership, grant?.membership ?? null, freeMembership);
-  if (!membership) throw new Error("Membership catalogue is empty. Run npm run db:seed.");
+  const best = highestProviderMembership(paidMembership, grant?.membership ?? null, freeMembership);
+  if (!best) throw new Error("Membership catalogue is empty. Run npm run db:seed.");
+  // An Enterprise Pro Services plan lifts the advert and staff limits.
+  const enterprise = Boolean(company?.enterpriseUntil && company.enterpriseUntil > new Date());
+  const membership = enterprise ? { ...best, maxListings: -1, maxStaff: -1 } : best;
   const [listings, rooms, staff] = await Promise.all([
     db.listing.count({ where: { companyId, status: { in: ["ACTIVE", "PENDING_REVIEW", "PAUSED"] } } }),
     db.room.count({ where: { property: { companyId } } }),
@@ -762,6 +766,7 @@ export async function planLimits(companyId: string) {
     subscription,
     grant,
     source: grant?.membershipId === membership.id ? "ADMIN_GRANT" as const : entitled ? "PAID_SUBSCRIPTION" as const : "FREE" as const,
+    enterprise,
     used: { listings, rooms, staff },
     canAddListing: under(listings, membership.maxListings),
     canAddRoom: under(rooms, membership.maxRooms),
