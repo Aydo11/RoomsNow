@@ -13,6 +13,7 @@ import { cleanSpotlightText, isSpotlightPackage, SPOTLIGHT_PACKAGES } from "@/li
 import { activateServiceBoost, activateServiceSponsorship, applyServicePlan, grantServiceBoostPack } from "@/lib/service-billing";
 import { isPaidServicePlanTier, isServiceBoostKey, SERVICE_BOOSTS } from "@/lib/service-marketplace";
 import { recordProPurchase } from "@/lib/pro-billing";
+import { ENTERPRISE_ITEMS, MONTHLY_BOOST_CREDITS, MONTHLY_SPONSOR_DAYS } from "@/lib/pro-services";
 
 export const runtime = "nodejs";
 
@@ -342,6 +343,9 @@ async function invoicePaid(invoice: Stripe.Invoice) {
     const pro = await proInvoiceMeta(invoice);
     if (pro) {
       if (pro.companyId) {
+        // Fulfil monthly plans once per invoice: a Stripe retry finds the payment already recorded.
+        const first = !(await db.payment.findUnique({ where: { externalPaymentId: `invoice:${invoice.id}` }, select: { id: true } }));
+        if (first) await fulfilProMonthly(pro).catch((error) => console.error("[pro-services] fulfilment failed", error));
         await db.payment.upsert({
           where: { externalPaymentId: `invoice:${invoice.id}` },
           create: { companyId: pro.companyId, kind: "OTHER", amount: invoice.amount_paid, currency: invoice.currency?.toUpperCase() ?? "GBP", status: "PAID", description: `Pro Services: ${pro.label ?? "monthly plan"}`, externalPaymentId: `invoice:${invoice.id}`, invoiceUrl: invoice.hosted_invoice_url ?? null },
@@ -401,6 +405,27 @@ function stripeStatus(status: Stripe.Subscription.Status): SubscriptionStatus {
   if (status === "past_due" || status === "unpaid") return "PAST_DUE";
   if (status === "incomplete" || status === "incomplete_expired") return "INCOMPLETE";
   return "CANCELLED";
+}
+
+/**
+ * What a paid month of a Pro Services plan switches on: Enterprise limits,
+ * 30 boosts, or another month of sponsorship on the chosen advert. Plans with
+ * nothing automatic (managed adverts, compliance...) are delivered by the team.
+ */
+async function fulfilProMonthly(pro: Record<string, string>) {
+  const companyId = pro.companyId;
+  const DAY = 86_400_000;
+  if (ENTERPRISE_ITEMS.includes(pro.item)) {
+    // 35 days: a month plus a few days' grace for a late renewal.
+    await db.company.update({ where: { id: companyId }, data: { enterpriseUntil: new Date(Date.now() + 35 * DAY) }, select: { id: true } });
+  } else if (pro.item === "visibility_boosts") {
+    await db.company.update({ where: { id: companyId }, data: { boostCredits: { increment: MONTHLY_BOOST_CREDITS } }, select: { id: true } });
+  } else if (pro.item === "visibility_sponsor" && pro.listingId) {
+    const listing = await db.listing.findFirst({ where: { id: pro.listingId, companyId }, select: { id: true, featuredUntil: true } });
+    if (!listing) return;
+    const from = listing.featuredUntil && listing.featuredUntil > new Date() ? listing.featuredUntil : new Date();
+    await db.listing.update({ where: { id: listing.id }, data: { featured: true, featuredUntil: new Date(from.getTime() + MONTHLY_SPONSOR_DAYS * DAY), sponsoredBid: 2 } });
+  }
 }
 
 /** The Pro Services metadata on a subscription invoice, or null for any other invoice. */
