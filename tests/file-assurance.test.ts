@@ -234,7 +234,7 @@ test("re-check shows what changed since the last run", () => {
 
 import { activeContent } from "../src/lib/file-assurance/safety";
 import { needsOcr, pdfJpegs } from "../src/lib/file-assurance/extract";
-import { aiPrompt, parseAiFindings } from "../src/lib/file-assurance/ai";
+import { aiPrompt, breakdownPrompt, parseAiFindings, parseAiReply } from "../src/lib/file-assurance/ai";
 import { openToken, sealToken } from "../src/lib/file-assurance/cloud";
 
 test("refuses macros, embedded objects and scripted PDFs, allows plain documents", () => {
@@ -283,4 +283,18 @@ test("cloud refresh tokens are encrypted and tamper-evident", () => {
   assert.equal(openToken(sealed), "1//refresh-token");
   const [iv, tag, body] = sealed.split(".");
   assert.throws(() => openToken([iv, tag, body.slice(0, -2) + (body.endsWith("A") ? "B" : "A")].join(".")));
+});
+
+test("in-depth AI analysis: full redacted record in, analysis and findings out", () => {
+  const prompt = aiPrompt({ name: "John Smith", others: [], logs: weekly, star: goodStar, docs: [{ type: "RISK_ASSESSMENT", text: "Risk assessment for John Smith: debt risk 3", fields: {}, file: "ra.docx", worker: null, date: null }] });
+  assert.match(prompt, /Mental health: score 3, review due 01\/02\/2027/);
+  assert.match(prompt, /risk assessment/);
+  assert.match(prompt, /Support notes, oldest first \(4\)/);
+  assert.doesNotMatch(prompt, /John|Smith/);
+  const out = parseAiReply('Bottom line\n- Notes are weekly and in person.\n===FINDINGS===\n{"findings":[{"code":"ai_risk_score","why":"Score 3 but notes describe no concerns."}]}');
+  assert.match(out.analysis, /^Bottom line/);
+  assert.doesNotMatch(out.analysis, /FINDINGS/);
+  assert.equal(out.findings[0].code, "ai_risk_score");
+  const b = breakdownPrompt({ residents: [{ ref: "r", initials: "JS", worker: "Amy Lee", movedIn: null, rating: "HIGH", findings: [], docCheck: {} as never, notes: 4, working: [], aiAnalysis: "Bottom line\n- fine" }], files: [] });
+  assert.match(b, /In-depth read \(excerpt\): Bottom line/);
 });
