@@ -88,6 +88,16 @@ export function FileAssuranceUpload() {
           </ul>
         </div>
       )}
+      <div className="grid gap-3 sm:grid-cols-2">
+        <div>
+          <label className="label" htmlFor="fa-requested-by">Who asked for the records (optional)</label>
+          <input id="fa-requested-by" name="requestedBy" maxLength={80} className="field" placeholder="e.g. Birmingham City Council HB review" />
+        </div>
+        <div>
+          <label className="label" htmlFor="fa-due">Due by (optional)</label>
+          <input id="fa-due" name="dueBy" type="date" className="field" />
+        </div>
+      </div>
       <div className="grid gap-3 sm:grid-cols-3">
         <div>
           <label className="label" htmlFor="fa-request">Request date (optional)</label>
