@@ -5,22 +5,23 @@ import { compareRuns, DOC_CHECK_TYPES, type RunResult } from "@/lib/file-assuran
 import { DOC_TYPE_LABEL } from "@/lib/file-assurance/records";
 import { actionFor } from "@/lib/file-assurance/report-pdf";
 import { DashboardShell, DataTable } from "@/components/dashboard-shell";
-import { FormSuccess, SubmitButton } from "@/components/ui";
+import { FormError, FormSuccess, SubmitButton } from "@/components/ui";
 import { AI_NOTE, FaTabs, Pill } from "@/components/file-assurance-ui";
-import { emailWorkersAction, signOffRunAction } from "@/server/actions/file-assurance";
+import { emailWorkersAction, saveRunToCloudAction, signOffRunAction } from "@/server/actions/file-assurance";
+import { CLOUD_LABEL, type CloudProvider } from "@/lib/file-assurance/cloud";
 import { shortDate } from "@/lib/format";
-import { providerNav } from "../../../nav";
+import { faNav } from "../../nav";
 
 export const metadata = { title: "File check", robots: { index: false } };
 export const dynamic = "force-dynamic";
 
-export default async function RunPage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ emailed?: string }> }) {
+export default async function RunPage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ emailed?: string; cloud?: string; saved?: string }> }) {
   const fa = await requireFileAssurance("MANAGER");
   const { id } = await params;
   const query = await searchParams;
   const run = await fa.store.getRun(id);
   if (!run) notFound();
-  const [nav, prev, settings] = await Promise.all([providerNav(fa.companyId), fa.store.previousRun(run.createdAt), fa.store.settings()]);
+  const [nav, prev, settings, connections] = await Promise.all([faNav(fa), fa.store.previousRun(run.createdAt), fa.store.settings(), fa.store.connections()]);
   await fa.store.audit(fa.user.id, "run.viewed", { runId: id });
   const result = run.result as unknown as RunResult;
   const changes = prev ? compareRuns(prev.result as unknown as RunResult, result) : [];
@@ -32,11 +33,13 @@ export default async function RunPage({ params, searchParams }: { params: Promis
     <DashboardShell title={`File check · ${shortDate(run.createdAt)}`} subtitle={`${result.residents.length} residents · ${run.filesChecked} files read${run.filesSkipped ? ` · ${run.filesSkipped} not checked` : ""}${run.requestDate ? ` · request date ${shortDate(run.requestDate)}` : ""}`} nav={nav} active="/provider/file-assurance">
       <FaTabs role={fa.role} active="/provider/file-assurance" />
       {query.emailed !== undefined && <div className="mb-5"><FormSuccess message={`Emailed ${query.emailed} worker(s). Emails contain initials and a link only.`} /></div>}
+      {query.saved && query.cloud && query.cloud in CLOUD_LABEL && <div className="mb-5"><FormSuccess message={`Saved ${query.saved} report(s) to ${CLOUD_LABEL[query.cloud as CloudProvider]}.`} /></div>}
+      {query.cloud === "failed" && <div className="mb-5"><FormError message="Saving didn't work. Reconnect your storage in Settings and try again." /></div>}
       <p className="mb-4 rounded-card bg-pine-light/50 p-3 text-[13.5px] text-pine-dark">{AI_NOTE}</p>
 
       <section className="card p-5">
         <h2 className="text-[17px] font-semibold">Reports</h2>
-        <p className="mt-1 text-[13.5px] text-ink-soft">PDFs are made when you download them and aren&apos;t stored by RoomsNow. Save them to your own Drive or OneDrive.</p>
+        <p className="mt-1 text-[13.5px] text-ink-soft">PDFs are made when you download them and aren&apos;t stored by RoomsNow. Connect Google Drive or OneDrive in Settings to save them there in one go.</p>
         <div className="mt-3 flex flex-wrap gap-2">
           <a className="btn-primary" href={pdf("kind=summary")}>Manager summary (PDF)</a>
           {workers.map((w) => <a key={w} className="btn-secondary" href={pdf(`kind=worker&worker=${encodeURIComponent(w)}`)}>{result.residents.some((r) => r.worker === w && r.rating === "MAJOR") ? "MAJOR · " : ""}Action plan: {w}</a>)}
@@ -44,6 +47,9 @@ export default async function RunPage({ params, searchParams }: { params: Promis
         <form action={emailWorkersAction} className="mt-3 flex flex-wrap items-center gap-3">
           <input type="hidden" name="runId" value={id} />
           <SubmitButton className="btn-secondary">Email workers their actions</SubmitButton>
+          {connections.map((c) => (
+            <button key={c.provider} formAction={saveRunToCloudAction} name="provider" value={c.provider} className="btn-secondary">Save all reports to {CLOUD_LABEL[c.provider as CloudProvider]}</button>
+          ))}
           <span className="text-[12.5px] text-ink-faint">{Object.keys(settings.workerUsers).length ? "Goes to workers linked in Settings. No resident names in the email." : "Link workers to staff logins in Settings first."}</span>
         </form>
       </section>
@@ -111,7 +117,7 @@ export default async function RunPage({ params, searchParams }: { params: Promis
                 <td className="px-4 py-3 text-[13px]">{f.docType ?? f.type}</td>
                 <td className="px-4 py-3">{f.resident ?? "—"}</td>
                 <td className="px-4 py-3 text-[13px]">{f.modified ? `${shortDate(f.modified)} (${f.modifiedSource})` : "—"}</td>
-                <td className="px-4 py-3 text-[13px]">{f.status === "CHECKED" ? "Checked" : <span className="text-caution">Not checked: {f.reason}</span>}</td>
+                <td className="px-4 py-3 text-[13px]">{f.status === "CHECKED" ? (f.readBy === "OCR" ? "Checked (text read from a scan: check spellings against the original)" : "Checked") : <span className="text-caution">Not checked: {f.reason}</span>}</td>
                 <td className="px-4 py-3 font-mono text-[11px] text-ink-faint">{f.sha256.slice(0, 16)}…</td>
               </tr>
             ))}
