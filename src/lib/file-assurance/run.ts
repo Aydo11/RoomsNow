@@ -9,7 +9,8 @@ import { checkResident, rate, RATING_ORDER, type Finding, type Rating, type Thre
  * reference, dates, findings and file fingerprints. No document text.
  */
 
-export type InputFile = { name: string; data: Buffer; lastModified?: number };
+/** `text` is set when the file was read by OCR first; `blocked` when a virus scan refused it. */
+export type InputFile = { name: string; data: Buffer; lastModified?: number; text?: string; blocked?: string };
 export type DocCheck = "OK" | "Issues" | "Unreliable" | "Missing";
 export const DOC_CHECK_TYPES = ["SESSION_NOTE", "RISK_ASSESSMENT", "SUPPORT_PLAN", "NEEDS_ASSESSMENT", "LICENCE"] as const;
 
@@ -24,7 +25,7 @@ export type ResidentResult = {
   notes: number;
   working: string[];
 };
-export type FileResult = { name: string; type: string; size: number; sha256: string; modified?: string; modifiedSource: string; docType?: string; resident?: string; status: "CHECKED" | "NOT_CHECKED"; reason?: string };
+export type FileResult = { name: string; type: string; size: number; sha256: string; modified?: string; modifiedSource: string; docType?: string; resident?: string; status: "CHECKED" | "NOT_CHECKED"; reason?: string; readBy?: "OCR" };
 export type RunResult = { residents: ResidentResult[]; files: FileResult[] };
 
 type Bucket = { name: string; logs: SupportLog[]; star: StarEntry[]; docs: Doc[]; files: Set<string> };
@@ -35,7 +36,7 @@ export const residentRef = (companyId: string, name: string) => createHash("sha2
 export function runAudit(
   companyId: string,
   files: InputFile[],
-  opts: { thresholds: Thresholds; columns?: Partial<Record<Field, string[]>>; requestDate?: Date | null; claimStart?: Date | null; claimEnd?: Date | null; now: Date; docTypes?: Record<string, DocType> },
+  opts: { thresholds: Thresholds; columns?: Partial<Record<Field, string[]>>; requestDate?: Date | null; claimStart?: Date | null; claimEnd?: Date | null; now: Date; docTypes?: Record<string, DocType>; onResident?: (ref: string, m: { name: string; others: string[]; logs: SupportLog[]; star: StarEntry[]; docs: Doc[] }) => void },
 ): RunResult {
   const buckets = new Map<string, Bucket>();
   const bucket = (name: string) => {
@@ -49,9 +50,9 @@ export function runAudit(
 
   for (const f of files) {
     const meta = fileMeta(f.name, f.data, f.lastModified);
-    const base: FileResult = { ...meta, modifiedSource: f.lastModified ? "your computer's file date" : "not available", status: "CHECKED" };
+    const base: FileResult = { ...meta, modifiedSource: f.lastModified ? "your computer's file date" : "not available", status: "CHECKED", ...(f.text ? { readBy: "OCR" as const } : {}) };
     modified[f.name] = f.lastModified ? new Date(f.lastModified) : undefined;
-    const ex = extract(f.name, f.data);
+    const ex = f.blocked ? { kind: "skip" as const, reason: f.blocked } : f.text ? { kind: "text" as const, text: f.text } : extract(f.name, f.data);
     if (ex.kind === "skip") {
       fileResults.push({ ...base, status: "NOT_CHECKED", reason: ex.reason });
       continue;
@@ -107,6 +108,7 @@ export function runAudit(
   const allNames = [...buckets.values()].map((b) => b.name);
   const residents: ResidentResult[] = [...buckets.values()].map((b) => {
     const others = allNames.filter((n) => n !== b.name);
+    opts.onResident?.(residentRef(companyId, b.name), { name: b.name, others, logs: b.logs, star: b.star, docs: b.docs });
     const findings = checkResident({ name: b.name, logs: b.logs, star: b.star, docs: b.docs, others }, { now: opts.now, requestDate: opts.requestDate, claimStart: opts.claimStart, claimEnd: opts.claimEnd, fileModified: modified }, opts.thresholds);
     const counts = new Map<string, number>();
     // The resident's worker: whoever records are assigned to, ignoring shared logins like "Office".
