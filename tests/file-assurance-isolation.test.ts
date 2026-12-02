@@ -38,7 +38,7 @@ function table(rows: Row[] = []) {
   };
 }
 function fakeDb() {
-  const db = { faRun: table(), faAction: table(), faSettings: table(), faAudit: table(), $executeRaw: async () => 0, $transaction: async (fn: (tx: unknown) => unknown) => fn(db) };
+  const db = { faRun: table(), faAction: table(), faSettings: table(), faAudit: table(), faConnection: table(), $executeRaw: async () => 0, $transaction: async (fn: (tx: unknown) => unknown) => fn(db) };
   return db;
 }
 
@@ -87,6 +87,15 @@ test("deleting provider A's data leaves provider B's untouched", async () => {
   assert.equal((await b.listAudit()).rows.length, 1);
 });
 
+test("provider A can't see or use provider B's Drive or OneDrive", async () => {
+  const { a, b } = await seed();
+  await b.saveConnection("MICROSOFT", { accountEmail: "b@x", refreshToken: "sealed", connectedById: "ub" });
+  assert.equal(await a.connection("MICROSOFT"), null);
+  assert.deepEqual(await a.connections(), []);
+  await a.removeConnection("MICROSOFT");
+  assert.ok(await b.connection("MICROSOFT"));
+});
+
 test("a worker can only complete actions assigned to them", async () => {
   const { db, b } = await seed();
   const id = db.faAction.rows[0].id as string;
@@ -117,7 +126,7 @@ function files(dir: string): string[] {
 }
 
 test("only the store touches File Assurance tables", () => {
-  const offenders = files("src").filter((f) => /\.(ts|tsx)$/.test(f) && !f.endsWith(join("file-assurance", "store.ts"))).filter((f) => /\bdb\.fa(Run|Action|Settings|Audit)\b/.test(readFileSync(f, "utf8")));
+  const offenders = files("src").filter((f) => /\.(ts|tsx)$/.test(f) && !f.endsWith(join("file-assurance", "store.ts"))).filter((f) => /\bdb\.fa(Run|Action|Settings|Audit|Connection)\b/.test(readFileSync(f, "utf8")));
   assert.deepEqual(offenders, []);
 });
 
