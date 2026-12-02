@@ -8,7 +8,7 @@ import { DashboardShell, DataTable } from "@/components/dashboard-shell";
 import { FormError, FormSuccess, SubmitButton } from "@/components/ui";
 import { AI_NOTE, FaTabs, Pill } from "@/components/file-assurance-ui";
 import { aiBreakdownAction, emailWorkersAction, saveRunToCloudAction, signOffRunAction } from "@/server/actions/file-assurance";
-import { aiEnabled } from "@/lib/file-assurance/ai";
+import { aiEnabled, readOverview, type AiReview } from "@/lib/file-assurance/ai";
 import { CLOUD_LABEL, type CloudProvider } from "@/lib/file-assurance/cloud";
 import { shortDate } from "@/lib/format";
 import { faNav } from "../../nav";
@@ -28,6 +28,7 @@ export default async function RunPage({ params, searchParams }: { params: Promis
   const changes = prev ? compareRuns(prev.result as unknown as RunResult, result) : [];
   const workers = [...new Set(result.residents.map((r) => r.worker))];
   const skipped = result.files.filter((f) => f.status === "NOT_CHECKED");
+  const overview = readOverview(run.aiSummary);
   const pdf = (q: string) => `/api/file-assurance/runs/${id}/pdf?${q}`;
 
   return (
@@ -58,19 +59,27 @@ export default async function RunPage({ params, searchParams }: { params: Promis
 
       <section id="ai" className="card mt-6 p-5">
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <h2 className="text-[17px] font-semibold">AI breakdown</h2>
+          <h2 className="text-[17px] font-semibold">Summary (AI)</h2>
           {aiEnabled() && (
             <form action={aiBreakdownAction}>
               <input type="hidden" name="runId" value={id} />
-              <SubmitButton className="btn-secondary">{run.aiSummary ? "Write it again" : "Get AI breakdown"}</SubmitButton>
+              <SubmitButton className="btn-secondary">{run.aiSummary ? "Write it again" : "Get AI summary"}</SubmitButton>
             </form>
           )}
         </div>
         {query.ai === "failed" && <div className="mt-3"><FormError message="Claude didn't answer. Try again in a minute." /></div>}
-        {run.aiSummary ? (
+        {overview ? (
           <>
-            <AiText text={run.aiSummary} />
-            <p className="mt-3 text-[12px] text-ink-faint">Written by Claude on {shortDate(run.aiSummaryAt ?? run.createdAt)} from these results (initials, ratings, findings and the per-resident analyses; no names). Check it before acting.</p>
+            <p className="mt-3 rounded-[12px] bg-paper-sunk p-4 text-[14.5px] leading-relaxed">{overview.summary}</p>
+            {overview.issues.length > 0 && (
+              <div className="mt-3 overflow-x-auto">
+                <table className="w-full min-w-[560px] text-left text-[13.5px]">
+                  <thead><tr className="border-b border-line text-ink-soft"><th className="py-2 pr-3">Issue</th><th className="py-2 pr-3">Residents</th><th className="py-2">Fix before anything is sent</th></tr></thead>
+                  <tbody>{overview.issues.map((i, k) => <tr key={k} className="border-b border-line align-top"><td className="py-2 pr-3 font-semibold">{i.issue}</td><td className="py-2 pr-3">{i.residents}</td><td className="py-2">{i.fix}</td></tr>)}</tbody>
+                </table>
+              </div>
+            )}
+            <p className="mt-3 text-[12px] text-ink-faint">Written by Claude on {shortDate(run.aiSummaryAt ?? run.createdAt)} from these results. Check it before acting.</p>
           </>
         ) : aiEnabled() ? (
           <p className="mt-2 text-[14px] text-ink-soft">Get a plain-English summary of this check: what to fix first, patterns across workers, and what to do before sending anything to the council.</p>
@@ -126,11 +135,10 @@ export default async function RunPage({ params, searchParams }: { params: Promis
               </ul>
             ) : <p className="mt-3 text-[14px] text-positive">No issues found.</p>}
             {r.working.length > 0 && <p className="mt-3 text-[13.5px] text-ink-soft"><strong className="text-ink">Working well:</strong> {r.working.join(" ")}</p>}
-            {r.aiAnalysis && (
+            {r.ai && (
               <details className="mt-4 rounded-[12px] border border-line p-4" open={r.rating === "MAJOR"}>
-                <summary className="cursor-pointer text-[15px] font-semibold">In-depth analysis of notes and risk assessments (AI)</summary>
-                <AiText text={r.aiAnalysis} />
-                <p className="mt-3 text-[12px] text-ink-faint">Written by Claude from this resident&apos;s redacted notes and risk assessments. Check it against the records before acting.</p>
+                <summary className="cursor-pointer text-[15px] font-semibold">Full review of notes, risk assessments and documents (AI)</summary>
+                <AiReviewView review={r.ai} />
               </details>
             )}
           </section>
@@ -176,18 +184,44 @@ export default async function RunPage({ params, searchParams }: { params: Promis
   );
 }
 
-const AI_HEADING = /^(Overall|Fix first|Patterns|By worker|Before sending to the council|Bottom line|What's working|Support actually given|Quality of the notes|Risk assessment review|Risks not covered|Timeline and gaps|Housing Benefit evidence|Actions|Conversations to have):?$/i;
+const STATUS_CLASS: Record<string, string> = { OK: "text-positive", Issues: "text-caution", Unreliable: "text-clay", Missing: "text-clay", "N/A": "text-ink-faint" };
+const SEV_CLASS: Record<string, string> = { Critical: "text-clay", High: "text-caution", Medium: "text-pine-dark" };
 
-/** Claude's headed "- " lists as readable sections. */
-function AiText({ text }: { text: string }) {
+/** Claude's review, in the same order as the resident PDF. */
+function AiReviewView({ review }: { review: AiReview }) {
+  const h = "mt-4 text-[15px] font-semibold text-pine-dark";
   return (
-    <div className="mt-3 space-y-1.5 text-[14.5px] leading-relaxed">
-      {text.split(/\n+/).map((raw, i) => {
-        const line = raw.replace(/^#+\s*|\*\*/g, "").trim();
-        if (!line) return null;
-        if (AI_HEADING.test(line)) return <h4 key={i} className="pt-3 text-[15px] font-semibold text-pine-dark">{line.replace(/:$/, "")}</h4>;
-        return <p key={i} className={line.startsWith("- ") ? "pl-4 -indent-3" : ""}>{line.startsWith("- ") ? `• ${line.slice(2)}` : line}</p>;
-      })}
+    <div className="mt-3 text-[14px] leading-relaxed">
+      {review.headline && <p className="rounded-[12px] bg-paper-sunk p-3">{review.headline}</p>}
+      {review.documents.length > 0 && (<>
+        <h4 className={h}>Document check</h4>
+        <ul className="mt-1 space-y-1.5">{review.documents.map((d, i) => <li key={i}><strong>{d.doc}</strong> · <span className={`font-semibold ${STATUS_CLASS[d.status] ?? ""}`}>{d.status}</span> — {d.found}</li>)}</ul>
+      </>)}
+      {review.findings.length > 0 && (<>
+        <h4 className={h}>Findings</h4>
+        <ol className="mt-1 list-decimal space-y-1.5 pl-5">{review.findings.map((f, i) => <li key={i}><span className={`font-semibold ${SEV_CLASS[f.severity] ?? ""}`}>{f.severity}:</span> {f.text}</li>)}</ol>
+      </>)}
+      {review.riskReview.length > 0 && (<>
+        <h4 className={h}>Risk assessment review</h4>
+        <ul className="mt-1 space-y-1.5">{review.riskReview.map((x, i) => <li key={i}><strong>{x.area}</strong> ({x.score}): {x.verdict}</li>)}</ul>
+      </>)}
+      {review.working.length > 0 && (<>
+        <h4 className={h}>What is working</h4>
+        <ul className="mt-1 list-disc space-y-1 pl-5">{review.working.map((w, i) => <li key={i}>{w}</li>)}</ul>
+      </>)}
+      {review.actions.length > 0 && (<>
+        <h4 className={h}>Action plan</h4>
+        <ul className="mt-1 space-y-1.5">{review.actions.map((a, i) => <li key={i}>{a.action} <span className="text-ink-soft">— {a.owner}, {a.by}</span></li>)}</ul>
+      </>)}
+      {review.conversations.map((c, i) => (
+        <div key={i}>
+          <h4 className={h}>{c.with}</h4>
+          {c.why && <p className="text-ink-soft">Why: {c.why}</p>}
+          <ul className="mt-1 list-disc space-y-1 pl-5">{c.questions.map((q, k) => <li key={k}>{q}</li>)}</ul>
+          {c.record && <p className="mt-1 text-ink-soft">Record: {c.record}</p>}
+        </div>
+      ))}
+      <p className="mt-3 text-[12px] text-ink-faint">Written by Claude from this resident&apos;s redacted notes, risk assessments and documents. Check it against the records before acting.</p>
     </div>
   );
 }
