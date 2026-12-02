@@ -234,7 +234,8 @@ test("re-check shows what changed since the last run", () => {
 
 import { activeContent } from "../src/lib/file-assurance/safety";
 import { needsOcr, pdfJpegs } from "../src/lib/file-assurance/extract";
-import { aiPrompt, breakdownPrompt, parseAiFindings, parseAiReply } from "../src/lib/file-assurance/ai";
+import { aiPrompt, overviewPrompt, parseAiReply, parseOverview, readOverview } from "../src/lib/file-assurance/ai";
+import { managerSummaryPdf, residentPlanPdf, workerPlanPdf } from "../src/lib/file-assurance/report-pdf";
 import { openToken, sealToken } from "../src/lib/file-assurance/cloud";
 
 test("refuses macros, embedded objects and scripted PDFs, allows plain documents", () => {
@@ -265,16 +266,49 @@ test("scan text from OCR is checked like any document and labelled", () => {
   assert.equal(result.residents[0].initials, "JS");
 });
 
-test("AI prompt is redacted and AI replies become labelled, non-critical findings", () => {
-  const prompt = aiPrompt({ name: "John Smith", others: ["Mary Jones"], logs: [log("20-NOV-2026 10:00", "20-NOV-2026 11:00", { details: "John Smith and Mary Jones talked. NI AB123456C" })], star: goodStar, docs: [] });
+test("AI prompt is redacted and carries the rule findings, STAR and every note", () => {
+  const prompt = aiPrompt({ name: "John Smith", others: ["Mary Jones"], logs: [...weekly, log("20-NOV-2026 10:00", "20-NOV-2026 11:00", { details: "John Smith and Mary Jones talked. NI AB123456C" })], star: goodStar, docs: [{ type: "RISK_ASSESSMENT", text: "Risk assessment for John Smith: debt risk 3", fields: {}, file: "ra.docx", worker: null, date: null }] }, "Amy Lee", [{ sev: "HIGH", code: "late_notes", title: "Late", detail: "3 of 5 late" }]);
   assert.doesNotMatch(prompt, /John|Smith|Mary|AB123456C/);
-  assert.match(prompt, /Mental health/);
-  const f = parseAiFindings('Sure: {"findings":[{"code":"ai_risk_not_in_star","date":"20/11/2026","why":"Debt is mentioned but not assessed."},{"code":"made_up","why":"x"},{"code":"ai_risk_not_in_star","why":"dup"}]}');
-  assert.equal(f.length, 1);
-  assert.equal(f[0].sev, "HIGH");
-  assert.match(f[0].title, /^AI suggests/);
-  assert.match(f[0].detail, /check the records/);
-  assert.deepEqual(parseAiFindings("not json"), []);
+  assert.match(prompt, /Support worker: Amy Lee/);
+  assert.match(prompt, /\[HIGH\] Late: 3 of 5 late/);
+  assert.match(prompt, /Mental health: score 3, review due 01\/02\/2027/);
+  assert.match(prompt, /session 03\/11\/2026 10:00 · written 03\/11\/2026 15:00 · Face to Face · login Amy Lee/);
+  assert.match(prompt, /Support notes, oldest first \(5\)/);
+});
+
+test("Claude's JSON review is parsed, cleaned and flags become labelled findings", () => {
+  const reply = 'Here you go: {"headline":"15 of 18 notes were written before the session.","documents":[{"doc":"Risk assessment (STAR)","status":"Unreliable","found":"Scored 1 for substances but notes record daily use."},{"doc":"x","status":"weird","found":"y"}],"findings":[{"severity":"Critical","text":"Notes for 6-27 Aug all written on 4 Aug."},{"severity":"Bogus","text":"z"}],"riskReview":[{"area":"Substances","score":"1, due 01/12","verdict":"Too low"}],"working":["Weekly in-person contact"],"actions":[{"action":"Fact-finding meeting","owner":"Manager","by":"Today"}],"conversations":[{"with":"Bash – fact-finding","why":"Establish what happened","questions":["Why were the Aug notes written on 4 Aug?"],"record":"Signed meeting record"}],"flags":[{"code":"ai_records_conflict","why":"Needs assessment says no drugs."},{"code":"made_up","why":"x"}]}';
+  const { review, findings } = parseAiReply(reply);
+  assert.ok(review);
+  assert.equal(review.documents[1].status, "Issues");
+  assert.equal(review.findings[1].severity, "Medium");
+  assert.equal(review.actions[0].owner, "Manager");
+  assert.equal(findings.length, 1);
+  assert.equal(findings[0].sev, "HIGH");
+  assert.match(findings[0].title, /^AI suggests/);
+  assert.deepEqual(parseAiReply("not json"), { review: null, findings: [] });
+});
+
+test("whole-check summary: prompt, parsing and older plain-text summaries", () => {
+  const b = overviewPrompt({ residents: [{ ref: "r", initials: "JS", worker: "Amy Lee", movedIn: null, rating: "HIGH", findings: [], docCheck: {} as never, notes: 4, working: [], ai: { headline: "Good file", documents: [], findings: [], riskReview: [], working: [], actions: [], conversations: [] } }], files: [], context: { requestedBy: "BCC", requestDate: "27/11/2026" } });
+  assert.match(b, /Requested by BCC on 27\/11\/2026/);
+  assert.match(b, /Review: Good file/);
+  assert.equal(parseOverview('{"summary":"S","issues":[{"issue":"I","residents":"JS","fix":"F"}]}')?.issues[0].fix, "F");
+  assert.equal(readOverview("old text")?.summary, "old text");
+});
+
+test("PDFs build in the review layout, with and without the AI review", () => {
+  const result = runAudit("company-a", [{ name: "support_logs_John Smith_241126_1610.csv", data: win1252(`${RMS_HEADER}\r\n03-NOV-2026 10:00,Support,Phone,15,Office,02-NOV-2026 09:00,,"Fine."\r\n`) }], { thresholds: DEFAULT_THRESHOLDS, now });
+  result.context = { requestedBy: "Dawson Housing CSS", requestDate: "27/11/2026", dueBy: "02/12/2026" };
+  const date = new Date("2026-12-02T10:00:00Z");
+  for (const withAi of [false, true]) {
+    if (withAi) result.residents[0].ai = { headline: "Critical – 2 Dec – ≥3 ½ issues", documents: [{ doc: "Support notes", status: "Unreliable", found: "x" }], findings: [{ severity: "Critical", text: "y" }], riskReview: [{ area: "Money", score: "2", verdict: "ok" }], working: ["w"], actions: [{ action: "a", owner: "Manager", by: "Today" }], conversations: [{ with: "Bash", why: "w", questions: ["q"], record: "r" }] };
+    const ref = result.residents[0].ref;
+    for (const pdf of [managerSummaryPdf(result, { company: "Test Ltd", date, aiSummary: withAi ? '{"summary":"S","issues":[]}' : null }), residentPlanPdf(result, ref, { company: "Test Ltd", date })!, workerPlanPdf(result, result.residents[0].worker, { company: "Test Ltd", date, replyTo: null, deadline: date }).pdf]) {
+      assert.equal(pdf.subarray(0, 5).toString(), "%PDF-");
+      assert.ok(pdf.length > 2000);
+    }
+  }
 });
 
 test("cloud refresh tokens are encrypted and tamper-evident", () => {
@@ -283,18 +317,4 @@ test("cloud refresh tokens are encrypted and tamper-evident", () => {
   assert.equal(openToken(sealed), "1//refresh-token");
   const [iv, tag, body] = sealed.split(".");
   assert.throws(() => openToken([iv, tag, body.slice(0, -2) + (body.endsWith("A") ? "B" : "A")].join(".")));
-});
-
-test("in-depth AI analysis: full redacted record in, analysis and findings out", () => {
-  const prompt = aiPrompt({ name: "John Smith", others: [], logs: weekly, star: goodStar, docs: [{ type: "RISK_ASSESSMENT", text: "Risk assessment for John Smith: debt risk 3", fields: {}, file: "ra.docx", worker: null, date: null }] });
-  assert.match(prompt, /Mental health: score 3, review due 01\/02\/2027/);
-  assert.match(prompt, /risk assessment/);
-  assert.match(prompt, /Support notes, oldest first \(4\)/);
-  assert.doesNotMatch(prompt, /John|Smith/);
-  const out = parseAiReply('Bottom line\n- Notes are weekly and in person.\n===FINDINGS===\n{"findings":[{"code":"ai_risk_score","why":"Score 3 but notes describe no concerns."}]}');
-  assert.match(out.analysis, /^Bottom line/);
-  assert.doesNotMatch(out.analysis, /FINDINGS/);
-  assert.equal(out.findings[0].code, "ai_risk_score");
-  const b = breakdownPrompt({ residents: [{ ref: "r", initials: "JS", worker: "Amy Lee", movedIn: null, rating: "HIGH", findings: [], docCheck: {} as never, notes: 4, working: [], aiAnalysis: "Bottom line\n- fine" }], files: [] });
-  assert.match(b, /In-depth read \(excerpt\): Bottom line/);
 });
