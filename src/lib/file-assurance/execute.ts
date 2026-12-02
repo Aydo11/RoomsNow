@@ -1,4 +1,4 @@
-import { aiReview, type AiMaterial } from "./ai";
+import { aiBreakdown, aiReview, type AiMaterial } from "./ai";
 import { rate, RATING_ORDER } from "./checks";
 import { needsOcr } from "./extract";
 import { ocrBudget, ocrText } from "./ocr";
@@ -55,9 +55,10 @@ export async function executeRun(
     const ai = await aiReview(material);
     material.clear();
     for (const r of result.residents) {
-      const extra = ai.get(r.ref);
-      if (!extra?.length) continue;
-      r.findings.push(...extra);
+      const got = ai.get(r.ref);
+      if (!got) continue;
+      if (got.analysis) r.aiAnalysis = got.analysis;
+      r.findings.push(...got.findings);
       r.rating = rate(r.findings);
     }
     result.residents.sort((a, b) => RATING_ORDER[a.rating] - RATING_ORDER[b.rating] || a.initials.localeCompare(b.initials));
@@ -101,16 +102,18 @@ export async function executeRun(
     requestDate: o.requestDate?.toISOString() ?? null,
     aiReading: settings.aiReading,
   });
-  return { run, result };
+  const summary = await aiBreakdown(result).catch(() => null);
+  if (summary) await store.saveAiSummary(run.id, summary);
+  return { run: { ...run, aiSummary: summary ?? run.aiSummary }, result };
 }
 
 /** Every report for a run (summary, each worker's plan, each resident's plan), for saving to cloud storage. */
-export async function runPdfs(store: FaStore, run: { id: string; createdAt: Date; result: unknown; signedOffAt: Date | null }, company: string) {
+export async function runPdfs(store: FaStore, run: { id: string; createdAt: Date; result: unknown; signedOffAt: Date | null; aiSummary?: string | null }, company: string) {
   const result = run.result as RunResult;
   const date = new Date();
   const prev = await store.previousRun(run.createdAt);
   const stamp = date.toISOString().slice(0, 10);
-  const out = [{ name: `File Assurance summary ${stamp}.pdf`, pdf: managerSummaryPdf(result, { company, date, changes: prev ? compareRuns(prev.result as RunResult, result) : undefined }) }];
+  const out = [{ name: `File Assurance summary ${stamp}.pdf`, pdf: managerSummaryPdf(result, { company, date, aiSummary: run.aiSummary, changes: prev ? compareRuns(prev.result as RunResult, result) : undefined }) }];
   const settings = await store.settings();
   for (const w of new Set(result.residents.map((r) => r.worker))) {
     const p = workerPlanPdf(result, w, { company, date, replyTo: settings.replyTo, deadline: new Date(date.getTime() + 5 * DAY) });
