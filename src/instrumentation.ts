@@ -20,6 +20,8 @@ export async function register() {
     scheduleInsuranceExpiryCheck();
     const { scheduleMembershipExpiryReminders } = await import("./lib/membership-expiry");
     scheduleMembershipExpiryReminders();
+    const [{ scheduleFileAssuranceRetention }, { db }] = await Promise.all([import("./lib/file-assurance/store"), import("./lib/db")]);
+    scheduleFileAssuranceRetention(db);
     const { scheduleResponseTimeRefresh } = await import("./lib/response-time");
     scheduleResponseTimeRefresh();
     const { scheduleRequestChasers } = await import("./lib/request-chasers");
