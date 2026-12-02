@@ -51,6 +51,23 @@ const FOLLOW_UP = /\b(referr\w*|safeguarding|gp|mental health team|crisis|food b
 const IN_PERSON = /(face|person|visit|home|office|f2f|on site|onsite)/i;
 const words = (s: string) => s.trim().split(/\s+/).filter(Boolean).length;
 const days = (a: Date, b: Date) => Math.floor((a.getTime() - b.getTime()) / DAY);
+const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+/** "28 Nov" — the short form used in findings. */
+const dm = (d: Date | null | undefined) => (d ? `${d.getUTCDate()} ${MONTHS[d.getUTCMonth()]}` : "—");
+const hm = (d: Date) => `${String(d.getUTCHours()).padStart(2, "0")}:${String(d.getUTCMinutes()).padStart(2, "0")}`;
+/** "28 Nov, 13:18–13:35" for a set of timestamps on one day (times left out when they're all midnight). */
+function sitting(ds: Date[]) {
+  const sorted = [...ds].sort((a, b) => a.getTime() - b.getTime());
+  const a = sorted[0], b = sorted[sorted.length - 1];
+  const timed = sorted.some((d) => d.getUTCHours() || d.getUTCMinutes());
+  return `${dm(a)}${timed ? `, ${hm(a)}${hm(b) !== hm(a) ? `–${hm(b)}` : ""}` : ""}`;
+}
+const span = (ds: Date[]) => {
+  const t = ds.map((d) => d.getTime());
+  return `${dm(new Date(Math.min(...t)))} – ${dm(new Date(Math.max(...t)))}`;
+};
+const plural = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
+const list = (xs: string[], max = 4) => (xs.length > max ? `${xs.slice(0, max).join(", ")} and ${xs.length - max} more` : xs.length > 1 ? `${xs.slice(0, -1).join(", ")} and ${xs[xs.length - 1]}` : xs[0] ?? "");
 
 export function checkResident(r: ResidentInput, ctx: RunContext, t: Thresholds = DEFAULT_THRESHOLDS): Finding[] {
   const out: Finding[] = [];
@@ -64,19 +81,34 @@ export function checkResident(r: ResidentInput, ctx: RunContext, t: Thresholds =
     null;
 
   /* ---------- Critical ---------- */
-  for (const l of logs) {
-    if (l.createdAt && l.sessionAt && l.createdAt.getTime() < l.sessionAt.getTime()) {
-      add({ sev: "CRITICAL", code: "created_before_session", title: "Note created before its session", detail: `Session dated ${ukDate(l.sessionAt)} but the note was created ${ukDate(l.createdAt)}.`, evidence: snippet(l.details, names), file: l.file });
-    }
+  const early = logs.filter((l) => l.createdAt && l.createdAt.getTime() < l.sessionAt!.getTime() && dayKey(l.createdAt) !== dayKey(l.sessionAt!));
+  if (early.length) {
+    const byDay = new Map<string, SupportLog[]>();
+    for (const l of early) byDay.set(dayKey(l.createdAt!), [...(byDay.get(dayKey(l.createdAt!)) ?? []), l]);
+    const groups = [...byDay.values()].sort((a, b) => b.length - a.length).slice(0, 3).map((g) => `the ${list(g.map((l) => dm(l.sessionAt)))} ${g.length === 1 ? "note was" : "notes were all"} created on ${dm(g[0].createdAt)}`);
+    const worst = Math.max(...early.map((l) => days(l.sessionAt!, l.createdAt!)));
+    add({ sev: "CRITICAL", code: "created_before_session", title: "Notes written before the session took place", detail: `${early.length} of ${logs.length} session notes were created before the session date: ${groups.join("; ")}. Up to ${worst} days early.`, evidence: snippet(early[0].details, names), file: early[0].file });
   }
+  // Same day but an earlier time: written before the visit.
+  const earlyToday = logs.filter((l) => l.createdAt && l.createdAt.getTime() < l.sessionAt!.getTime() && dayKey(l.createdAt) === dayKey(l.sessionAt!) && (l.sessionAt!.getUTCHours() || l.sessionAt!.getUTCMinutes()));
+  if (earlyToday.length) add({ sev: "CRITICAL", code: "created_before_session", title: "Notes written before the session took place", detail: `${plural(earlyToday.length, "note")} created earlier on the same day than the session time, e.g. the ${dm(earlyToday[0].sessionAt)} session at ${hm(earlyToday[0].sessionAt!)} was written at ${hm(earlyToday[0].createdAt!)}.`, evidence: snippet(earlyToday[0].details, names), file: earlyToday[0].file });
   if (ctx.requestDate) {
     const req = ctx.requestDate;
     const backdated = logs.filter((l) => l.createdAt && l.createdAt >= req && l.sessionAt! < req);
     if (backdated.length) {
-      add({ sev: "CRITICAL", code: "backdated_after_request", title: "Records created after the request date for earlier sessions", detail: `${backdated.length} note(s) for sessions before ${ukDate(req)} were created on or after the request. Treat these as backdated until explained.`, evidence: snippet(backdated[0].details, names), file: backdated[0].file });
+      const created = backdated.map((l) => l.createdAt!);
+      const firstDay = dayKey(created.reduce((a, b) => (a < b ? a : b)));
+      const sameDay = created.filter((d) => dayKey(d) === firstDay);
+      const logins = [...new Set(backdated.map((l) => l.createdBy).filter(Boolean))];
+      const worst = Math.max(...backdated.map((l) => days(l.createdAt!, l.sessionAt!)));
+      add({ sev: "CRITICAL", code: "backdated_after_request", title: "Notes typed up after the request for earlier sessions", detail: `${backdated.length} ${backdated.length === 1 ? "note" : "notes"} covering ${span(backdated.map((l) => l.sessionAt!))} ${backdated.length === 1 ? "was" : "were"} created after the ${dm(req)} request${sameDay.length > 1 ? `, ${sameDay.length} of them on ${sitting(sameDay)}` : ` (${sitting(sameDay)})`}${logins.length ? `, under ${logins.length === 1 ? "the login" : "the logins"} ${list(logins)}` : ""}. Up to ${worst} days late. The created date is visible to whoever receives the records.`, evidence: snippet(backdated[0].details, names), file: backdated[0].file });
     }
     const starAfter = r.star.filter((s) => s.updatedAt && s.updatedAt >= req);
-    if (starAfter.length) add({ sev: "CRITICAL", code: "star_after_request", title: "Risk assessment updated after the request date", detail: `${starAfter.length} STAR entr${starAfter.length === 1 ? "y was" : "ies were"} updated on or after ${ukDate(req)}.`, file: starAfter[0].file });
+    if (starAfter.length) {
+      const areas = [...new Set(starAfter.map((s) => s.area || "unnamed area"))];
+      const total = new Set(r.star.map((s) => s.area)).size;
+      add({ sev: "CRITICAL", code: "star_after_request", title: "Risk assessment scored or reviewed after the request", detail: `${areas.length} of ${total} STAR areas were scored or reviewed after the ${dm(req)} request (${sitting(starAfter.map((s) => s.updatedAt!))}): ${list(areas, 6)}. Don't present these as done at the time.`, file: starAfter[0].file });
+    }
     for (const d of r.docs) {
       const mod = ctx.fileModified[d.file];
       if (mod && mod >= req) add({ sev: "CRITICAL", code: "edited_after_request", title: "Document changed after the request date", detail: `${d.file} was last modified ${ukDate(mod)}, after the request on ${ukDate(req)}. Check the version history.`, file: d.file });
@@ -110,7 +142,16 @@ export function checkResident(r: ResidentInput, ctx: RunContext, t: Thresholds =
   if (!r.star.length && !riskDocs.length) add({ sev: "HIGH", code: "star_missing", title: "No STAR or risk assessment", detail: "No risk assessment was found for this resident." });
   else if (moveIn && starDates.length) {
     const first = new Date(Math.min(...starDates.map((d) => d.getTime())));
-    if (days(first, moveIn) > t.starWithinDays) add({ sev: "HIGH", code: "star_late", title: "Risk assessment done late", detail: `First risk assessment on ${ukDate(first)}, ${days(first, moveIn)} days after moving in (${ukDate(moveIn)}). Expected within ${t.starWithinDays} days.` });
+    const firstByArea = new Map<string, Date>();
+    for (const s of r.star) if (s.updatedAt && (!firstByArea.has(s.area) || s.updatedAt < firstByArea.get(s.area)!)) firstByArea.set(s.area, s.updatedAt);
+    const lateAreas = [...firstByArea.entries()].filter(([, d]) => days(d, moveIn) > t.starWithinDays);
+    if (days(first, moveIn) > t.starWithinDays) {
+      add({ sev: "HIGH", code: "star_late", title: "Risk assessment done late", detail: `The first risk assessment is dated ${dm(first)}, ${days(first, moveIn)} days after moving in on ${dm(moveIn)}. Expected within ${t.starWithinDays} days.` });
+    } else if (lateAreas.length && firstByArea.size > 1) {
+      const onTime = [...firstByArea.entries()].filter(([, d]) => days(d, moveIn) <= t.starWithinDays).map(([a, d]) => `${a || "one area"} (${dm(d)})`);
+      const latest = new Date(Math.max(...lateAreas.map(([, d]) => d.getTime())));
+      add({ sev: "HIGH", code: "star_late", title: "Most of the risk assessment scored late", detail: `Only ${list(onTime)} ${onTime.length === 1 ? "was" : "were"} scored at the start. The other ${plural(lateAreas.length, "area")} were first scored up to ${dm(latest)}, ${days(latest, moveIn)} days after moving in on ${dm(moveIn)}.` });
+    }
   }
   const latestByArea = new Map<string, StarEntry>();
   for (const s of r.star) {
@@ -118,7 +159,10 @@ export function checkResident(r: ResidentInput, ctx: RunContext, t: Thresholds =
     if (!cur || (s.updatedAt?.getTime() ?? 0) > (cur.updatedAt?.getTime() ?? 0)) latestByArea.set(s.area, s);
   }
   const overdue = [...latestByArea.values()].filter((s) => s.dueAt && s.dueAt < ctx.now);
-  if (overdue.length) add({ sev: "HIGH", code: "star_overdue", title: "Risk assessment review overdue", detail: `${overdue.length} area(s) past their review date, e.g. ${overdue[0].area || "an area"} due ${ukDate(overdue[0].dueAt)}.`, file: overdue[0].file });
+  if (overdue.length) {
+    const high = overdue.filter((s) => (s.level ?? 0) >= 4);
+    add({ sev: "HIGH", code: "star_overdue", title: "Risk assessment reviews overdue", detail: `${overdue.length} of ${latestByArea.size} STAR areas are past their review date: ${list(overdue.map((s) => `${s.area || "unnamed area"}${s.level ? ` (level ${s.level})` : ""} due ${dm(s.dueAt)}`), 5)}.${high.length ? ` ${plural(high.length, "of these is", "of these are")} scored 4 or 5.` : ""}`, file: overdue[0].file });
+  }
   const blank = r.star.filter((s) => s.level === null || Number.isNaN(s.level) || s.level === 0);
   if (blank.length) add({ sev: "HIGH", code: "star_blank", title: "Risk areas scored 0 or left blank", detail: `${blank.length} STAR entr${blank.length === 1 ? "y has" : "ies have"} no score.`, file: blank[0].file });
   for (const d of [...riskDocs, ...r.docs.filter((x) => x.type === "SUPPORT_PLAN" || x.type === "NEEDS_ASSESSMENT")]) {
@@ -130,12 +174,22 @@ export function checkResident(r: ResidentInput, ctx: RunContext, t: Thresholds =
   }
 
   const late = logs.filter((l) => l.createdAt && days(l.createdAt, l.sessionAt!) > t.lateNoteDays);
-  if (late.length) add({ sev: "HIGH", code: "late_notes", title: `Notes entered more than ${t.lateNoteDays} days late`, detail: `${late.length} note(s), worst ${Math.max(...late.map((l) => days(l.createdAt!, l.sessionAt!)))} days after the session.`, file: late[0].file });
+  if (late.length) {
+    const over30 = late.filter((l) => days(l.createdAt!, l.sessionAt!) > 30).length;
+    add({ sev: "HIGH", code: "late_notes", title: `Notes entered more than ${t.lateNoteDays} days late`, detail: `${late.length} of ${logs.length} notes were entered more than ${t.lateNoteDays} days after the session${over30 ? `, ${over30} of them more than 30 days late` : ""}. The latest was ${Math.max(...late.map((l) => days(l.createdAt!, l.sessionAt!)))} days after the session.`, file: late[0].file });
+  }
 
   const byCreatedDay = new Map<string, number>();
   for (const l of logs) if (l.createdAt) byCreatedDay.set(dayKey(l.createdAt), (byCreatedDay.get(dayKey(l.createdAt)) ?? 0) + 1);
-  const bulk = [...byCreatedDay.entries()].filter(([, n]) => n >= t.sameDayNotes);
-  if (bulk.length) add({ sev: "HIGH", code: "bulk_same_day", title: `${t.sameDayNotes} or more notes created on one day`, detail: bulk.map(([d, n]) => `${n} on ${ukDate(new Date(d))}`).join(", ") + ". Check they weren't written up in bulk." });
+  const bulk = [...byCreatedDay.entries()].filter(([, n]) => n >= t.sameDayNotes).sort((a, b) => b[1] - a[1]);
+  if (bulk.length) {
+    const parts = bulk.slice(0, 3).map(([d]) => {
+      const batch = logs.filter((l) => l.createdAt && dayKey(l.createdAt) === d);
+      const logins = [...new Set(batch.map((l) => l.createdBy).filter(Boolean))];
+      return `${batch.length} on ${sitting(batch.map((l) => l.createdAt!))} covering sessions ${span(batch.map((l) => l.sessionAt!))}${logins.length === 1 ? ` (${logins[0]})` : ""}`;
+    });
+    add({ sev: "HIGH", code: "bulk_same_day", title: "Notes written up in batches", detail: `Notes created in one sitting: ${parts.join("; ")}. Check they weren't written up in bulk after the event.` });
+  }
 
   const inPerson = logs.filter((l) => /support/i.test(l.type || "support") && (!l.mode || IN_PERSON.test(l.mode)));
   if (logs.length) {
@@ -147,8 +201,12 @@ export function checkResident(r: ResidentInput, ctx: RunContext, t: Thresholds =
       const g = days(marks[i], marks[i - 1]);
       if (g > worst) [worst, from] = [g, marks[i - 1]];
     }
-    if (!inPerson.length) add({ sev: "HIGH", code: "no_in_person", title: "No in-person support sessions", detail: "None of the notes record an in-person 'Support' session." });
-    else if (worst > t.noInPersonDays) add({ sev: "HIGH", code: "no_in_person", title: `No in-person support for over ${t.noInPersonDays} days`, detail: `${worst} days without an in-person session from ${ukDate(from)}.` });
+    const modes = [...new Set(logs.map((l) => (l.mode || "").toLowerCase()).filter(Boolean))];
+    if (!inPerson.length) add({ sev: "HIGH", code: "no_in_person", title: "No in-person support sessions", detail: `None of the ${logs.length} notes record an in-person support session${modes.length ? ` (recorded as ${list(modes)})` : ""}.` });
+    else if (worst > t.noInPersonDays) {
+      const since = logs.filter((l) => from && l.sessionAt! > from && !inPerson.includes(l));
+      add({ sev: "HIGH", code: "no_in_person", title: `No in-person support for over ${t.noInPersonDays} days`, detail: `${worst} days (about ${Math.round(worst / 7)} weeks) without an in-person session after ${dm(from)}.${since.length ? ` In that time there ${since.length === 1 ? "was only 1 other contact" : `were only ${since.length} other contacts`} (${list([...new Set(since.map((l) => (l.mode || l.type || "other").toLowerCase()))])}).` : ""}` });
+    }
   }
 
   for (const l of logs) {
@@ -175,18 +233,30 @@ export function checkResident(r: ResidentInput, ctx: RunContext, t: Thresholds =
   /* ---------- Medium ---------- */
   const shared = new Set(t.sharedLogins.map((s) => s.toLowerCase().trim()).filter(Boolean));
   const sharedHits = logs.filter((l) => shared.has(l.createdBy.toLowerCase().trim()));
-  if (sharedHits.length) add({ sev: "MEDIUM", code: "shared_login", title: "Shared login used", detail: `${sharedHits.length} note(s) created by "${sharedHits[0].createdBy}". Every worker must use their own login.`, file: sharedHits[0].file });
+  if (sharedHits.length) {
+    const sharedNames = [...new Set(sharedHits.map((l) => l.createdBy))];
+    const assigned = [...new Set(sharedHits.map((l) => l.assignedTo).filter((a): a is string => Boolean(a && a.trim())))];
+    add({ sev: "MEDIUM", code: "shared_login", title: "Notes entered under a shared login", detail: `${sharedHits.length} of ${logs.length} notes were entered under the shared ${sharedNames.length === 1 ? "login" : "logins"} ${list(sharedNames.map((n) => `"${n}"`))}${assigned.length ? `, while ${list(assigned)} ${assigned.length === 1 ? "is" : "are"} named as the worker` : ""}. Records must show who delivered the support.`, file: sharedHits[0].file });
+  }
+  const allLogins = [...new Set(logs.map((l) => l.createdBy).filter(Boolean))];
+  if (allLogins.length >= 3) add({ sev: "MEDIUM", code: "many_logins", title: "Several logins on one file", detail: `${allLogins.length} different logins wrote notes on this file: ${list(allLogins, 6)}. Check who the allocated worker is.` });
   const unassigned = logs.filter((l) => l.assignedTo !== null && !l.assignedTo.trim());
-  if (unassigned.length) add({ sev: "MEDIUM", code: "unassigned", title: "'Assigned To' left blank", detail: `${unassigned.length} note(s) have no assigned worker.`, file: unassigned[0].file });
+  if (unassigned.length) add({ sev: unassigned.length === logs.length ? "HIGH" : "MEDIUM", code: "unassigned", title: unassigned.length === logs.length ? "No worker assigned" : "'Assigned To' left blank", detail: unassigned.length === logs.length ? `'Assigned To' is blank on all ${logs.length} notes. Records must name the worker who provides the support.` : `${unassigned.length} of ${logs.length} notes have no assigned worker.`, file: unassigned[0].file });
   const oneLiners = new Map<string, number>();
   for (const l of logs) {
     const key = l.details.toLowerCase().replace(/[^a-z ]+/g, "").replace(/\s+/g, " ").trim();
     if (key && words(key) <= 15) oneLiners.set(key, (oneLiners.get(key) ?? 0) + 1);
   }
-  const repeated = [...oneLiners.entries()].find(([, n]) => n >= t.repeatedOneLiners);
-  if (repeated) add({ sev: "MEDIUM", code: "repeated_note", title: "The same one-line note repeated", detail: `The same note appears ${repeated[1]} times. Notes should describe what actually happened.`, evidence: snippet(repeated[0], names, 100) });
+  const repeated = [...oneLiners.entries()].filter(([, n]) => n >= t.repeatedOneLiners).sort((a, b) => b[1] - a[1])[0];
+  if (repeated) {
+    const example = logs.find((l) => l.details.toLowerCase().replace(/[^a-z ]+/g, "").replace(/\s+/g, " ").trim() === repeated[0]);
+    add({ sev: "MEDIUM", code: "repeated_note", title: "The same one-line note repeated", detail: `${repeated[1]} notes read exactly "${snippet(example?.details ?? repeated[0], names, 100)}". Welfare checks must say what was discussed.` });
+  }
   const short = logs.filter((l) => words(l.details) < t.minWords);
-  if (short.length) add({ sev: "MEDIUM", code: "short_notes", title: `Notes under ${t.minWords} words`, detail: `${short.length} of ${logs.length} notes are very short.`, evidence: snippet(short[0].details, names, 100), file: short[0].file });
+  if (short.length) {
+    const avg = Math.round(logs.reduce((n, l) => n + words(l.details), 0) / logs.length);
+    add({ sev: "MEDIUM", code: "short_notes", title: `Notes under ${t.minWords} words`, detail: `${short.length} of ${logs.length} notes are under ${t.minWords} words (average across the file: ${avg} words), e.g. ${dm(short[0].sessionAt)}.`, evidence: snippet(short[0].details, names, 100), file: short[0].file });
+  }
   for (const d of r.docs.filter((x) => ["SUPPORT_PLAN", "RISK_ASSESSMENT", "NEEDS_ASSESSMENT", "LICENCE"].includes(x.type))) {
     const sig = Object.entries(d.fields).filter(([k]) => /sign/.test(k));
     if (!sig.length ? !/signed|signature/i.test(d.text) : sig.every(([, v]) => !v.trim())) {
