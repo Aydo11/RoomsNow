@@ -2417,6 +2417,9 @@ model FaRun {
   signedOffById String?
   signedOffAt   DateTime?
   signOffNote   String?
+  /// Claude's written breakdown of this check (from the stored results only).
+  aiSummary     String?
+  aiSummaryAt   DateTime?
 
   @@index([companyId, createdAt])
 }
