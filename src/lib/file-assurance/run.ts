@@ -1,0 +1,198 @@
+import { createHash } from "crypto";
+import { extract, fileMeta } from "./extract";
+import { DOC_TYPE_LABEL, initials, readDoc, readTable, residentFromFileName, residentKey, ukDate, type Doc, type DocType, type Field, type StarEntry, type SupportLog } from "./records";
+import { checkResident, rate, RATING_ORDER, type Finding, type Rating, type Thresholds } from "./checks";
+
+/**
+ * One audit run: every uploaded file is read in memory, grouped by resident
+ * and checked. What comes back is all that gets stored: initials, a stable
+ * reference, dates, findings and file fingerprints. No document text.
+ */
+
+export type InputFile = { name: string; data: Buffer; lastModified?: number };
+export type DocCheck = "OK" | "Issues" | "Unreliable" | "Missing";
+export const DOC_CHECK_TYPES = ["SESSION_NOTE", "RISK_ASSESSMENT", "SUPPORT_PLAN", "NEEDS_ASSESSMENT", "LICENCE"] as const;
+
+export type ResidentResult = {
+  ref: string;
+  initials: string;
+  worker: string;
+  movedIn: string | null;
+  rating: Rating;
+  findings: Finding[];
+  docCheck: Record<(typeof DOC_CHECK_TYPES)[number], DocCheck>;
+  notes: number;
+  working: string[];
+};
+export type FileResult = { name: string; type: string; size: number; sha256: string; modified?: string; modifiedSource: string; docType?: string; resident?: string; status: "CHECKED" | "NOT_CHECKED"; reason?: string };
+export type RunResult = { residents: ResidentResult[]; files: FileResult[] };
+
+type Bucket = { name: string; logs: SupportLog[]; star: StarEntry[]; docs: Doc[]; files: Set<string> };
+
+/** A stable, non-identifying reference for a resident within one provider. */
+export const residentRef = (companyId: string, name: string) => createHash("sha256").update(`${companyId}:${residentKey(name)}`).digest("hex").slice(0, 10);
+
+export function runAudit(
+  companyId: string,
+  files: InputFile[],
+  opts: { thresholds: Thresholds; columns?: Partial<Record<Field, string[]>>; requestDate?: Date | null; claimStart?: Date | null; claimEnd?: Date | null; now: Date; docTypes?: Record<string, DocType> },
+): RunResult {
+  const buckets = new Map<string, Bucket>();
+  const bucket = (name: string) => {
+    const key = residentKey(name);
+    if (!buckets.has(key)) buckets.set(key, { name: name.trim(), logs: [], star: [], docs: [], files: new Set() });
+    return buckets.get(key)!;
+  };
+  const fileResults: (FileResult & { residentName?: string })[] = [];
+  const orphans: { file: FileResult; doc?: Doc; logs?: SupportLog[]; star?: StarEntry[] }[] = [];
+  const modified: Record<string, Date | undefined> = {};
+
+  for (const f of files) {
+    const meta = fileMeta(f.name, f.data, f.lastModified);
+    const base: FileResult = { ...meta, modifiedSource: f.lastModified ? "your computer's file date" : "not available", status: "CHECKED" };
+    modified[f.name] = f.lastModified ? new Date(f.lastModified) : undefined;
+    const ex = extract(f.name, f.data);
+    if (ex.kind === "skip") {
+      fileResults.push({ ...base, status: "NOT_CHECKED", reason: ex.reason });
+      continue;
+    }
+    if (ex.kind === "table") {
+      const t = readTable(ex.rows, f.name, opts.columns);
+      if (t.problem) {
+        fileResults.push({ ...base, status: "NOT_CHECKED", reason: t.problem });
+        continue;
+      }
+      const fromName = residentFromFileName(f.name);
+      const docType = t.star.length ? "STAR / risk assessment export" : "Support log export";
+      if (t.residentColumn) {
+        const names = new Set(t.residents.filter(Boolean));
+        t.logs.forEach((l, i) => t.residents[i] && bucket(t.residents[i]).logs.push(l));
+        t.star.forEach((s, i) => t.residents[i] && bucket(t.residents[i]).star.push(s));
+        names.forEach((n) => bucket(n).files.add(f.name));
+        fileResults.push({ ...base, docType, residentName: names.size === 1 ? [...names][0] : `${names.size} residents` });
+      } else if (fromName) {
+        const b = bucket(fromName);
+        b.logs.push(...t.logs);
+        b.star.push(...t.star);
+        b.files.add(f.name);
+        fileResults.push({ ...base, docType, residentName: fromName });
+      } else orphans.push({ file: { ...base, docType }, logs: t.logs, star: t.star });
+      continue;
+    }
+    const doc = readDoc(f.name, ex.text);
+    if (opts.docTypes?.[meta.sha256]) doc.type = opts.docTypes[meta.sha256];
+    const label = DOC_TYPE_LABEL[doc.type];
+    if (doc.resident) {
+      const b = bucket(doc.resident);
+      b.docs.push(doc);
+      b.files.add(f.name);
+      fileResults.push({ ...base, docType: label, residentName: doc.resident });
+    } else orphans.push({ file: { ...base, docType: label }, doc });
+  }
+
+  // With one resident in the batch, files that don't name anyone are theirs.
+  for (const o of orphans) {
+    if (buckets.size === 1) {
+      const b = [...buckets.values()][0];
+      if (o.doc) b.docs.push(o.doc);
+      b.logs.push(...(o.logs ?? []));
+      b.star.push(...(o.star ?? []));
+      b.files.add(o.file.name);
+      fileResults.push({ ...o.file, residentName: b.name });
+    } else {
+      fileResults.push({ ...o.file, status: "NOT_CHECKED", reason: "Couldn't tell which resident this belongs to. Put the resident's name in the file name, or upload one resident at a time." });
+    }
+  }
+
+  const allNames = [...buckets.values()].map((b) => b.name);
+  const residents: ResidentResult[] = [...buckets.values()].map((b) => {
+    const others = allNames.filter((n) => n !== b.name);
+    const findings = checkResident({ name: b.name, logs: b.logs, star: b.star, docs: b.docs, others }, { now: opts.now, requestDate: opts.requestDate, claimStart: opts.claimStart, claimEnd: opts.claimEnd, fileModified: modified }, opts.thresholds);
+    const counts = new Map<string, number>();
+    // The resident's worker: whoever records are assigned to, ignoring shared logins like "Office".
+    const shared = new Set(opts.thresholds.sharedLogins.map((x) => x.toLowerCase().trim()));
+    for (const w of [...b.logs.map((l) => l.assignedTo || l.createdBy), ...b.docs.map((d) => d.worker)]) if (w && !shared.has(w.toLowerCase().trim())) counts.set(w, (counts.get(w) ?? 0) + 1);
+    const worker = [...counts.entries()].sort((a, c) => c[1] - a[1])[0]?.[0] ?? "Unassigned";
+    const sessions = b.logs.map((l) => l.sessionAt).filter(Boolean) as Date[];
+    const movedIn = sessions.length ? new Date(Math.min(...sessions.map((d) => d.getTime()))) : null;
+    return {
+      ref: residentRef(companyId, b.name),
+      initials: initials(b.name),
+      worker,
+      movedIn: movedIn ? ukDate(movedIn) : null,
+      rating: rate(findings),
+      findings,
+      docCheck: docChecks(b, findings),
+      notes: b.logs.length,
+      working: whatsWorking(b, findings),
+    };
+  });
+  residents.sort((a, b) => RATING_ORDER[a.rating] - RATING_ORDER[b.rating] || a.initials.localeCompare(b.initials));
+
+  const nameToInitials = (n?: string) => (n && !/residents$/.test(n) ? initials(n) : n);
+  return {
+    residents,
+    files: fileResults.map(({ residentName, ...f }) => ({ ...f, name: hideNames(f.name, allNames), resident: nameToInitials(residentName) })),
+  };
+}
+
+/** Swaps resident names in file names for initials, so stored file lists hold no names. */
+function hideNames(fileName: string, names: string[]) {
+  let out = fileName;
+  for (const n of names) {
+    const variants = [n, n.replace(/\s+/g, "_"), n.replace(/\s+/g, "")];
+    for (const v of variants) out = out.replace(new RegExp(v.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), "gi"), initials(n));
+  }
+  return out;
+}
+
+function docChecks(b: Bucket, findings: Finding[]) {
+  const has: Record<string, boolean> = {
+    SESSION_NOTE: b.logs.length > 0 || b.docs.some((d) => d.type === "SESSION_NOTE" || d.type === "CONTACT_LOG"),
+    RISK_ASSESSMENT: b.star.length > 0 || b.docs.some((d) => d.type === "RISK_ASSESSMENT"),
+    SUPPORT_PLAN: b.docs.some((d) => d.type === "SUPPORT_PLAN"),
+    NEEDS_ASSESSMENT: b.docs.some((d) => d.type === "NEEDS_ASSESSMENT"),
+    LICENCE: b.docs.some((d) => d.type === "LICENCE"),
+  };
+  const codes: Record<string, RegExp> = {
+    SESSION_NOTE: /created_before|backdated|late_notes|bulk|no_in_person|repeated|short|shared|unassigned|ai_link|other_resident|claim_gap|disclosure/,
+    RISK_ASSESSMENT: /star|review_early/,
+    SUPPORT_PLAN: /unsigned|review_early|no_primary_need/,
+    NEEDS_ASSESSMENT: /no_phone|no_primary_need|unsigned/,
+    LICENCE: /licence_dates|unsigned/,
+  };
+  const out = {} as ResidentResult["docCheck"];
+  for (const k of DOC_CHECK_TYPES) {
+    const related = findings.filter((f) => codes[k].test(f.code));
+    out[k] = !has[k] ? "Missing" : related.some((f) => f.sev === "CRITICAL") ? "Unreliable" : related.length ? "Issues" : "OK";
+  }
+  return out;
+}
+
+function whatsWorking(b: Bucket, findings: Finding[]) {
+  const codes = new Set(findings.map((f) => f.code));
+  const out: string[] = [];
+  if (b.logs.length && !codes.has("no_in_person")) out.push("Regular in-person support sessions recorded.");
+  if (b.logs.length && !codes.has("late_notes") && !codes.has("created_before_session")) out.push("Notes written up on time.");
+  if ((b.star.length || b.docs.some((d) => d.type === "RISK_ASSESSMENT")) && !codes.has("star_overdue") && !codes.has("star_blank")) out.push("Risk assessment in place and in date.");
+  if (b.docs.some((d) => d.type === "SUPPORT_PLAN") && !codes.has("unsigned")) out.push("Signed support plan on file.");
+  return out;
+}
+
+/** What changed for each resident since an earlier run (by finding code). */
+export function compareRuns(prev: RunResult, next: RunResult) {
+  const before = new Map(prev.residents.map((r) => [r.ref, r]));
+  return next.residents.map((r) => {
+    const old = before.get(r.ref);
+    const was = new Set(old?.findings.map((f) => f.code) ?? []);
+    const now = new Set(r.findings.map((f) => f.code));
+    return {
+      ref: r.ref,
+      initials: r.initials,
+      was: old?.rating ?? null,
+      now: r.rating,
+      fixed: [...was].filter((c) => !now.has(c)).length,
+      added: [...now].filter((c) => !was.has(c)).length,
+    };
+  });
+}
