@@ -4,8 +4,11 @@ import { DEFAULT_COLUMNS, type Field } from "@/lib/file-assurance/records";
 import { DashboardShell } from "@/components/dashboard-shell";
 import { FormError, FormSuccess, SubmitButton } from "@/components/ui";
 import { FaTabs } from "@/components/file-assurance-ui";
-import { deleteAllFileAssuranceAction, saveSettingsAction } from "@/server/actions/file-assurance";
-import { providerNav } from "../../nav";
+import { deleteAllFileAssuranceAction, disconnectCloudAction, saveSettingsAction } from "@/server/actions/file-assurance";
+import { CLOUD_LABEL, cloudConfigured, type CloudProvider } from "@/lib/file-assurance/cloud";
+import { aiEnabled } from "@/lib/file-assurance/ai";
+import { clamavEnabled } from "@/lib/file-assurance/safety";
+import { faNav } from "../nav";
 
 export const metadata = { title: "File Assurance settings", robots: { index: false } };
 export const dynamic = "force-dynamic";
@@ -26,12 +29,13 @@ const FIELD_LABEL: Record<Field, string> = {
   assignedTo: "Assigned to", details: "Note text", area: "Risk area", level: "Risk score", dueAt: "Review due date", updatedAt: "Risk updated on", updatedBy: "Risk updated by",
 };
 
-export default async function SettingsPage({ searchParams }: { searchParams: Promise<{ saved?: string; error?: string }> }) {
+export default async function SettingsPage({ searchParams }: { searchParams: Promise<{ saved?: string; error?: string; cloud?: string }> }) {
   const fa = await requireFileAssurance("ADMIN");
   const query = await searchParams;
-  const [nav, s, staff] = await Promise.all([
-    providerNav(fa.companyId),
+  const [nav, s, connections, staff] = await Promise.all([
+    faNav(fa),
     fa.store.settings(),
+    fa.store.connections(),
     db.companyStaff.findMany({ where: { companyId: fa.companyId }, select: { userId: true, staffRole: true, user: { select: { firstName: true, lastName: true, email: true } } } }),
   ]);
   const workers = Object.entries(s.workerUsers);
@@ -40,8 +44,49 @@ export default async function SettingsPage({ searchParams }: { searchParams: Pro
     <DashboardShell title="File Assurance settings" subtitle="Thresholds, your export column names, worker logins and how long results are kept." nav={nav} active="/provider/file-assurance">
       <FaTabs role={fa.role} active="/provider/file-assurance/settings" />
       {query.saved && <div className="mb-5"><FormSuccess message="Settings saved." /></div>}
+      {query.cloud === "connected" && <div className="mb-5"><FormSuccess message="Connected. Reports can now be saved there." /></div>}
+      {query.cloud === "disconnected" && <div className="mb-5"><FormSuccess message="Disconnected. RoomsNow can no longer reach that storage." /></div>}
+      {query.cloud === "failed" && <div className="mb-5"><FormError message="Connecting didn't work. Try again, and allow access when asked." /></div>}
+      {query.cloud === "unavailable" && <div className="mb-5"><FormError message="That storage isn't set up on RoomsNow yet." /></div>}
       {query.error === "confirm" && <div className="mb-5"><FormError message="Type DELETE to confirm." /></div>}
+
+      <section className="card mb-6 p-5">
+        <h2 className="text-[17px] font-semibold">Your storage</h2>
+        <p className="mt-1 text-[13.5px] text-ink-soft">Connect your own Google Drive or OneDrive to save reports there. RoomsNow only sees the folder it creates (Google: &quot;RoomsNow File Assurance&quot;; OneDrive: Apps → RoomsNow), never the rest of your files.</p>
+        <div className="mt-3 grid gap-3 sm:grid-cols-2">
+          {(["GOOGLE", "MICROSOFT"] as CloudProvider[]).map((p) => {
+            const c = connections.find((x) => x.provider === p);
+            return (
+              <div key={p} className="rounded-card border border-line p-4">
+                <p className="font-semibold">{CLOUD_LABEL[p]}</p>
+                {c ? (
+                  <>
+                    <p className="mt-1 text-[13px] text-ink-soft">Connected to {c.accountEmail}.{p === "MICROSOFT" ? " Put files in Apps → RoomsNow → Inbox for the weekly check." : ""}</p>
+                    <form action={disconnectCloudAction} className="mt-3"><input type="hidden" name="provider" value={p} /><SubmitButton className="btn-secondary">Disconnect</SubmitButton></form>
+                  </>
+                ) : cloudConfigured(p) ? (
+                  <a className="btn-secondary mt-3 inline-flex" href={`/api/file-assurance/cloud/connect?provider=${p}`}>Connect {CLOUD_LABEL[p]}</a>
+                ) : (
+                  <p className="mt-1 text-[13px] text-ink-faint">Not available yet.</p>
+                )}
+              </div>
+            );
+          })}
+        </div>
+        <p className="mt-3 text-[12.5px] text-ink-faint">Virus scanning: {clamavEnabled() ? "every file is scanned with ClamAV before it's read." : "files with macros, scripts or embedded programs are refused. Files are only read as data and never opened or stored."}</p>
+      </section>
       <form action={saveSettingsAction} className="space-y-6">
+        <section className="card p-5">
+          <h2 className="text-[17px] font-semibold">Extra checks</h2>
+          <label className="mt-3 flex items-start gap-3 text-[14px]">
+            <input type="checkbox" name="aiReading" defaultChecked={s.aiReading} disabled={!aiEnabled()} className="mt-1" />
+            <span><strong>Read notes with AI.</strong> After the rule checks, recent notes are redacted (names to initials; NI numbers, dates of birth and bank details removed) and read by Claude (Anthropic) to spot vague notes, risks missing from the STAR and missed disclosures. Shown as &quot;AI suggests&quot;, never rated critical. Anthropic doesn&apos;t train on this data. Record it in your DPIA before switching on.{aiEnabled() ? "" : " (Not available yet.)"}</span>
+          </label>
+          <label className="mt-3 flex items-start gap-3 text-[14px]">
+            <input type="checkbox" name="weeklyRun" defaultChecked={s.weeklyRun} className="mt-1" />
+            <span><strong>Weekly check, Monday mornings.</strong> With OneDrive connected, everything in Apps → RoomsNow → Inbox is checked and the reports saved back to your storage. Without it, owners and managers get a reminder to upload.</span>
+          </label>
+        </section>
         <section className="card p-5">
           <h2 className="text-[17px] font-semibold">Check thresholds</h2>
           <div className="mt-3 grid gap-4 sm:grid-cols-2">
