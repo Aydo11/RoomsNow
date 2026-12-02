@@ -2,6 +2,7 @@ import { createHash } from "crypto";
 import { inflateSync } from "zlib";
 import { parseCsv } from "../csv-import";
 import { readZip } from "./zip";
+import { activeContent } from "./safety";
 
 /**
  * Turns one uploaded file into rows (spreadsheets) or text (documents), in
@@ -163,8 +164,10 @@ export function extract(name: string, buf: Buffer, sheet?: string): Extracted {
   const lower = name.toLowerCase();
   if (BLOCKED.test(lower)) return { kind: "skip", reason: "Blocked file type: programs, macro files and archives can't be checked." };
   if (buf.length > MAX_FILE_BYTES) return { kind: "skip", reason: "Over the 25MB limit." };
-  if (buf.subarray(0, 2).toString("latin1") === "MZ") return { kind: "skip", reason: "This is a program file, not a document." };
-  if (IMAGE.test(lower)) return { kind: "skip", reason: "Photo or scan: reading text from images (OCR) isn't switched on yet. Check the original by hand." };
+  const unsafe = activeContent(name, buf);
+  if (unsafe) return { kind: "skip", reason: unsafe };
+  if (/\.(heic|heif)$/.test(lower)) return { kind: "skip", reason: "iPhone HEIC photo: save it as JPG or PDF and upload again." };
+  if (IMAGE.test(lower)) return { kind: "skip", reason: "Photo or scan with no readable text. Check the original by hand." };
   try {
     if (/\.(csv|tsv)$/.test(lower)) return { kind: "table", rows: parseDelimited(decodeText(buf)) };
     if (lower.endsWith(".xlsx")) {
@@ -179,13 +182,43 @@ export function extract(name: string, buf: Buffer, sheet?: string): Extracted {
     if (lower.endsWith(".rtf")) return textOrSkip(rtfText(decodeText(buf)));
     if (lower.endsWith(".pdf")) {
       const text = pdfText(buf);
-      return text.replace(/\s/g, "").length < 40 ? { kind: "skip", reason: "Scanned or image-only PDF: OCR isn't switched on yet. Check the original by hand." } : { kind: "text", text };
+      return text.replace(/\s/g, "").length < 40 ? { kind: "skip", reason: "Scanned PDF with no readable text. Check the original by hand." } : { kind: "text", text };
     }
     if (/\.(txt|md)$/.test(lower)) return textOrSkip(decodeText(buf));
   } catch (error) {
     return { kind: "skip", reason: `Couldn't read the file (${error instanceof Error ? error.message : "unknown error"}).` };
   }
   return { kind: "skip", reason: "File type not supported." };
+}
+
+/** Photos and scanned PDFs: worth trying OCR on. */
+export function needsOcr(name: string, buf: Buffer) {
+  const lower = name.toLowerCase();
+  if (/\.(heic|heif)$/.test(lower) || buf.length > MAX_FILE_BYTES || BLOCKED.test(lower) || activeContent(name, buf)) return false;
+  if (IMAGE.test(lower)) return true;
+  if (!lower.endsWith(".pdf")) return false;
+  try {
+    return pdfText(buf).replace(/\s/g, "").length < 40;
+  } catch {
+    return false;
+  }
+}
+
+/** The JPEG pages inside a scanned PDF (most phone and copier scans). */
+export function pdfJpegs(buf: Buffer, max = 30): Buffer[] {
+  const src = buf.toString("latin1");
+  const out: Buffer[] = [];
+  const re = /stream\r?\n/g;
+  let m: RegExpExecArray | null;
+  while ((m = re.exec(src)) && out.length < max) {
+    const dict = src.slice(Math.max(0, m.index - 400), m.index);
+    if (!/\/Subtype\s*\/Image/.test(dict) || !/DCTDecode/.test(dict) || /FlateDecode/.test(dict)) continue;
+    const start = m.index + m[0].length;
+    const end = src.indexOf("endstream", start);
+    if (end < 0) break;
+    out.push(buf.subarray(start, end));
+  }
+  return out;
 }
 
 const textOrSkip = (text: string): Extracted => (text.trim() ? { kind: "text", text } : { kind: "skip", reason: "No readable text found." });
