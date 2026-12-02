@@ -22,6 +22,8 @@ export async function register() {
     scheduleMembershipExpiryReminders();
     const [{ scheduleFileAssuranceRetention }, { db }] = await Promise.all([import("./lib/file-assurance/store"), import("./lib/db")]);
     scheduleFileAssuranceRetention(db);
+    const { scheduleFileAssuranceWeekly } = await import("./lib/file-assurance/weekly");
+    scheduleFileAssuranceWeekly();
     const { scheduleResponseTimeRefresh } = await import("./lib/response-time");
     scheduleResponseTimeRefresh();
     const { scheduleRequestChasers } = await import("./lib/request-chasers");
