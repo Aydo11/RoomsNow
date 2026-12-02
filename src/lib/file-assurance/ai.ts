@@ -1,18 +1,32 @@
 import { redact } from "./redact";
 import { ukDate, type Doc, type StarEntry, type SupportLog } from "./records";
 import type { Finding } from "./checks";
-import type { RunResult } from "./run";
+import type { ResidentResult, RunResult } from "./run";
 
 /**
  * Optional AI reading (Settings → "Read notes with AI"). After the rule
- * checks, each resident's recent notes are redacted on our server (names to
- * initials, NI/DOB/bank details removed) and sent to Claude, which looks for
- * what rules can't: vague notes, risks missing from the STAR, missed
- * disclosures. Its findings are labelled "AI suggests" and never rated
- * critical. Nothing is sent unless the provider switches it on.
+ * checks, each resident's notes, STAR and assessment documents are redacted
+ * on our server (names to initials, NI/DOB/bank details removed) and sent to
+ * Claude with the rule findings. Claude writes the parts a person would: a
+ * plain summary of the concerns, what each document shows, specific
+ * findings with dates and short quotes, a risk-by-risk review, what's
+ * working, an action plan with owners, and the questions for the worker and
+ * resident. The reports print it in the same layout as a manager's own
+ * file review. Nothing is sent unless the provider switches it on.
  */
 
 export type AiMaterial = { name: string; others: string[]; logs: SupportLog[]; star: StarEntry[]; docs: Doc[] };
+
+export type AiDocStatus = "OK" | "Issues" | "Unreliable" | "Missing" | "N/A";
+export type AiReview = {
+  headline: string;
+  documents: { doc: string; status: AiDocStatus; found: string }[];
+  findings: { severity: "Critical" | "High" | "Medium"; text: string }[];
+  riskReview: { area: string; score: string; verdict: string }[];
+  working: string[];
+  actions: { action: string; owner: string; by: string }[];
+  conversations: { with: string; why: string; questions: string[]; record: string }[];
+};
 
 const CODES = {
   ai_vague_notes: { sev: "MEDIUM", title: "AI suggests: notes don't show what support was given" },
@@ -21,85 +35,88 @@ const CODES = {
   ai_risk_not_in_star: { sev: "HIGH", title: "AI suggests: a risk in the notes isn't in the risk assessment" },
   ai_missed_disclosure: { sev: "HIGH", title: "AI suggests: a disclosure may not have been acted on" },
   ai_risk_score: { sev: "MEDIUM", title: "AI suggests: a risk score or review doesn't match the notes" },
+  ai_records_conflict: { sev: "HIGH", title: "AI suggests: documents contradict each other" },
 } as const;
 type Code = keyof typeof CODES;
 
-export const AI_SYSTEM = `You are a senior supported-housing compliance reviewer in the UK. You read one resident's full support record before it goes to a council for Housing Benefit evidence (supported exempt accommodation: more than minimal care, support or supervision must be evidenced).
-You get every support note (already redacted: names are initials), the STAR / risk assessment entries, and the text of any risk assessments, support plans and needs assessments.
+export const AI_SYSTEM = `You are the support manager of a UK supported exempt accommodation provider, reviewing one resident's file before it goes to the council (Housing Benefit review) or a managing agent. You must show more than minimal care, support or supervision, and the records must be genuine and made at the time.
+You get: the automatic rule findings (already checked, with counts and dates), the STAR / risk assessment entries, the text of assessments, plans and forms, and every support note with its session date, the date it was written, the mode and the login. Names are redacted to initials; the support worker's name is given.
 
-Write an in-depth analysis in UK English, in the same style as the provider's File Assurance resident plans, with exactly these headings, each on its own line, and short "- " lines under each:
-Bottom line
-What's working
-Support actually given
-Quality of the notes
-Risk assessment review
-Risks not covered
-Timeline and gaps
-Housing Benefit evidence
-Actions
-Conversations to have
-"Bottom line" is one or two lines a manager can act on today. In "Risk assessment review" go through each risk area: is the score justified by the notes, is it current, are actions and review dates realistic, and is there evidence the actions happened. In "Actions" give each line as: action — owner (worker or manager) — by when (today, 3 days, 5 days).
-Quote short phrases from the notes where useful (under 15 words). Use dates. Be specific, fair and calm. Follow these rules in everything you suggest: never edit, delete or change the date of an existing record; anything late is a new note starting "LATE ENTRY"; staff use their own login only; gaps are explained in a dated manager note. Don't invent anything that isn't in the records.
+Write the review the way an experienced manager would for their own team: specific, factual, calm and direct. Use counts ("15 of 18 notes"), dates ("6 Aug"), times where given, logins, and short quotes from the notes in single quotes (under 15 words each). Compare documents with each other and with the notes: dates, scores, health, substances, signatures, who is named. Never invent anything that isn't in the records. Never suggest editing, deleting or re-dating records: anything late is a new note headed LATE ENTRY, and gaps are explained in a dated manager note.
 
-Then on a new line write exactly ===FINDINGS=== followed by JSON only: {"findings":[{"code":"...","date":"dd/mm/yyyy or empty","why":"one plain sentence, no names"}]} using only these codes, for clear problems, at most 6:
-- ai_vague_notes: notes don't say what support was actually given
-- ai_no_outcomes: notes don't record outcomes or agreed next steps
-- ai_copy_paste: notes are near-identical across different sessions
-- ai_risk_not_in_star: a risk in the notes has no matching risk assessment area
-- ai_missed_disclosure: the resident disclosed harm, risk or crisis and no later note shows action
-- ai_risk_score: a risk score or review doesn't match what the notes describe`;
+Reply with JSON only, no other text:
+{
+ "headline": "2-4 sentences: the main concerns with numbers and dates, then what can and can't be relied on.",
+ "documents": [{"doc": "e.g. Needs assessment / Licence / Risk assessment (STAR) / Support plan / Support notes / Contact log / Exit form", "status": "OK|Issues|Unreliable|Missing|N/A", "found": "1-3 sentences of what you found, with dates"}],
+ "findings": [{"severity": "Critical|High|Medium", "text": "one specific finding with the evidence"}],
+ "riskReview": [{"area": "risk area", "score": "score and review date as recorded", "verdict": "is it justified by the notes, current, and are the actions happening"}],
+ "working": ["specific things that are good, e.g. weekly in-person contact on topics relevant to the goals"],
+ "actions": [{"action": "specific action", "owner": "Manager | the worker's name | Allocated worker | a different worker", "by": "Today | Within 3 days | Within 5 days | On request"}],
+ "conversations": [{"with": "e.g. the worker's name – fact-finding (recorded)", "why": "one line", "questions": ["specific questions"], "record": "what to keep on file"}],
+ "flags": [{"code": "one of: ai_vague_notes, ai_no_outcomes, ai_copy_paste, ai_risk_not_in_star, ai_missed_disclosure, ai_risk_score, ai_records_conflict", "why": "one sentence"}]
+}
+Your findings list replaces the rule findings in the report, so include every rule finding that matters (reworded with the specific dates, counts and quotes the records show) plus anything else you find. Order findings from most to least serious; give at most 12. Give 4-10 actions. Always include a conversation with the worker, and one with the resident by a different worker if anything is doubtful. Only flag problems the rule findings don't already cover.`;
 
 const day = (d: Date | null) => (d ? ukDate(d) : "no date");
+const time = (d: Date | null) => (d && (d.getUTCHours() || d.getUTCMinutes()) ? ` ${String(d.getUTCHours()).padStart(2, "0")}:${String(d.getUTCMinutes()).padStart(2, "0")}` : "");
 
-/** The redacted record sent for one resident: all notes, the STAR and the assessment documents. */
-export function aiPrompt(m: AiMaterial, maxChars = 60_000) {
+/** The redacted record sent for one resident: rule findings, STAR, documents and every note. */
+export function aiPrompt(m: AiMaterial, worker = "the worker", ruleFindings: Finding[] = [], maxChars = 80_000) {
   const names = [m.name, ...m.others];
-  const star = m.star.map((s) => `- ${s.area || "unnamed area"}: score ${s.level ?? "blank"}, review due ${day(s.dueAt)}, updated ${day(s.updatedAt)}${s.updatedBy ? ` by ${redact(s.updatedBy, names)}` : ""}`);
+  const rules = ruleFindings.map((f) => `- [${f.sev}] ${f.title}: ${f.detail}`);
+  const star = m.star.map((s) => `- ${s.area || "unnamed area"}: score ${s.level ?? "blank"}, review due ${day(s.dueAt)}, updated ${day(s.updatedAt)}${time(s.updatedAt)}${s.updatedBy ? ` by ${redact(s.updatedBy, names)}` : ""}`);
   const notes = [...m.logs]
     .sort((a, b) => (a.sessionAt?.getTime() ?? 0) - (b.sessionAt?.getTime() ?? 0))
-    .map((l) => `[${day(l.sessionAt)} · written ${day(l.createdAt)} · ${l.mode || l.type || "note"} · ${redact(l.createdBy || "", names)}] ${redact(l.details, names)}`);
-  const docs = m.docs.map((d) => `--- ${d.type.replace(/_/g, " ").toLowerCase()} (${day(d.date)}) ---\n${redact(d.text, names).slice(0, 6000)}`);
+    .map((l) => `[session ${day(l.sessionAt)}${time(l.sessionAt)} · written ${day(l.createdAt)}${time(l.createdAt)} · ${l.mode || l.type || "note"} · login ${redact(l.createdBy || "?", names)}${l.assignedTo !== null ? ` · assigned ${redact(l.assignedTo || "blank", names)}` : ""}] ${redact(l.details, names)}`);
+  const docs = m.docs.map((d) => `--- ${d.type.replace(/_/g, " ").toLowerCase()} · file ${redact(d.file, names)} · dated ${day(d.date)} ---\n${redact(d.text, names).slice(0, 8000)}`);
   const cap = (t: string, n: number) => (t.length > n ? `${t.slice(0, n)}\n[cut short]` : t);
   return [
+    `Support worker: ${worker}`,
+    `Automatic rule findings:\n${rules.join("\n") || "none"}`,
     `STAR / risk assessment entries:\n${star.join("\n") || "none recorded"}`,
-    `Assessments, plans and forms:\n${cap(docs.join("\n\n"), Math.floor(maxChars * 0.35)) || "none"}`,
+    `Assessments, plans and forms:\n${cap(docs.join("\n\n"), Math.floor(maxChars * 0.35)) || "none uploaded"}`,
     // Keep the newest notes if the record is very long.
-    `Support notes, oldest first (${notes.length}):\n${notes.join("\n").slice(-Math.floor(maxChars * 0.65)) || "(no notes)"}`,
+    `Support notes, oldest first (${notes.length}):\n${notes.join("\n").slice(-Math.floor(maxChars * 0.6)) || "(no notes)"}`,
   ].join("\n\n");
 }
 
-/** Splits Claude's reply into the written analysis and the findings. */
-export function parseAiReply(reply: string): { analysis: string; findings: Finding[] } {
-  const [analysis, json = ""] = reply.split("===FINDINGS===");
-  return { analysis: analysis.trim().slice(0, 12_000), findings: parseAiFindings(json || reply) };
-}
+const str = (v: unknown, max = 600) => (typeof v === "string" ? v.trim().slice(0, max) : "");
+const arr = <T>(v: unknown, max: number, map: (x: Record<string, unknown>) => T | null): T[] =>
+  Array.isArray(v) ? v.slice(0, max).map((x) => (x && typeof x === "object" ? map(x as Record<string, unknown>) : typeof x === "string" ? map({ text: x }) : null)).filter((x): x is T => x !== null) : [];
+const STATUSES: AiDocStatus[] = ["OK", "Issues", "Unreliable", "Missing", "N/A"];
 
-/** Turns Claude's reply into findings. Unknown codes and malformed replies are dropped. */
-export function parseAiFindings(reply: string): Finding[] {
-  const json = reply.slice(reply.indexOf("{"), reply.lastIndexOf("}") + 1);
-  let parsed: { findings?: { code?: string; date?: string; why?: string }[] };
+/** Turns Claude's reply into a review and "AI suggests" findings. Malformed replies give null. */
+export function parseAiReply(reply: string): { review: AiReview | null; findings: Finding[] } {
+  let p: Record<string, unknown>;
   try {
-    parsed = JSON.parse(json);
+    p = JSON.parse(reply.slice(reply.indexOf("{"), reply.lastIndexOf("}") + 1));
   } catch {
-    return [];
+    return { review: null, findings: [] };
   }
+  const review: AiReview = {
+    headline: str(p.headline, 900),
+    documents: arr(p.documents, 12, (d) => (str(d.doc) ? { doc: str(d.doc, 80), status: STATUSES.includes(d.status as AiDocStatus) ? (d.status as AiDocStatus) : "Issues", found: str(d.found, 700) } : null)),
+    findings: arr(p.findings, 12, (f) => (str(f.text) ? { severity: (["Critical", "High", "Medium"].includes(String(f.severity)) ? f.severity : "Medium") as AiReview["findings"][number]["severity"], text: str(f.text, 900) } : null)),
+    riskReview: arr(p.riskReview, 12, (r) => (str(r.area) ? { area: str(r.area, 60), score: str(r.score, 80), verdict: str(r.verdict, 500) } : null)),
+    working: arr(p.working, 8, (w) => str(w.text ?? w, 400) || null),
+    actions: arr(p.actions, 12, (a) => (str(a.action) ? { action: str(a.action, 400), owner: str(a.owner, 60) || "Manager", by: str(a.by, 40) || "Within 5 days" } : null)),
+    conversations: arr(p.conversations, 3, (c) => (str(c.with) ? { with: str(c.with, 80), why: str(c.why, 200), questions: arr(c.questions, 8, (q) => str(q.text ?? q, 300) || null), record: str(c.record, 200) } : null)),
+  };
   const seen = new Set<string>();
-  return (parsed.findings ?? [])
-    .filter((f): f is { code: Code; date?: string; why?: string } => typeof f.code === "string" && f.code in CODES && !seen.has(f.code) && Boolean(seen.add(f.code)))
-    .slice(0, 6)
-    .map((f) => ({
-      sev: CODES[f.code].sev,
-      code: f.code,
-      title: CODES[f.code].title,
-      detail: `${String(f.why ?? "").slice(0, 300)}${f.date ? ` (around ${String(f.date).slice(0, 12)})` : ""} Suggested by AI: check the records before acting.`,
-    }));
+  const findings = arr(p.flags, 6, (f) => {
+    const code = str(f.code, 40) as Code;
+    if (!(code in CODES) || seen.has(code)) return null;
+    seen.add(code);
+    return { sev: CODES[code].sev, code, title: CODES[code].title, detail: `${str(f.why, 300)} Suggested by AI: check the records before acting.` } as Finding;
+  });
+  return { review: review.headline || review.findings.length ? review : null, findings };
 }
 
 export const aiEnabled = () => Boolean(process.env.ANTHROPIC_API_KEY);
 
-async function askClaude(user: string, system = AI_SYSTEM, maxTokens = 800): Promise<string | null> {
+async function askClaude(user: string, system: string, maxTokens: number): Promise<string | null> {
   const controller = new AbortController();
-  const timeout = setTimeout(() => controller.abort(), 120_000);
+  const timeout = setTimeout(() => controller.abort(), 180_000);
   try {
     const res = await fetch("https://api.anthropic.com/v1/messages", {
       method: "POST",
@@ -120,15 +137,16 @@ async function askClaude(user: string, system = AI_SYSTEM, maxTokens = 800): Pro
   }
 }
 
-/** In-depth analysis and findings per resident ref. Up to 60 residents, five at a time; failures just mean no AI section. */
-export async function aiReview(material: Map<string, AiMaterial>): Promise<Map<string, { analysis: string; findings: Finding[] }>> {
-  const out = new Map<string, { analysis: string; findings: Finding[] }>();
+/** A full review per resident ref. Up to 60 residents, five at a time; failures just mean no AI section. */
+export async function aiReview(material: Map<string, AiMaterial>, residents: ResidentResult[]): Promise<Map<string, { review: AiReview | null; findings: Finding[] }>> {
+  const out = new Map<string, { review: AiReview | null; findings: Finding[] }>();
   if (!aiEnabled()) return out;
   const queue = [...material.entries()].filter(([, m]) => m.logs.length || m.docs.length || m.star.length).slice(0, 60);
   await Promise.all(
     Array.from({ length: 5 }, async () => {
       for (let next = queue.shift(); next; next = queue.shift()) {
-        const reply = await askClaude(aiPrompt(next[1]), AI_SYSTEM, 4000);
+        const r = residents.find((x) => x.ref === next![0]);
+        const reply = await askClaude(aiPrompt(next[1], r?.worker, r?.findings), AI_SYSTEM, 8000);
         if (reply) out.set(next[0], parseAiReply(reply));
       }
     }),
@@ -136,28 +154,51 @@ export async function aiReview(material: Map<string, AiMaterial>): Promise<Map<s
   return out;
 }
 
-export const BREAKDOWN_SYSTEM = `You are a supported-housing compliance lead writing for the manager of a UK supported exempt accommodation provider.
-You get the results of an automatic check of support records: residents by initials, their worker, rating and findings.
-Write a plain-English breakdown in UK English, under 450 words, with exactly these headings on their own lines:
-Overall
-Fix first
-Patterns
-By worker
-Before sending to the council
-Under each heading write short lines starting with "- ". Be specific (use initials and worker names as given), practical and calm.
-Never tell anyone to change dates or edit old records: late items are added as new notes marked LATE ENTRY.
-Don't invent facts that aren't in the results.`;
+/* ---------- Whole-check summary ---------- */
 
-/** What the breakdown is written from: results only (initials, ratings, findings). No notes or names. */
-export function breakdownPrompt(r: RunResult) {
+export type AiOverview = { summary: string; issues: { issue: string; residents: string; fix: string }[] };
+
+export const OVERVIEW_SYSTEM = `You are the support manager of a UK supported exempt accommodation provider writing the cover summary of a file review for management.
+You get each resident (initials), their worker, rating, rule findings and the per-resident review headline.
+Reply with JSON only:
+{"summary": "4-7 sentences: what the review found overall with numbers, what will be noticed by the council or managing agent, the recommendation, and the quick fixes to do today (name residents by initials)",
+ "issues": [{"issue": "a problem seen in more than one file", "residents": "initials, with counts where useful", "fix": "what to do before anything is sent"}]}
+Give 3-8 issues. Be specific and calm. Never suggest editing or re-dating records: late items are LATE ENTRY notes and gaps are explained in dated manager notes.`;
+
+export function overviewPrompt(r: RunResult) {
   const notChecked = r.files.filter((f) => f.status === "NOT_CHECKED").length;
-  const lines = r.residents.map((x) => `${x.initials} | worker: ${x.worker} | ${x.rating}${x.findings.length ? `\n${x.findings.map((f) => `  - [${f.sev}] ${f.title}: ${f.detail}`).join("\n")}` : " | no issues"}${x.aiAnalysis ? `\n  In-depth read (excerpt): ${x.aiAnalysis.slice(0, 1200)}` : ""}`);
-  return `${r.residents.length} residents, ${r.files.length} files (${notChecked} not checked).\n\n${lines.join("\n").slice(0, 40_000)}`;
+  const lines = r.residents.map((x) => `${x.initials} | worker ${x.worker} | moved in ${x.movedIn ?? "unknown"} | ${x.rating}${x.ai?.headline ? `\n  Review: ${x.ai.headline}` : ""}${x.findings.length ? `\n${x.findings.map((f) => `  - [${f.sev}] ${f.title}: ${f.detail}`).join("\n")}` : "\n  no issues"}`);
+  const ctx = r.context?.requestedBy ? `Requested by ${r.context.requestedBy}${r.context.requestDate ? ` on ${r.context.requestDate}` : ""}${r.context.dueBy ? `, due ${r.context.dueBy}` : ""}.\n` : "";
+  return `${ctx}${r.residents.length} residents, ${r.files.length} files (${notChecked} not checked).\n\n${lines.join("\n").slice(0, 60_000)}`;
 }
 
-/** A written breakdown of a whole check, or null if AI isn't set up or the call failed. */
+export function parseOverview(reply: string): AiOverview | null {
+  try {
+    const p = JSON.parse(reply.slice(reply.indexOf("{"), reply.lastIndexOf("}") + 1)) as Record<string, unknown>;
+    const summary = str(p.summary, 2000);
+    const issues = arr(p.issues, 10, (i) => (str(i.issue) ? { issue: str(i.issue, 200), residents: str(i.residents, 200), fix: str(i.fix, 300) } : null));
+    return summary ? { summary, issues } : null;
+  } catch {
+    return null;
+  }
+}
+
+/** The management summary of a whole check, stored as JSON text on the run. */
 export async function aiBreakdown(r: RunResult) {
   if (!aiEnabled() || !r.residents.length) return null;
-  const text = await askClaude(breakdownPrompt(r), BREAKDOWN_SYSTEM, 1200);
-  return text?.trim().slice(0, 6000) || null;
+  const reply = await askClaude(overviewPrompt(r), OVERVIEW_SYSTEM, 3000);
+  const o = reply ? parseOverview(reply) : null;
+  return o ? JSON.stringify(o) : null;
+}
+
+/** Reads a stored summary (JSON, or plain text from older checks). */
+export function readOverview(stored: string | null | undefined): AiOverview | null {
+  if (!stored) return null;
+  try {
+    const o = JSON.parse(stored) as AiOverview;
+    if (o && typeof o.summary === "string") return { summary: o.summary, issues: Array.isArray(o.issues) ? o.issues : [] };
+  } catch {
+    /* older plain-text summary */
+  }
+  return { summary: stored, issues: [] };
 }
