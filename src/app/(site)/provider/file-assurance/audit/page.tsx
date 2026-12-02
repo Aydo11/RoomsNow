@@ -2,7 +2,7 @@ import { requireFileAssurance } from "@/lib/file-assurance/access";
 import { DashboardShell, DataTable } from "@/components/dashboard-shell";
 import { FaTabs } from "@/components/file-assurance-ui";
 import { db } from "@/lib/db";
-import { providerNav } from "../../nav";
+import { faNav } from "../nav";
 
 export const metadata = { title: "File Assurance audit trail", robots: { index: false } };
 export const dynamic = "force-dynamic";
@@ -14,7 +14,7 @@ const LABEL: Record<string, string> = {
 
 export default async function AuditPage() {
   const fa = await requireFileAssurance("ADMIN");
-  const [nav, { rows, intact }] = await Promise.all([providerNav(fa.companyId), fa.store.listAudit(300)]);
+  const [nav, { rows, intact }] = await Promise.all([faNav(fa), fa.store.listAudit(300)]);
   const people = await db.user.findMany({ where: { id: { in: [...new Set(rows.map((r) => r.actorId).filter(Boolean) as string[])] } }, select: { id: true, firstName: true, lastName: true } });
   const who = (id: string | null) => people.find((p) => p.id === id) ?? null;
 
