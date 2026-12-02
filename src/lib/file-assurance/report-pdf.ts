@@ -127,7 +127,19 @@ const ACTIONS: Record<string, string> = {
 };
 export const actionFor = (code: string) => ACTIONS[code] ?? "Review this finding and record what was done.";
 
-export function managerSummaryPdf(run: RunResult, o: { company: string; date: Date; changes?: { initials: string; was: string | null; now: string; fixed: number; added: number }[] }) {
+/** Claude's headed "- " text as PDF paragraphs: headings bold, other lines indented. */
+function aiSection(doc: PdfDoc, text: string) {
+  for (const raw of text.split(/\n+/)) {
+    const line = raw.replace(/^#+\s*|\*\*/g, "").trim();
+    if (!line) continue;
+    const bullet = line.startsWith("- ");
+    const isHeading = !bullet && line.length < 45 && !/[.!?]$/.test(line);
+    doc.para(bullet ? `• ${line.slice(2)}` : line, isHeading ? { size: 10.5, bold: true, color: C.navy } : { size: 9.5, color: C.ink, x: doc.margin.side + (bullet ? 10 : 0), width: doc.width - (bullet ? 10 : 0) });
+  }
+  doc.para("Written by Claude (AI) from redacted records. Check against the originals before acting.", { size: 8.5, color: C.faint, after: 4 });
+}
+
+export function managerSummaryPdf(run: RunResult, o: { company: string; date: Date; aiSummary?: string | null; changes?: { initials: string; was: string | null; now: string; fixed: number; added: number }[] }) {
   const doc = newDoc(o.company, "File Assurance summary");
   const r = run.residents;
   const count = (k: string) => r.filter((x) => x.rating === k).length;
@@ -143,6 +155,11 @@ export function managerSummaryPdf(run: RunResult, o: { company: string; date: Da
     { color: C.ink, size: 11 },
   );
   doc.para(`MAJOR ${count("MAJOR")} · HIGH ${count("HIGH")} · MEDIUM ${count("MEDIUM")} · OK ${count("OK")}`, { color: C.soft, size: 10, after: 4 });
+
+  if (o.aiSummary) {
+    heading(doc, "AI breakdown");
+    aiSection(doc, o.aiSummary);
+  }
 
   heading(doc, "Residents");
   table(doc, [{ label: "Resident", w: 70 }, { label: "Worker", w: 105 }, { label: "Rating", w: 60 }, { label: "Moved in", w: 70 }, { label: "Main issue", w: 190 }], r.map((x) => ({ cells: [x.initials, x.worker, x.rating, x.movedIn ?? "—", main(x)], colour: RATING_COLOUR[x.rating] })));
@@ -220,6 +237,10 @@ export function residentPlanPdf(run: RunResult, ref: string, o: { company: strin
   findingsList(doc, r.findings);
   heading(doc, "What's working");
   bullets(doc, r.working.length ? r.working : ["Nothing confirmed yet."]);
+  if (r.aiAnalysis) {
+    heading(doc, "In-depth analysis of notes and risk assessments (AI)");
+    aiSection(doc, r.aiAnalysis);
+  }
   heading(doc, "Actions");
   table(doc, [{ label: "Action", w: 300 }, { label: "Owner", w: 110 }, { label: "Deadline", w: 85 }], [...new Set(r.findings.map((f) => actionFor(f.code)))].map((a, i) => ({
     cells: [a, /meeting|manager note|data breach/i.test(a) ? "Manager" : r.worker, new Date(o.date.getTime() + (i < 2 ? 1 : 5) * 86_400_000).toLocaleDateString("en-GB", { timeZone: "Europe/London" })],
