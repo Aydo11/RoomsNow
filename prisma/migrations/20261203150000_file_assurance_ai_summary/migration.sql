@@ -1,0 +1,2 @@
+ALTER TABLE "FaRun" ADD COLUMN "aiSummary" TEXT;
+ALTER TABLE "FaRun" ADD COLUMN "aiSummaryAt" TIMESTAMP(3);
