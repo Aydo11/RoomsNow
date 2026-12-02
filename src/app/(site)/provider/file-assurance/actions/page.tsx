@@ -5,7 +5,7 @@ import { SubmitButton } from "@/components/ui";
 import { FaTabs, Pill } from "@/components/file-assurance-ui";
 import { completeActionAction, reopenActionAction } from "@/server/actions/file-assurance";
 import { shortDate } from "@/lib/format";
-import { providerNav } from "../../nav";
+import { faNav } from "../nav";
 
 export const metadata = { title: "File Assurance actions", robots: { index: false } };
 export const dynamic = "force-dynamic";
@@ -16,7 +16,7 @@ export default async function ActionsPage({ searchParams }: { searchParams: Prom
   const { show } = await searchParams;
   const worker = fa.role === "WORKER";
   const [nav, actions, runs] = await Promise.all([
-    providerNav(fa.companyId),
+    faNav(fa),
     fa.store.listActions({ ...(worker ? { assigneeUserId: fa.user.id } : {}), ...(show === "done" ? {} : { status: "OPEN" }) }),
     fa.store.listRuns(1),
   ]);
