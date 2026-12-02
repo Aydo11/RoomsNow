@@ -3,7 +3,7 @@
  * newlines inside quotes. Enough for spreadsheets exported from Excel, Google
  * Sheets or a case-management system, without pulling in a dependency.
  */
-export function parseCsv(input: string): string[][] {
+export function parseCsv(input: string, delimiter = ","): string[][] {
   const text = input.replace(/^\uFEFF/, "");
   const rows: string[][] = [];
   let row: string[] = [];
@@ -26,7 +26,7 @@ export function parseCsv(input: string): string[][] {
       continue;
     }
     if (char === '"') quoted = true;
-    else if (char === ",") {
+    else if (char === delimiter) {
       row.push(field);
       field = "";
     } else if (char === "\n" || char === "\r") {
