@@ -1,0 +1,99 @@
+import Link from "next/link";
+import { redirect } from "next/navigation";
+import { requireFileAssurance } from "@/lib/file-assurance/access";
+import type { RunResult } from "@/lib/file-assurance/run";
+import { DashboardShell, DataTable, StatCard } from "@/components/dashboard-shell";
+import { FormSuccess } from "@/components/ui";
+import { FileAssuranceUpload } from "@/components/file-assurance-upload";
+import { AI_NOTE, FaTabs, Pill } from "@/components/file-assurance-ui";
+import { shortDate } from "@/lib/format";
+import { providerNav } from "../nav";
+
+export const metadata = { title: "File Assurance", robots: { index: false } };
+export const dynamic = "force-dynamic";
+
+export default async function FileAssurancePage({ searchParams }: { searchParams: Promise<{ deleted?: string }> }) {
+  const fa = await requireFileAssurance("WORKER");
+  if (fa.role === "WORKER") redirect("/provider/file-assurance/actions");
+  const query = await searchParams;
+  const [nav, runs, open] = await Promise.all([providerNav(fa.companyId), fa.store.listRuns(12), fa.store.listActions({ status: "OPEN" })]);
+  const latest = runs[0] ? await fa.store.getRun(runs[0].id) : null;
+  const result = latest?.result as unknown as RunResult | undefined;
+  const overdueReviews = result?.residents.filter((r) => r.findings.some((f) => f.code === "star_overdue")).length ?? 0;
+  const perWorker = [...open.reduce((m, a) => m.set(a.worker, { n: (m.get(a.worker)?.n ?? 0) + 1, late: (m.get(a.worker)?.late ?? 0) + (a.dueAt < new Date() ? 1 : 0) }), new Map<string, { n: number; late: number }>())].sort((a, b) => b[1].n - a[1].n);
+  const trend = [...runs].reverse().slice(-8);
+  const peak = Math.max(1, ...trend.map((r) => r.major + r.high + r.medium + r.ok));
+
+  return (
+    <DashboardShell title="File Assurance" subtitle="Check support records before they go to the council or managing agent. Only your organisation can see this." nav={nav} active="/provider/file-assurance">
+      <FaTabs role={fa.role} active="/provider/file-assurance" />
+      {query.deleted && <div className="mb-5"><FormSuccess message="All File Assurance data for your organisation has been deleted." /></div>}
+      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+        <StatCard label="MAJOR files" value={latest?.major ?? 0} hint={latest ? `Last check ${shortDate(latest.createdAt)}` : "No checks yet"} />
+        <StatCard label="HIGH files" value={latest?.high ?? 0} />
+        <StatCard label="Open actions" value={open.length} hint={`${open.filter((a) => a.dueAt < new Date()).length} overdue`} />
+        <StatCard label="Risk reviews overdue" value={overdueReviews} />
+      </div>
+
+      <div className="mt-6 grid items-start gap-6 lg:grid-cols-[1.2fr_1fr]">
+        <FileAssuranceUpload />
+        <div className="space-y-6">
+          <section className="card p-5">
+            <h2 className="text-[17px] font-semibold">Residents by rating, over time</h2>
+            {trend.length ? (
+              <div className="mt-4 flex h-40 items-end gap-2" role="img" aria-label="Ratings for the last checks">
+                {trend.map((r) => {
+                  const total = r.major + r.high + r.medium + r.ok;
+                  return (
+                    <div key={r.id} className="flex flex-1 flex-col items-center gap-1">
+                      <div className="flex w-full flex-col-reverse overflow-hidden rounded-[6px]" style={{ height: `${(total / peak) * 120}px` }} title={`MAJOR ${r.major}, HIGH ${r.high}, MEDIUM ${r.medium}, OK ${r.ok}`}>
+                        <span className="bg-positive" style={{ flex: r.ok }} />
+                        <span className="bg-pine" style={{ flex: r.medium }} />
+                        <span className="bg-caution" style={{ flex: r.high }} />
+                        <span className="bg-clay" style={{ flex: r.major }} />
+                      </div>
+                      <span className="text-[11px] tabular-nums text-ink-faint">{shortDate(r.createdAt).replace(/ \d{4}$/, "")}</span>
+                    </div>
+                  );
+                })}
+              </div>
+            ) : <p className="mt-2 text-[14px] text-ink-soft">Run your first check to see the trend.</p>}
+            <p className="mt-3 flex flex-wrap gap-3 text-[12px] text-ink-soft"><span><i className="mr-1 inline-block h-2.5 w-2.5 rounded-sm bg-clay" />MAJOR</span><span><i className="mr-1 inline-block h-2.5 w-2.5 rounded-sm bg-caution" />HIGH</span><span><i className="mr-1 inline-block h-2.5 w-2.5 rounded-sm bg-pine" />MEDIUM</span><span><i className="mr-1 inline-block h-2.5 w-2.5 rounded-sm bg-positive" />OK</span></p>
+          </section>
+          <section className="card p-5">
+            <h2 className="text-[17px] font-semibold">Open actions by worker</h2>
+            {perWorker.length ? (
+              <ul className="mt-3 space-y-2 text-[14px]">
+                {perWorker.map(([w, v]) => <li key={w} className="flex justify-between gap-3"><span>{w}</span><span className="tabular-nums text-ink-soft">{v.n} open{v.late ? ` · ${v.late} overdue` : ""}</span></li>)}
+              </ul>
+            ) : <p className="mt-2 text-[14px] text-ink-soft">No open actions.</p>}
+            <Link href="/provider/file-assurance/actions" className="mt-3 inline-block text-[14px] font-semibold text-pine-dark underline">All actions</Link>
+          </section>
+        </div>
+      </div>
+
+      <section className="mt-8">
+        <h2 className="text-[20px]">Checks</h2>
+        <p className="mt-1 text-[13.5px] text-ink-soft">{AI_NOTE}</p>
+        <div className="mt-3">
+          {runs.length ? (
+            <DataTable head={["Date", "MAJOR", "HIGH", "MEDIUM", "OK", "Files", "Signed off", ""]}>
+              {runs.map((r) => (
+                <tr key={r.id}>
+                  <td className="px-4 py-3">{shortDate(r.createdAt)}</td>
+                  <td className="px-4 py-3 tabular-nums">{r.major ? <Pill value="MAJOR" /> : 0}{r.major ? ` ${r.major}` : ""}</td>
+                  <td className="px-4 py-3 tabular-nums">{r.high}</td>
+                  <td className="px-4 py-3 tabular-nums">{r.medium}</td>
+                  <td className="px-4 py-3 tabular-nums">{r.ok}</td>
+                  <td className="px-4 py-3 tabular-nums">{r.filesChecked}{r.filesSkipped ? ` (+${r.filesSkipped} not checked)` : ""}</td>
+                  <td className="px-4 py-3">{r.signedOffAt ? shortDate(r.signedOffAt) : "—"}</td>
+                  <td className="px-4 py-3"><Link href={`/provider/file-assurance/runs/${r.id}`} className="font-semibold text-pine-dark underline">Open</Link></td>
+                </tr>
+              ))}
+            </DataTable>
+          ) : <p className="rounded-card border border-dashed border-line-strong p-5 text-[15px] text-ink-soft">No checks yet. Upload a resident&apos;s files above to run the first one.</p>}
+        </div>
+      </section>
+    </DashboardShell>
+  );
+}
