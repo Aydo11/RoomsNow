@@ -48,6 +48,8 @@ export async function POST(request: Request) {
       requestDate: parseDate(String(form.get("requestDate") ?? "")),
       claimStart: parseDate(String(form.get("claimStart") ?? "")),
       claimEnd: parseDate(String(form.get("claimEnd") ?? "")),
+      requestedBy: String(form.get("requestedBy") ?? "").trim().slice(0, 80),
+      dueBy: parseDate(String(form.get("dueBy") ?? "")),
     });
     return NextResponse.json({ id: run.id });
   } catch (error) {
