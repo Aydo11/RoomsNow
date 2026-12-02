@@ -1,15 +1,15 @@
 import { NextResponse } from "next/server";
 import { fileAssuranceForApi } from "@/lib/file-assurance/access";
 import { MAX_BATCH_BYTES } from "@/lib/file-assurance/extract";
-import { runAudit, type InputFile } from "@/lib/file-assurance/run";
-import { londonNow, parseDate } from "@/lib/file-assurance/records";
+import { type InputFile } from "@/lib/file-assurance/run";
+import { parseDate } from "@/lib/file-assurance/records";
+import { executeRun } from "@/lib/file-assurance/execute";
 import { rateLimit } from "@/lib/rate-limit";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
-
-const DAY = 86_400_000;
-const DUE_DAYS = { CRITICAL: 1, HIGH: 3, MEDIUM: 7 } as const;
+// OCR and AI reading can take a few minutes on a big batch.
+export const maxDuration = 600;
 
 /**
  * Runs an audit on the uploaded files. Files are read into memory, checked and
@@ -41,48 +41,17 @@ export async function POST(request: Request) {
   try { modified = JSON.parse(String(form.get("modified") ?? "{}")); } catch { /* optional */ }
   const files: InputFile[] = await Promise.all(uploads.map(async (f) => ({ name: f.name.slice(0, 200), data: Buffer.from(await f.arrayBuffer()), lastModified: modified[f.name] ?? (f.lastModified || undefined) })));
 
-  const settings = await fa.store.settings();
-  const requestDate = parseDate(String(form.get("requestDate") ?? ""));
-  const claimStart = parseDate(String(form.get("claimStart") ?? ""));
-  const claimEnd = parseDate(String(form.get("claimEnd") ?? ""));
-  const result = runAudit(fa.companyId, files, { thresholds: settings.thresholds, columns: settings.columns, requestDate, claimStart, claimEnd, now: londonNow() });
-  files.length = 0;
-
-  const count = (k: string) => result.residents.filter((r) => r.rating === k).length;
-  const run = await fa.store.createRun({
-    createdById: fa.user.id,
-    requestDate,
-    claimStart,
-    claimEnd,
-    result: result as never,
-    major: count("MAJOR"),
-    high: count("HIGH"),
-    medium: count("MEDIUM"),
-    ok: count("OK"),
-    filesChecked: result.files.filter((f) => f.status === "CHECKED").length,
-    filesSkipped: result.files.filter((f) => f.status === "NOT_CHECKED").length,
-  });
-  const now = Date.now();
-  await fa.store.createActions(
-    result.residents.flatMap((r) =>
-      r.findings.map((f) => ({
-        runId: run.id,
-        residentRef: r.ref,
-        residentLabel: r.initials,
-        worker: r.worker,
-        assigneeUserId: settings.workerUsers[r.worker] ?? null,
-        severity: f.sev,
-        code: f.code,
-        title: f.title,
-        detail: f.detail,
-        dueAt: new Date(now + DUE_DAYS[f.sev] * DAY),
-      })),
-    ),
-  );
-  await fa.store.audit(fa.user.id, "run.created", {
-    runId: run.id,
-    files: result.files.map((f) => ({ name: f.name, sha256: f.sha256, size: f.size, status: f.status })),
-    requestDate: requestDate?.toISOString() ?? null,
-  });
-  return NextResponse.json({ id: run.id });
+  try {
+    const { run } = await executeRun(fa.store, {
+      userId: fa.user.id,
+      files,
+      requestDate: parseDate(String(form.get("requestDate") ?? "")),
+      claimStart: parseDate(String(form.get("claimStart") ?? "")),
+      claimEnd: parseDate(String(form.get("claimEnd") ?? "")),
+    });
+    return NextResponse.json({ id: run.id });
+  } catch (error) {
+    console.error("[file-assurance] run failed", error instanceof Error ? error.message : "unknown");
+    return NextResponse.json({ error: /scanner/i.test(String(error)) ? "The virus scanner isn't responding, so nothing was checked. Try again in a few minutes." : "The check couldn't finish. Try again with fewer files." }, { status: 503 });
+  }
 }
