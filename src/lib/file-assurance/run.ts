@@ -24,6 +24,8 @@ export type ResidentResult = {
   docCheck: Record<(typeof DOC_CHECK_TYPES)[number], DocCheck>;
   notes: number;
   working: string[];
+  /** Claude's in-depth read of the notes and risk assessments (AI reading on). */
+  aiAnalysis?: string;
 };
 export type FileResult = { name: string; type: string; size: number; sha256: string; modified?: string; modifiedSource: string; docType?: string; resident?: string; status: "CHECKED" | "NOT_CHECKED"; reason?: string; readBy?: "OCR" };
 export type RunResult = { residents: ResidentResult[]; files: FileResult[] };
