@@ -9,6 +9,9 @@ import { DEFAULT_COLUMNS, type Field } from "@/lib/file-assurance/records";
 import type { RunResult } from "@/lib/file-assurance/run";
 import { sendEmail } from "@/lib/notify";
 import { escapeHtml, renderEmail } from "@/lib/email-template";
+import { saveToCloud, type CloudProvider } from "@/lib/file-assurance/cloud";
+import { runPdfs } from "@/lib/file-assurance/execute";
+import { weeklyCheck } from "@/lib/file-assurance/weekly";
 
 const APP_URL = (process.env.APP_URL ?? "https://www.roomsnow.co.uk").replace(/\/$/, "");
 const BASE = "/provider/file-assurance";
@@ -78,8 +81,10 @@ export async function saveSettingsAction(form: FormData) {
   if (newName && allowed.has(newUser)) workerUsers[newName] = newUser;
   const retentionYears = Math.min(15, Math.max(1, Math.round(Number(form.get("retentionYears")) || 7)));
   const replyTo = text(form, "replyTo", 200) || null;
-  await fa.store.saveSettings({ thresholds, columns, workerUsers, retentionYears, replyTo });
-  await fa.store.audit(fa.user.id, "settings.changed", { retentionYears, workers: Object.keys(workerUsers).length, previousRetention: current.retentionYears });
+  const aiReading = form.get("aiReading") === "on";
+  const weeklyRun = form.get("weeklyRun") === "on";
+  await fa.store.saveSettings({ thresholds, columns, workerUsers, retentionYears, replyTo, aiReading, weeklyRun });
+  await fa.store.audit(fa.user.id, "settings.changed", { retentionYears, workers: Object.keys(workerUsers).length, previousRetention: current.retentionYears, aiReading, weeklyRun });
   redirect(`${BASE}/settings?saved=1`);
 }
 
@@ -122,4 +127,47 @@ export async function emailWorkersAction(form: FormData) {
   }
   await fa.store.audit(fa.user.id, "workers.emailed", { runId, sent });
   redirect(`${BASE}/runs/${runId}?emailed=${sent}`);
+}
+
+const isCloud = (v: string): v is CloudProvider => v === "GOOGLE" || v === "MICROSOFT";
+
+export async function disconnectCloudAction(form: FormData) {
+  const fa = await requireFileAssurance("ADMIN");
+  const provider = text(form, "provider", 20);
+  if (isCloud(provider)) {
+    await fa.store.removeConnection(provider);
+    await fa.store.audit(fa.user.id, "cloud.disconnected", { provider });
+  }
+  redirect(`${BASE}/settings?cloud=disconnected`);
+}
+
+/** Makes every report for a run and saves them to the provider's Drive or OneDrive. */
+export async function saveRunToCloudAction(form: FormData) {
+  const fa = await requireFileAssurance("MANAGER");
+  const runId = text(form, "runId", 40);
+  const provider = text(form, "provider", 20);
+  const run = await fa.store.getRun(runId);
+  if (!run || !isCloud(provider)) redirect(BASE);
+  let saved = 0;
+  try {
+    saved = await saveToCloud(fa.store, provider, await runPdfs(fa.store, run, fa.companyName));
+  } catch (error) {
+    console.error("[file-assurance] save to cloud failed", error instanceof Error ? error.message : "unknown");
+    redirect(`${BASE}/runs/${runId}?cloud=failed`);
+  }
+  await fa.store.audit(fa.user.id, "report.saved_to_cloud", { runId, provider, files: saved });
+  redirect(`${BASE}/runs/${runId}?cloud=${provider}&saved=${saved}`);
+}
+
+/** Runs the weekly OneDrive check now. */
+export async function checkInboxNowAction() {
+  const fa = await requireFileAssurance("MANAGER");
+  let outcome = "failed";
+  try {
+    outcome = await weeklyCheck(fa.companyId);
+  } catch (error) {
+    console.error("[file-assurance] inbox check failed", error instanceof Error ? error.message : "unknown");
+  }
+  await fa.store.audit(fa.user.id, "inbox.checked", { outcome });
+  redirect(`${BASE}?inbox=${outcome}`);
 }
