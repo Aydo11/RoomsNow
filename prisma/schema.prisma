@@ -2358,3 +2358,83 @@ model ProServiceEnquiry {
   @@index([status, createdAt])
   @@index([companyId, createdAt])
 }
+
+/// ---------- File Assurance (provider-only record auditing) ----------
+/// Only results are stored: resident initials and a hashed reference, dates,
+/// findings and file fingerprints. Uploaded documents are read in memory and
+/// never saved. Every query goes through src/lib/file-assurance/store.ts,
+/// which scopes it to one company.
+
+model FaSettings {
+  companyId      String   @id
+  /// Check thresholds and shared login names (see DEFAULT_THRESHOLDS).
+  thresholds     Json     @default("{}")
+  /// Extra column names per field, for CSV/Excel exports that aren't RMS.
+  columns        Json     @default("{}")
+  /// Worker name as it appears in records → RoomsNow staff user id.
+  workerUsers    Json     @default("{}")
+  retentionYears Int      @default(7)
+  replyTo        String?
+  updatedAt      DateTime @updatedAt
+}
+
+model FaRun {
+  id            String    @id @default(cuid())
+  companyId     String
+  createdById   String
+  createdAt     DateTime  @default(now())
+  requestDate   DateTime?
+  claimStart    DateTime?
+  claimEnd      DateTime?
+  /// RunResult from src/lib/file-assurance/run.ts.
+  result        Json
+  major         Int       @default(0)
+  high          Int       @default(0)
+  medium        Int       @default(0)
+  ok            Int       @default(0)
+  filesChecked  Int       @default(0)
+  filesSkipped  Int       @default(0)
+  signedOffById String?
+  signedOffAt   DateTime?
+  signOffNote   String?
+
+  @@index([companyId, createdAt])
+}
+
+model FaAction {
+  id             String    @id @default(cuid())
+  companyId      String
+  runId          String
+  residentRef    String
+  residentLabel  String
+  worker         String
+  assigneeUserId String?
+  severity       String
+  code           String
+  title          String
+  detail         String
+  status         String    @default("OPEN")
+  explanation    String?
+  doneAt         DateTime?
+  doneById       String?
+  dueAt          DateTime
+  createdAt      DateTime  @default(now())
+
+  @@index([companyId, status])
+  @@index([companyId, runId])
+  @@index([companyId, assigneeUserId])
+}
+
+/// Append-only, hash-chained: each row's hash covers the previous row's hash.
+model FaAudit {
+  id        String   @id @default(cuid())
+  companyId String
+  actorId   String?
+  action    String
+  detail    Json?
+  createdAt DateTime @default(now())
+  prevHash  String
+  hash      String
+
+  @@index([companyId, createdAt])
+}
