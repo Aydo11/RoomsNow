@@ -1,4 +1,5 @@
 import { createHash } from "crypto";
+import type { AiReview } from "./ai";
 import { extract, fileMeta } from "./extract";
 import { DOC_TYPE_LABEL, initials, readDoc, readTable, residentFromFileName, residentKey, ukDate, type Doc, type DocType, type Field, type StarEntry, type SupportLog } from "./records";
 import { checkResident, rate, RATING_ORDER, type Finding, type Rating, type Thresholds } from "./checks";
@@ -24,11 +25,13 @@ export type ResidentResult = {
   docCheck: Record<(typeof DOC_CHECK_TYPES)[number], DocCheck>;
   notes: number;
   working: string[];
-  /** Claude's in-depth read of the notes and risk assessments (AI reading on). */
-  aiAnalysis?: string;
+  /** Claude's full review of the notes, risk assessments and documents (AI reading on). */
+  ai?: AiReview;
 };
 export type FileResult = { name: string; type: string; size: number; sha256: string; modified?: string; modifiedSource: string; docType?: string; resident?: string; status: "CHECKED" | "NOT_CHECKED"; reason?: string; readBy?: "OCR" };
-export type RunResult = { residents: ResidentResult[]; files: FileResult[] };
+/** Who asked for the records and by when, as entered on upload. */
+export type RunContext = { requestedBy?: string; requestDate?: string; dueBy?: string };
+export type RunResult = { residents: ResidentResult[]; files: FileResult[]; context?: RunContext };
 
 type Bucket = { name: string; logs: SupportLog[]; star: StarEntry[]; docs: Doc[]; files: Set<string> };
 
