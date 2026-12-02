@@ -2,7 +2,7 @@ import { aiBreakdown, aiReview, type AiMaterial } from "./ai";
 import { rate, RATING_ORDER } from "./checks";
 import { needsOcr } from "./extract";
 import { ocrBudget, ocrText } from "./ocr";
-import { londonNow } from "./records";
+import { londonNow, ukDate } from "./records";
 import { managerSummaryPdf, residentPlanPdf, workerPlanPdf } from "./report-pdf";
 import { compareRuns, runAudit, type InputFile, type RunResult } from "./run";
 import { clamavEnabled, clamScan } from "./safety";
@@ -18,7 +18,7 @@ const DUE_DAYS = { CRITICAL: 1, HIGH: 3, MEDIUM: 7 } as const;
  */
 export async function executeRun(
   store: FaStore,
-  o: { userId: string; files: InputFile[]; requestDate?: Date | null; claimStart?: Date | null; claimEnd?: Date | null; source?: string },
+  o: { userId: string; files: InputFile[]; requestDate?: Date | null; claimStart?: Date | null; claimEnd?: Date | null; source?: string; requestedBy?: string; dueBy?: Date | null },
 ) {
   const settings = await store.settings();
 
@@ -50,14 +50,15 @@ export async function executeRun(
     onResident: settings.aiReading ? (ref, m) => material.set(ref, m) : undefined,
   });
   o.files.length = 0;
+  result.context = { requestedBy: o.requestedBy || undefined, requestDate: o.requestDate ? ukDate(o.requestDate) : undefined, dueBy: o.dueBy ? ukDate(o.dueBy) : undefined };
 
   if (material.size) {
-    const ai = await aiReview(material);
+    const ai = await aiReview(material, result.residents);
     material.clear();
     for (const r of result.residents) {
       const got = ai.get(r.ref);
       if (!got) continue;
-      if (got.analysis) r.aiAnalysis = got.analysis;
+      if (got.review) r.ai = got.review;
       r.findings.push(...got.findings);
       r.rating = rate(r.findings);
     }
