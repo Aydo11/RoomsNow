@@ -26,5 +26,6 @@ export function proxy(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ["/((?!_next/static|_next/image|favicon.ico).*)"],
+  // File Assurance uploads (up to 200MB) skip the proxy so its 10MB body cap doesn't cut them off.
+  matcher: ["/((?!_next/static|_next/image|favicon.ico|api/file-assurance/upload).*)"],
 };
