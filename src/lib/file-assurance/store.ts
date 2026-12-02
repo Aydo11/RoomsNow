@@ -89,6 +89,10 @@ export function faStore(db: Db, companyId: string) {
       return db.faRun.updateMany({ where: { id, ...scope, signedOffAt: null }, data: { signedOffById: userId, signedOffAt: new Date(), signOffNote: note } });
     },
 
+    saveAiSummary(id: string, text: string) {
+      return db.faRun.updateMany({ where: { id, ...scope }, data: { aiSummary: text, aiSummaryAt: new Date() } });
+    },
+
     listActions(where: Prisma.FaActionWhereInput = {}) {
       return db.faAction.findMany({ where: { ...where, ...scope }, orderBy: [{ status: "desc" }, { dueAt: "asc" }, { residentLabel: "asc" }], take: 2000 });
     },
