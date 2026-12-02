@@ -53,6 +53,8 @@ const securityHeaders = [
 const nextConfig = {
   turbopack: { root: fileURLToPath(new URL(".", import.meta.url)) },
   poweredByHeader: false,
+  // OCR runs its own worker thread and wasm files from node_modules.
+  serverExternalPackages: ["tesseract.js", "tesseract.js-core"],
   // Next 16 streams <title>, description, canonical and robots tags into the
   // page body for most visitors, Googlebot included. Google ignores a canonical
   // (and may miss noindex) outside <head>, and link-preview bots often miss the
