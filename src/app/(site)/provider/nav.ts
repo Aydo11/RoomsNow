@@ -32,6 +32,7 @@ export async function providerNav(companyId: string): Promise<NavItem[]> {
     { href: "/advertise/homepage", label: "Homepage spotlight" },
     { href: "/provider/accreditations", label: "Accreditations" },
     { href: "/provider/licensing", label: "Licensing readiness" },
+    { href: "/provider/file-assurance", label: "File Assurance" },
     { href: "/fastest-providers", label: "Fastest-replying league" },
     { href: "/insights", label: "Area insights" },
     { href: "/provider/invite", label: "Refer & earn" },
