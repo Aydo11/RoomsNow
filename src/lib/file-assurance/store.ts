@@ -11,7 +11,7 @@ import type { Field } from "./records";
  * import db for these tables directly (tests/file-assurance-isolation.test.ts).
  */
 
-type Db = Pick<PrismaClient, "faRun" | "faAction" | "faSettings" | "faAudit" | "$transaction" | "$executeRaw">;
+type Db = Pick<PrismaClient, "faRun" | "faAction" | "faSettings" | "faAudit" | "faConnection" | "$transaction" | "$executeRaw">;
 
 export type FaSettingsValue = {
   thresholds: Thresholds;
@@ -19,10 +19,15 @@ export type FaSettingsValue = {
   workerUsers: Record<string, string>;
   retentionYears: number;
   replyTo: string | null;
+  aiReading: boolean;
+  weeklyRun: boolean;
 };
 
 export const auditHash = (prevHash: string, e: { companyId: string; actorId: string | null; action: string; detail: unknown; createdAt: Date }) =>
   createHash("sha256").update(JSON.stringify([prevHash, e.companyId, e.actorId, e.action, e.detail ?? null, e.createdAt.toISOString()])).digest("hex");
+
+/** The shared workspace for RoomsNow site admins (see access.ts). */
+export const ADMIN_WORKSPACE = "roomsnow-admin";
 
 export function faStore(db: Db, companyId: string) {
   if (!companyId) throw new Error("File Assurance store needs a company.");
@@ -39,11 +44,33 @@ export function faStore(db: Db, companyId: string) {
         workerUsers: (row?.workerUsers as Record<string, string>) ?? {},
         retentionYears: row?.retentionYears ?? 7,
         replyTo: row?.replyTo ?? null,
+        aiReading: row?.aiReading ?? false,
+        weeklyRun: row?.weeklyRun ?? false,
       };
     },
     saveSettings(v: FaSettingsValue) {
-      const data = { thresholds: v.thresholds as unknown as Prisma.InputJsonValue, columns: v.columns as Prisma.InputJsonValue, workerUsers: v.workerUsers, retentionYears: v.retentionYears, replyTo: v.replyTo };
+      const data = { thresholds: v.thresholds as unknown as Prisma.InputJsonValue, columns: v.columns as Prisma.InputJsonValue, workerUsers: v.workerUsers, retentionYears: v.retentionYears, replyTo: v.replyTo, aiReading: v.aiReading, weeklyRun: v.weeklyRun };
       return db.faSettings.upsert({ where: { companyId }, create: { companyId, ...data }, update: data });
+    },
+
+    markWeekly(at: Date) {
+      return db.faSettings.updateMany({ where: scope, data: { lastWeeklyAt: at } });
+    },
+
+    connections() {
+      return db.faConnection.findMany({ where: scope, select: { id: true, provider: true, accountEmail: true, folderId: true, createdAt: true } });
+    },
+    connection(provider: string) {
+      return db.faConnection.findFirst({ where: { ...scope, provider } });
+    },
+    saveConnection(provider: string, data: { accountEmail: string; refreshToken: string; folderId?: string | null; connectedById: string }) {
+      return db.faConnection.upsert({ where: { companyId_provider: { companyId, provider } }, create: { companyId, provider, ...data }, update: data });
+    },
+    updateConnection(provider: string, data: { refreshToken?: string; folderId?: string | null }) {
+      return db.faConnection.updateMany({ where: { ...scope, provider }, data });
+    },
+    removeConnection(provider: string) {
+      return db.faConnection.deleteMany({ where: { ...scope, provider } });
     },
 
     listRuns(take = 30) {
@@ -115,6 +142,7 @@ export function faStore(db: Db, companyId: string) {
         await tx.faAction.deleteMany({ where: scope });
         await tx.faRun.deleteMany({ where: scope });
         await tx.faSettings.deleteMany({ where: scope });
+        await tx.faConnection.deleteMany({ where: scope });
       });
     },
   };
@@ -139,6 +167,12 @@ export async function purgeAllExpired(db: Db, now = new Date()) {
   let removed = 0;
   for (const { companyId } of companies) removed += await faStore(db, companyId).purgeExpired(now);
   return removed;
+}
+
+/** Providers with the weekly check on that haven't had one in the last six days. */
+export function weeklyDue(db: Db, now = new Date()) {
+  const since = new Date(now.getTime() - 6 * 86_400_000);
+  return db.faSettings.findMany({ where: { weeklyRun: true, OR: [{ lastWeeklyAt: null }, { lastWeeklyAt: { lt: since } }] }, select: { companyId: true } });
 }
 
 let scheduled = false;
