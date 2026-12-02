@@ -1,0 +1,231 @@
+import assert from "node:assert/strict";
+import test from "node:test";
+import { deflateRawSync } from "node:zlib";
+import { extract, decodeText, docxText, xlsxSheets, pdfText } from "../src/lib/file-assurance/extract";
+import { classify, parseDate, readDoc, readTable, residentFromFileName, formFields } from "../src/lib/file-assurance/records";
+import { checkResident, rate, DEFAULT_THRESHOLDS, type Finding } from "../src/lib/file-assurance/checks";
+import { redact, hasCredentials } from "../src/lib/file-assurance/redact";
+import { runAudit, compareRuns } from "../src/lib/file-assurance/run";
+import { PdfDoc, hex } from "../src/lib/pdf";
+
+/* ---------- Fixture builders (in memory, so no binary files in the repo) ---------- */
+
+function zip(files: Record<string, string>) {
+  const locals: Buffer[] = [];
+  const central: Buffer[] = [];
+  let offset = 0;
+  for (const [name, text] of Object.entries(files)) {
+    const data = deflateRawSync(Buffer.from(text, "utf8"));
+    const n = Buffer.from(name);
+    const local = Buffer.alloc(30);
+    local.writeUInt32LE(0x04034b50, 0); local.writeUInt16LE(8, 8); local.writeUInt32LE(data.length, 18); local.writeUInt16LE(n.length, 26);
+    locals.push(local, n, data);
+    const c = Buffer.alloc(46);
+    c.writeUInt32LE(0x02014b50, 0); c.writeUInt16LE(8, 10); c.writeUInt32LE(data.length, 20); c.writeUInt16LE(n.length, 28); c.writeUInt32LE(offset, 42);
+    central.push(c, n);
+    offset += 30 + n.length + data.length;
+  }
+  const dir = Buffer.concat(central);
+  const end = Buffer.alloc(22);
+  end.writeUInt32LE(0x06054b50, 0); end.writeUInt16LE(Object.keys(files).length, 8); end.writeUInt16LE(Object.keys(files).length, 10); end.writeUInt32LE(dir.length, 12); end.writeUInt32LE(offset, 16);
+  return Buffer.concat([...locals, dir, end]);
+}
+
+const cell = (t: string) => `<w:tc><w:p><w:r><w:t>${t}</w:t></w:r></w:p></w:tc>`;
+const docx = (rows: [string, string][], para = "") =>
+  zip({ "word/document.xml": `<w:document><w:body>${para ? `<w:p><w:r><w:t>${para}</w:t></w:r></w:p>` : ""}<w:tbl>${rows.map(([a, b]) => `<w:tr>${cell(a)}${cell(b)}</w:tr>`).join("")}</w:tbl></w:body></w:document>` });
+
+const RMS_HEADER = "Support Date,Support Type,Mode,Duration,Created By,Created On,Assign To,Full Details";
+const win1252 = (s: string) => Buffer.from([...s].map((ch) => (ch === "£" ? 0xa3 : ch === "’" ? 0x92 : ch.charCodeAt(0))));
+const NOTE = "Met with resident at the property to review budgeting, discussed food shopping plans and the next steps for the college application this term.";
+
+/* ---------- Formats ---------- */
+
+test("reads a Windows-1252 RMS support log export", () => {
+  const csv = win1252(`${RMS_HEADER}\r\n24-NOV-2026 15:00,Support,Face to Face,60,Amy Lee,24-NOV-2026 16:10,Amy Lee,"Resident’s rent £20 short, ${NOTE}"\r\n`);
+  assert.match(decodeText(csv), /Resident’s rent £20/);
+  const ex = extract("support_logs_John Smith_241126_1610.csv", csv);
+  assert.equal(ex.kind, "table");
+  const t = readTable((ex as { rows: string[][] }).rows, "x.csv");
+  assert.equal(t.logs.length, 1);
+  assert.equal(t.logs[0].sessionAt?.toISOString(), "2026-11-24T15:00:00.000Z");
+  assert.equal(t.logs[0].createdBy, "Amy Lee");
+  assert.equal(residentFromFileName("support_logs_John Smith_241126_1610.csv"), "John Smith");
+  assert.equal(residentFromFileName("STAR_John_Smith_241126_1610.csv"), "John Smith");
+});
+
+test("reads a STAR export and a semicolon CSV", () => {
+  const t = readTable([["Situation", "Trigger", "Assessment Level (1-5)", "Action", "Due Date", "Updated On", "Updated By"], ["Mental health", "x", "3", "y", "01-DEC-2026", "01-SEP-2026 10:00", "Amy Lee"]], "s.csv");
+  assert.equal(t.star.length, 1);
+  assert.equal(t.star[0].level, 3);
+  const ex = extract("notes.csv", Buffer.from("Session date;Worker;Notes\n01/11/2026;Bo;Hello there\n"));
+  assert.equal((ex as { rows: string[][] }).rows[1][2], "Hello there");
+});
+
+test("reads a Word form with tables and classifies it", () => {
+  const buf = docx([["Date of Support Session", "12/11/2026"], ["Name of Support Worker", "Amy Lee"], ["Name of resident", "John Smith"]], "Support Session Record");
+  const text = docxText(buf);
+  assert.match(text, /Date of Support Session \| 12\/11\/2026/);
+  const d = readDoc("note.docx", text);
+  assert.equal(d.type, "SESSION_NOTE");
+  assert.equal(d.resident, "John Smith");
+  assert.equal(d.worker, "Amy Lee");
+  assert.equal(d.date?.toISOString().slice(0, 10), "2026-11-12");
+});
+
+test("reads an xlsx sheet with shared strings and date serials", () => {
+  const buf = zip({
+    "xl/workbook.xml": '<workbook><sheets><sheet name="Logs" sheetId="1"/></sheets></workbook>',
+    "xl/sharedStrings.xml": "<sst><si><t>Session Date</t></si><si><t>Notes</t></si><si><t>Visited</t></si></sst>",
+    "xl/worksheets/sheet1.xml": '<worksheet><sheetData><row r="1"><c r="A1" t="s"><v>0</v></c><c r="B1" t="s"><v>1</v></c></row><row r="2"><c r="A2"><v>46338</v></c><c r="B2" t="s"><v>2</v></c></row></sheetData></worksheet>',
+  });
+  const sheets = xlsxSheets(buf);
+  assert.equal(sheets[0].name, "Logs");
+  const t = readTable(sheets[0].rows, "w.xlsx");
+  assert.equal(t.logs[0].details, "Visited");
+  assert.equal(t.logs[0].sessionAt?.toISOString().slice(0, 10), "2026-11-12");
+});
+
+test("reads text from a generated PDF and reports a scanned PDF as not checked", () => {
+  const doc = new PdfDoc();
+  doc.para("Risk Assessment for resident. Review date: 01/01/2027. Completed by Amy Lee.", { color: hex("#000000") });
+  const text = pdfText(doc.toBuffer());
+  assert.match(text, /Risk Assessment/);
+  assert.equal(classify("ra.pdf", text), "RISK_ASSESSMENT");
+  const scanned = Buffer.from("%PDF-1.4\n1 0 obj<</Type/XObject/Subtype/Image/Width 10/Height 10/Length 4>>stream\nabcd\nendstream endobj\n%%EOF");
+  const ex = extract("scan.pdf", scanned);
+  assert.equal(ex.kind, "skip");
+  assert.match((ex as { reason: string }).reason, /OCR/);
+});
+
+test("refuses programs, macros, archives and old formats with a reason", () => {
+  for (const name of ["a.exe", "b.xlsm", "c.docm", "d.zip"]) assert.equal(extract(name, Buffer.from("x")).kind, "skip");
+  assert.match((extract("e.doc", Buffer.from("x")) as { reason: string }).reason, /docx/);
+  assert.match((extract("photo.jpg", Buffer.from("x")) as { reason: string }).reason, /OCR/);
+  assert.equal(extract("renamed.pdf", Buffer.from("MZ\x90\x00")).kind, "skip");
+});
+
+test("parses the date formats records use", () => {
+  assert.equal(parseDate("24-NOV-2026 15:00")?.toISOString(), "2026-11-24T15:00:00.000Z");
+  assert.equal(parseDate("3/2/26 9:05 pm")?.toISOString(), "2026-02-03T21:05:00.000Z");
+  assert.equal(parseDate("5 March 2026")?.toISOString().slice(0, 10), "2026-03-05");
+  assert.equal(parseDate("nonsense"), null);
+  assert.equal(formFields("Primary support need:\nPhone: 07700 900123")["primary support need"], "");
+});
+
+test("redacts identifiers and spots login details", () => {
+  const out = redact("NI AB123456C, DOB: 01/02/1990, sort 12-34-56, password: hunter2. John Smith said hi", ["John Smith"]);
+  assert.doesNotMatch(out, /AB123456C|1990|12-34-56|hunter2|John Smith/);
+  assert.match(out, /JS said hi/);
+  assert.ok(hasCredentials("Login details - username: jsmith password: abc123"));
+});
+
+/* ---------- Checks ---------- */
+
+const d = (s: string) => parseDate(s)!;
+const now = d("01-DEC-2026 12:00");
+const log = (session: string, created: string, extra: Partial<{ details: string; createdBy: string; assignedTo: string | null; mode: string; type: string }> = {}) => ({
+  sessionAt: d(session), createdAt: d(created), type: extra.type ?? "Support", mode: extra.mode ?? "Face to Face", createdBy: extra.createdBy ?? "Amy Lee", assignedTo: extra.assignedTo === undefined ? "Amy Lee" : extra.assignedTo, details: extra.details ?? NOTE, file: "logs.csv",
+});
+const goodStar = [{ area: "Mental health", level: 3, dueAt: d("01-FEB-2027"), updatedAt: d("05-NOV-2026"), updatedBy: "Amy Lee", file: "star.csv" }];
+const weekly = ["03-NOV-2026", "10-NOV-2026", "17-NOV-2026", "24-NOV-2026"].map((s) => log(`${s} 10:00`, `${s} 15:00`));
+const codes = (f: Finding[]) => f.map((x) => x.code);
+const check = (over: Partial<Parameters<typeof checkResident>[0]>, ctx: Partial<Parameters<typeof checkResident>[1]> = {}) =>
+  checkResident({ name: "John Smith", logs: weekly, star: goodStar, docs: [], others: [], ...over }, { now, fileModified: {}, ...ctx }, DEFAULT_THRESHOLDS);
+
+test("a clean file has no findings and rates OK", () => {
+  const f = check({}, { now: d("26-NOV-2026 12:00") });
+  assert.deepEqual(codes(f), []);
+  assert.equal(rate(f), "OK");
+});
+
+test("critical: note created before its session", () => {
+  assert.ok(codes(check({ logs: [...weekly, log("20-NOV-2026 15:00", "20-NOV-2026 14:00")] })).includes("created_before_session"));
+});
+
+test("critical: records created after the request date for earlier sessions, and edited documents", () => {
+  const f = check({ logs: [...weekly, log("05-NOV-2026 10:00", "28-NOV-2026 09:00")], docs: [{ type: "SUPPORT_PLAN", text: "Support plan signed", fields: {}, file: "plan.docx", worker: null, date: null }] }, { requestDate: d("27-NOV-2026"), fileModified: { "plan.docx": d("29-NOV-2026") } });
+  assert.ok(codes(f).includes("backdated_after_request"));
+  assert.ok(codes(f).includes("edited_after_request"));
+  assert.equal(rate(f), "MAJOR");
+});
+
+test("critical: another resident's name, AI links, claim gaps and credentials", () => {
+  const logs = [...weekly, log("25-NOV-2026 10:00", "25-NOV-2026 11:00", { details: `${NOTE} Mary Jones was also present. See https://chatgpt.com/share/x password: abc12` })];
+  const f = codes(check({ logs, others: ["Mary Jones"] }, { claimStart: d("01-SEP-2026"), claimEnd: d("30-NOV-2026") }));
+  for (const c of ["other_resident", "ai_link", "claim_gap", "credentials"]) assert.ok(f.includes(c), c);
+});
+
+test("high: STAR missing, late, overdue and blank", () => {
+  assert.ok(codes(check({ star: [] })).includes("star_missing"));
+  const late = codes(check({ logs: [log("01-JUL-2026 10:00", "01-JUL-2026 11:00"), ...weekly] }));
+  assert.ok(late.includes("star_late"));
+  const f = codes(check({ star: [{ ...goodStar[0], dueAt: d("01-OCT-2026") }, { ...goodStar[0], area: "Money", level: null }] }));
+  assert.ok(f.includes("star_overdue"));
+  assert.ok(f.includes("star_blank"));
+});
+
+test("high: late notes, bulk same-day entries and no in-person sessions", () => {
+  const bulk = ["01", "02", "03", "04"].map((x) => log(`${x}-NOV-2026 10:00`, "20-NOV-2026 09:00"));
+  const f = codes(check({ logs: bulk }));
+  assert.ok(f.includes("late_notes"));
+  assert.ok(f.includes("bulk_same_day"));
+  const phone = codes(check({ logs: weekly.map((l) => ({ ...l, mode: "Phone" })) }));
+  assert.ok(phone.includes("no_in_person"));
+  const gap = codes(check({ logs: [log("01-OCT-2026 10:00", "01-OCT-2026 11:00"), ...weekly] }));
+  assert.ok(gap.includes("no_in_person"));
+});
+
+test("high: disclosure with no follow-up, but not when a referral is recorded", () => {
+  const disclosed = [...weekly, log("20-NOV-2026 10:00", "20-NOV-2026 11:00", { details: `${NOTE} Resident said they have been going without food this week.` })];
+  assert.ok(codes(check({ logs: disclosed, star: [{ ...goodStar[0], updatedAt: d("01-OCT-2026") }] })).includes("disclosure_no_action"));
+  const referred = [...disclosed, log("21-NOV-2026 10:00", "21-NOV-2026 11:00", { details: `${NOTE} Referred to the food bank today.` })];
+  assert.ok(!codes(check({ logs: referred, star: [{ ...goodStar[0], updatedAt: d("01-OCT-2026") }] })).includes("disclosure_no_action"));
+});
+
+test("high: exit form without a leaving date or Housing Benefit cancellation", () => {
+  const f = codes(check({ docs: [{ type: "EXIT_FORM", text: "Exit form", fields: {}, file: "exit.docx", worker: null, date: null }] }));
+  assert.ok(f.includes("exit_no_date"));
+  assert.ok(f.includes("exit_no_hb"));
+});
+
+test("medium: shared logins, blank assigned to, repeated one-liners, short notes", () => {
+  const welfare = Array.from({ length: 5 }, (_, i) => log(`${10 + i}-NOV-2026 10:00`, `${10 + i}-NOV-2026 11:00`, { details: "Welfare check, all fine.", createdBy: "Office", assignedTo: "" }));
+  const f = codes(check({ logs: [...weekly, ...welfare] }));
+  for (const c of ["shared_login", "unassigned", "repeated_note", "short_notes"]) assert.ok(f.includes(c), c);
+});
+
+test("medium: unsigned plans, licence dates, phone and primary need", () => {
+  const f = codes(check({
+    docs: [
+      { type: "LICENCE", text: "Licence agreement", fields: { "start date": "01/10/2026", "licence start date": "03/10/2026", signature: "" }, file: "lic.docx", worker: null, date: null },
+      { type: "NEEDS_ASSESSMENT", text: "Needs assessment", fields: { "primary support need": "" }, file: "na.docx", worker: null, date: null },
+    ],
+  }));
+  for (const c of ["unsigned", "licence_dates", "no_phone", "no_primary_need"]) assert.ok(f.includes(c), c);
+});
+
+/* ---------- Whole runs ---------- */
+
+test("a run groups files by resident, stores initials only and lists unreadable files", () => {
+  const logs = win1252(`${RMS_HEADER}\r\n${["03", "10", "17", "24"].map((x) => `${x}-NOV-2026 10:00,Support,Face to Face,60,Amy Lee,${x}-NOV-2026 15:00,Amy Lee,"${NOTE}"`).join("\r\n")}\r\n`);
+  const result = runAudit("company-a", [
+    { name: "support_logs_John Smith_241126_1610.csv", data: logs },
+    { name: "STAR_John Smith_241126_1610.csv", data: Buffer.from("Situation,Assessment Level (1-5),Due Date,Updated On,Updated By\nMental health,3,01-FEB-2027,05-NOV-2026 10:00,Amy Lee\n") },
+    { name: "photo.jpg", data: Buffer.from("x") },
+  ], { thresholds: DEFAULT_THRESHOLDS, now: d("26-NOV-2026 12:00") });
+  assert.equal(result.residents.length, 1);
+  assert.equal(result.residents[0].initials, "JS");
+  assert.equal(result.residents[0].worker, "Amy Lee");
+  assert.equal(result.files.find((f) => f.name.endsWith(".jpg"))?.status, "NOT_CHECKED");
+  const stored = JSON.stringify(result);
+  assert.doesNotMatch(stored, /John|Smith/);
+  assert.doesNotMatch(stored, /college application/);
+  assert.equal(result.files[0].sha256.length, 64);
+});
+
+test("re-check shows what changed since the last run", () => {
+  const before = { residents: [{ ref: "r1", initials: "JS", rating: "MAJOR", findings: [{ code: "ai_link" }, { code: "late_notes" }] }], files: [] } as never;
+  const after = { residents: [{ ref: "r1", initials: "JS", rating: "HIGH", findings: [{ code: "late_notes" }] }], files: [] } as never;
+  assert.deepEqual(compareRuns(before, after)[0], { ref: "r1", initials: "JS", was: "MAJOR", now: "HIGH", fixed: 1, added: 0 });
+});
