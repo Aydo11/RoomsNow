@@ -7,7 +7,8 @@ import { actionFor } from "@/lib/file-assurance/report-pdf";
 import { DashboardShell, DataTable } from "@/components/dashboard-shell";
 import { FormError, FormSuccess, SubmitButton } from "@/components/ui";
 import { AI_NOTE, FaTabs, Pill } from "@/components/file-assurance-ui";
-import { emailWorkersAction, saveRunToCloudAction, signOffRunAction } from "@/server/actions/file-assurance";
+import { aiBreakdownAction, emailWorkersAction, saveRunToCloudAction, signOffRunAction } from "@/server/actions/file-assurance";
+import { aiEnabled } from "@/lib/file-assurance/ai";
 import { CLOUD_LABEL, type CloudProvider } from "@/lib/file-assurance/cloud";
 import { shortDate } from "@/lib/format";
 import { faNav } from "../../nav";
@@ -15,7 +16,7 @@ import { faNav } from "../../nav";
 export const metadata = { title: "File check", robots: { index: false } };
 export const dynamic = "force-dynamic";
 
-export default async function RunPage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ emailed?: string; cloud?: string; saved?: string }> }) {
+export default async function RunPage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ emailed?: string; cloud?: string; saved?: string; ai?: string }> }) {
   const fa = await requireFileAssurance("MANAGER");
   const { id } = await params;
   const query = await searchParams;
@@ -52,6 +53,30 @@ export default async function RunPage({ params, searchParams }: { params: Promis
           ))}
           <span className="text-[12.5px] text-ink-faint">{Object.keys(settings.workerUsers).length ? "Goes to workers linked in Settings. No resident names in the email." : "Link workers to staff logins in Settings first."}</span>
         </form>
+      </section>
+
+
+      <section id="ai" className="card mt-6 p-5">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <h2 className="text-[17px] font-semibold">AI breakdown</h2>
+          {aiEnabled() && (
+            <form action={aiBreakdownAction}>
+              <input type="hidden" name="runId" value={id} />
+              <SubmitButton className="btn-secondary">{run.aiSummary ? "Write it again" : "Get AI breakdown"}</SubmitButton>
+            </form>
+          )}
+        </div>
+        {query.ai === "failed" && <div className="mt-3"><FormError message="Claude didn't answer. Try again in a minute." /></div>}
+        {run.aiSummary ? (
+          <>
+            <AiText text={run.aiSummary} />
+            <p className="mt-3 text-[12px] text-ink-faint">Written by Claude on {shortDate(run.aiSummaryAt ?? run.createdAt)} from these results (initials, ratings, findings and the per-resident analyses; no names). Check it before acting.</p>
+          </>
+        ) : aiEnabled() ? (
+          <p className="mt-2 text-[14px] text-ink-soft">Get a plain-English summary of this check: what to fix first, patterns across workers, and what to do before sending anything to the council.</p>
+        ) : (
+          <p className="mt-2 text-[14px] text-ink-soft">AI isn&apos;t switched on for RoomsNow yet. It needs an Anthropic API key added to the server.</p>
+        )}
       </section>
 
       <section className="mt-6">
@@ -101,6 +126,13 @@ export default async function RunPage({ params, searchParams }: { params: Promis
               </ul>
             ) : <p className="mt-3 text-[14px] text-positive">No issues found.</p>}
             {r.working.length > 0 && <p className="mt-3 text-[13.5px] text-ink-soft"><strong className="text-ink">Working well:</strong> {r.working.join(" ")}</p>}
+            {r.aiAnalysis && (
+              <details className="mt-4 rounded-[12px] border border-line p-4" open={r.rating === "MAJOR"}>
+                <summary className="cursor-pointer text-[15px] font-semibold">In-depth analysis of notes and risk assessments (AI)</summary>
+                <AiText text={r.aiAnalysis} />
+                <p className="mt-3 text-[12px] text-ink-faint">Written by Claude from this resident&apos;s redacted notes and risk assessments. Check it against the records before acting.</p>
+              </details>
+            )}
           </section>
         ))}
       </div>
@@ -141,5 +173,21 @@ export default async function RunPage({ params, searchParams }: { params: Promis
         <Link href="/provider/file-assurance" className="mt-4 inline-block text-[14px] font-semibold text-pine-dark underline">Back to File Assurance</Link>
       </section>
     </DashboardShell>
+  );
+}
+
+const AI_HEADING = /^(Overall|Fix first|Patterns|By worker|Before sending to the council|Bottom line|What's working|Support actually given|Quality of the notes|Risk assessment review|Risks not covered|Timeline and gaps|Housing Benefit evidence|Actions|Conversations to have):?$/i;
+
+/** Claude's headed "- " lists as readable sections. */
+function AiText({ text }: { text: string }) {
+  return (
+    <div className="mt-3 space-y-1.5 text-[14.5px] leading-relaxed">
+      {text.split(/\n+/).map((raw, i) => {
+        const line = raw.replace(/^#+\s*|\*\*/g, "").trim();
+        if (!line) return null;
+        if (AI_HEADING.test(line)) return <h4 key={i} className="pt-3 text-[15px] font-semibold text-pine-dark">{line.replace(/:$/, "")}</h4>;
+        return <p key={i} className={line.startsWith("- ") ? "pl-4 -indent-3" : ""}>{line.startsWith("- ") ? `• ${line.slice(2)}` : line}</p>;
+      })}
+    </div>
   );
 }
