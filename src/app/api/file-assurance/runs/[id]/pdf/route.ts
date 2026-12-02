@@ -39,7 +39,7 @@ export async function GET(request: Request, { params }: { params: Promise<{ id: 
     fileName = `${r?.rating === "MAJOR" ? "MAJOR - " : ""}Resident plan - ${r?.initials ?? ref}.pdf`;
   } else {
     const prev = await fa.store.previousRun(run.createdAt);
-    pdf = managerSummaryPdf(result, { company: fa.companyName, date, changes: prev ? compareRuns(prev.result as unknown as RunResult, result) : undefined });
+    pdf = managerSummaryPdf(result, { company: fa.companyName, date, aiSummary: run.aiSummary, changes: prev ? compareRuns(prev.result as unknown as RunResult, result) : undefined });
     fileName = `File Assurance summary ${date.toISOString().slice(0, 10)}.pdf`;
   }
   if (!pdf) return new Response("Not found", { status: 404 });
