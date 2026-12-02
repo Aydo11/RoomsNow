@@ -3,20 +3,21 @@ import { redirect } from "next/navigation";
 import { requireFileAssurance } from "@/lib/file-assurance/access";
 import type { RunResult } from "@/lib/file-assurance/run";
 import { DashboardShell, DataTable, StatCard } from "@/components/dashboard-shell";
-import { FormSuccess } from "@/components/ui";
+import { FormError, FormSuccess, SubmitButton } from "@/components/ui";
+import { checkInboxNowAction } from "@/server/actions/file-assurance";
 import { FileAssuranceUpload } from "@/components/file-assurance-upload";
 import { AI_NOTE, FaTabs, Pill } from "@/components/file-assurance-ui";
 import { shortDate } from "@/lib/format";
-import { providerNav } from "../nav";
+import { faNav } from "./nav";
 
 export const metadata = { title: "File Assurance", robots: { index: false } };
 export const dynamic = "force-dynamic";
 
-export default async function FileAssurancePage({ searchParams }: { searchParams: Promise<{ deleted?: string }> }) {
+export default async function FileAssurancePage({ searchParams }: { searchParams: Promise<{ deleted?: string; inbox?: string }> }) {
   const fa = await requireFileAssurance("WORKER");
   if (fa.role === "WORKER") redirect("/provider/file-assurance/actions");
   const query = await searchParams;
-  const [nav, runs, open] = await Promise.all([providerNav(fa.companyId), fa.store.listRuns(12), fa.store.listActions({ status: "OPEN" })]);
+  const [nav, runs, open, onedrive] = await Promise.all([faNav(fa), fa.store.listRuns(12), fa.store.listActions({ status: "OPEN" }), fa.store.connection("MICROSOFT")]);
   const latest = runs[0] ? await fa.store.getRun(runs[0].id) : null;
   const result = latest?.result as unknown as RunResult | undefined;
   const overdueReviews = result?.residents.filter((r) => r.findings.some((f) => f.code === "star_overdue")).length ?? 0;
@@ -28,6 +29,17 @@ export default async function FileAssurancePage({ searchParams }: { searchParams
     <DashboardShell title="File Assurance" subtitle="Check support records before they go to the council or managing agent. Only your organisation can see this." nav={nav} active="/provider/file-assurance">
       <FaTabs role={fa.role} active="/provider/file-assurance" />
       {query.deleted && <div className="mb-5"><FormSuccess message="All File Assurance data for your organisation has been deleted." /></div>}
+      {query.inbox && (
+        <div className="mb-5">
+          {query.inbox === "failed" ? <FormError message="Couldn't read your OneDrive inbox. Reconnect OneDrive in Settings and try again." /> : <FormSuccess message={query.inbox === "checked" ? "Your OneDrive inbox was checked. The new results are below." : "Your OneDrive inbox (Apps → RoomsNow → Inbox) is empty."} />}
+        </div>
+      )}
+      {onedrive && (
+        <form action={checkInboxNowAction} className="mb-5 flex flex-wrap items-center gap-3">
+          <SubmitButton className="btn-secondary">Check OneDrive inbox now</SubmitButton>
+          <span className="text-[12.5px] text-ink-faint">Checks everything in Apps → RoomsNow → Inbox and saves the reports to your storage.</span>
+        </form>
+      )}
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         <StatCard label="MAJOR files" value={latest?.major ?? 0} hint={latest ? `Last check ${shortDate(latest.createdAt)}` : "No checks yet"} />
         <StatCard label="HIGH files" value={latest?.high ?? 0} />
