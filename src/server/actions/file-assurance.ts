@@ -12,6 +12,7 @@ import { escapeHtml, renderEmail } from "@/lib/email-template";
 import { saveToCloud, type CloudProvider } from "@/lib/file-assurance/cloud";
 import { runPdfs } from "@/lib/file-assurance/execute";
 import { weeklyCheck } from "@/lib/file-assurance/weekly";
+import { aiBreakdown } from "@/lib/file-assurance/ai";
 
 const APP_URL = (process.env.APP_URL ?? "https://www.roomsnow.co.uk").replace(/\/$/, "");
 const BASE = "/provider/file-assurance";
@@ -170,4 +171,27 @@ export async function checkInboxNowAction() {
   }
   await fa.store.audit(fa.user.id, "inbox.checked", { outcome });
   redirect(`${BASE}?inbox=${outcome}`);
+}
+
+/** (Re)writes Claude's breakdown of a check from its stored results. */
+export async function aiBreakdownAction(form: FormData) {
+  const fa = await requireFileAssurance("MANAGER");
+  const runId = text(form, "runId", 40);
+  const run = await fa.store.getRun(runId);
+  if (!run) redirect(BASE);
+  const summary = await aiBreakdown(run.result as unknown as RunResult).catch(() => null);
+  if (summary) {
+    await fa.store.saveAiSummary(runId, summary);
+    await fa.store.audit(fa.user.id, "run.ai_breakdown", { runId });
+  }
+  redirect(`${BASE}/runs/${runId}?ai=${summary ? "done" : "failed"}#ai`);
+}
+
+/** One-click switch-on for the in-depth AI analysis, from the dashboard. */
+export async function enableAiReadingAction() {
+  const fa = await requireFileAssurance("ADMIN");
+  const current = await fa.store.settings();
+  await fa.store.saveSettings({ ...current, aiReading: true });
+  await fa.store.audit(fa.user.id, "settings.changed", { aiReading: true });
+  redirect(`${BASE}?ai=on`);
 }
