@@ -2375,7 +2375,27 @@ model FaSettings {
   workerUsers    Json     @default("{}")
   retentionYears Int      @default(7)
   replyTo        String?
+  /// Send redacted notes to Claude for the "AI suggests" checks.
+  aiReading      Boolean  @default(false)
+  /// Weekly check from the OneDrive inbox (or a reminder if none is connected).
+  weeklyRun      Boolean  @default(false)
+  lastWeeklyAt   DateTime?
   updatedAt      DateTime @updatedAt
+}
+
+/// A provider's Google Drive or OneDrive, for saving reports (and, for OneDrive, the weekly inbox).
+model FaConnection {
+  id           String   @id @default(cuid())
+  companyId    String
+  provider     String
+  accountEmail String
+  /// AES-GCM encrypted refresh token (src/lib/file-assurance/cloud.ts).
+  refreshToken String
+  folderId     String?
+  connectedById String
+  createdAt    DateTime @default(now())
+
+  @@unique([companyId, provider])
 }
 
 model FaRun {
