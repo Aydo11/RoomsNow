@@ -10,16 +10,22 @@ File Assurance is for providers only. It's built so RoomsNow keeps results, not 
 | Actions | Resident initials, finding title and detail, worker, due date, the worker's explanation | RoomsNow Postgres | Yes. Same retention as results. |
 | Audit trail | Who did what and when, file fingerprints, run IDs | RoomsNow Postgres. Append-only (a database trigger blocks edits and deletes) and hash-chained | Yes. Deleted with "Delete all". |
 | Reports (PDF) | Initials, findings, actions | Built on demand and streamed to the browser | No. The download is the only copy. |
+| OCR (photos, scanned PDFs) | Page images, in memory | RoomsNow app only (tesseract.js with the English model shipped in the app). Nothing is sent to a third party | No. |
+| AI reading (optional, off by default) | Up to 40 recent notes per resident, **redacted first**: names to initials; NI numbers, dates of birth, bank details and logins removed | Anthropic API (Claude). The API doesn't train on this data. Check Anthropic's retention terms and record them in the DPIA | Only the "AI suggests" findings are kept in RoomsNow, with the results. |
+| Virus scan (optional) | Raw file bytes | The provider's or RoomsNow's own ClamAV service (`CLAMD_HOST`), on the private network | No. |
+| Google Drive (optional) | Report PDFs | The provider's own Drive, in a "RoomsNow File Assurance" folder. Scope `drive.file`: RoomsNow can see only the files it created | In the provider's Drive, under their control. The refresh token is AES-GCM encrypted in Postgres and deleted on Disconnect or Delete all. |
+| OneDrive (optional) | Report PDFs out; files from the Inbox folder in, for the weekly check | The provider's own OneDrive, Apps/RoomsNow only (scope `Files.ReadWrite.AppFolder`) | Files are read in memory, as for uploads. Reports are kept in the provider's OneDrive. The token is handled the same way as for Drive. |
 | Emails to workers | Worker's first name, resident initials, number of actions and a sign-in link. No names or details | Resend (email provider) | Kept by Resend under its own retention. |
 
-## Not used yet
+## Safety checks on every file
 
-- **AI (Anthropic API):** not used. If it's added later, check where the processing happens, the retention terms and the redaction before switching it on.
-- **OCR:** not used. Scans and photos are listed as "Not checked".
-- **Google Drive / OneDrive:** not connected yet.
+- Refused: programs (by file signature as well as by name), archives, and macro-enabled Office files.
+- Refused: Office or ODF files with macros, embedded objects or ActiveX; PDFs with JavaScript, launch actions or attached files; RTF files with embedded objects.
+- With `CLAMD_HOST` set, every file is also virus-scanned. If the scanner can't be reached, the whole upload is refused, so nothing gets through unscanned.
 
 ## Known gaps to review
 
-- Results aren't encrypted inside the app. They rely on Render's managed Postgres and its at-rest protection.
-- There's no virus scanner yet. Programs, macro files and archives are refused by type and by file signature, and uploaded content is never shown as HTML.
-- Before any external provider uses this, a qualified data protection adviser should review the DPIA, the data processing agreement and the privacy notice.
+- Results aren't encrypted inside the app (left out at the owner's request). They rely on Render's managed Postgres and its at-rest protection. Cloud tokens are the exception: they're encrypted.
+- OCR reads only JPEG-based scans. Fax-style (CCITT/JBIG2) scans and HEIC photos are still listed as "Not checked".
+- Google Drive is for saving reports only. Its narrow scope means RoomsNow can't read a Drive folder, so the weekly automatic check needs OneDrive.
+- See `dpia.md`. A qualified data protection adviser should review it before any external provider uses this.
