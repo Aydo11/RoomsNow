@@ -4,7 +4,8 @@ import { requireFileAssurance } from "@/lib/file-assurance/access";
 import type { RunResult } from "@/lib/file-assurance/run";
 import { DashboardShell, DataTable, StatCard } from "@/components/dashboard-shell";
 import { FormError, FormSuccess, SubmitButton } from "@/components/ui";
-import { checkInboxNowAction } from "@/server/actions/file-assurance";
+import { checkInboxNowAction, enableAiReadingAction } from "@/server/actions/file-assurance";
+import { aiEnabled } from "@/lib/file-assurance/ai";
 import { FileAssuranceUpload } from "@/components/file-assurance-upload";
 import { AI_NOTE, FaTabs, Pill } from "@/components/file-assurance-ui";
 import { shortDate } from "@/lib/format";
@@ -13,11 +14,11 @@ import { faNav } from "./nav";
 export const metadata = { title: "File Assurance", robots: { index: false } };
 export const dynamic = "force-dynamic";
 
-export default async function FileAssurancePage({ searchParams }: { searchParams: Promise<{ deleted?: string; inbox?: string }> }) {
+export default async function FileAssurancePage({ searchParams }: { searchParams: Promise<{ deleted?: string; inbox?: string; ai?: string }> }) {
   const fa = await requireFileAssurance("WORKER");
   if (fa.role === "WORKER") redirect("/provider/file-assurance/actions");
   const query = await searchParams;
-  const [nav, runs, open, onedrive] = await Promise.all([faNav(fa), fa.store.listRuns(12), fa.store.listActions({ status: "OPEN" }), fa.store.connection("MICROSOFT")]);
+  const [nav, runs, open, onedrive, settings] = await Promise.all([faNav(fa), fa.store.listRuns(12), fa.store.listActions({ status: "OPEN" }), fa.store.connection("MICROSOFT"), fa.store.settings()]);
   const latest = runs[0] ? await fa.store.getRun(runs[0].id) : null;
   const result = latest?.result as unknown as RunResult | undefined;
   const overdueReviews = result?.residents.filter((r) => r.findings.some((f) => f.code === "star_overdue")).length ?? 0;
@@ -29,6 +30,14 @@ export default async function FileAssurancePage({ searchParams }: { searchParams
     <DashboardShell title="File Assurance" subtitle="Check support records before they go to the council or managing agent. Only your organisation can see this." nav={nav} active="/provider/file-assurance">
       <FaTabs role={fa.role} active="/provider/file-assurance" />
       {query.deleted && <div className="mb-5"><FormSuccess message="All File Assurance data for your organisation has been deleted." /></div>}
+      {query.ai === "on" && <div className="mb-5"><FormSuccess message="In-depth AI analysis is on. Upload the files again to get it for each resident." /></div>}
+      {aiEnabled() && !settings.aiReading && (
+        <section className="card mb-5 flex flex-wrap items-center justify-between gap-3 border-pine/40 p-4">
+          <p className="max-w-[60ch] text-[14px]"><strong>Get an in-depth AI analysis of every resident&apos;s support notes and risk assessments.</strong> Claude reads the redacted notes, STAR and assessments and writes a full review for each resident: support given, note quality, risk-by-risk review, gaps, Housing Benefit evidence and actions.</p>
+          {fa.role === "ADMIN" ? <form action={enableAiReadingAction}><SubmitButton>Turn it on</SubmitButton></form> : <span className="text-[13px] text-ink-soft">Ask an owner to turn it on in Settings.</span>}
+        </section>
+      )}
+      {!aiEnabled() && <p className="mb-5 rounded-card border border-line p-3 text-[13.5px] text-ink-soft">AI analysis isn&apos;t available yet: an Anthropic API key needs adding to the server.</p>}
       {query.inbox && (
         <div className="mb-5">
           {query.inbox === "failed" ? <FormError message="Couldn't read your OneDrive inbox. Reconnect OneDrive in Settings and try again." /> : <FormSuccess message={query.inbox === "checked" ? "Your OneDrive inbox was checked. The new results are below." : "Your OneDrive inbox (Apps → RoomsNow → Inbox) is empty."} />}
