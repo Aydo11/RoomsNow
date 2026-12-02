@@ -95,13 +95,13 @@ test("reads text from a generated PDF and reports a scanned PDF as not checked",
   const scanned = Buffer.from("%PDF-1.4\n1 0 obj<</Type/XObject/Subtype/Image/Width 10/Height 10/Length 4>>stream\nabcd\nendstream endobj\n%%EOF");
   const ex = extract("scan.pdf", scanned);
   assert.equal(ex.kind, "skip");
-  assert.match((ex as { reason: string }).reason, /OCR/);
+  assert.match((ex as { reason: string }).reason, /no readable text/);
 });
 
 test("refuses programs, macros, archives and old formats with a reason", () => {
   for (const name of ["a.exe", "b.xlsm", "c.docm", "d.zip"]) assert.equal(extract(name, Buffer.from("x")).kind, "skip");
   assert.match((extract("e.doc", Buffer.from("x")) as { reason: string }).reason, /docx/);
-  assert.match((extract("photo.jpg", Buffer.from("x")) as { reason: string }).reason, /OCR/);
+  assert.match((extract("photo.jpg", Buffer.from("x")) as { reason: string }).reason, /no readable text/);
   assert.equal(extract("renamed.pdf", Buffer.from("MZ\x90\x00")).kind, "skip");
 });
 
@@ -228,4 +228,59 @@ test("re-check shows what changed since the last run", () => {
   const before = { residents: [{ ref: "r1", initials: "JS", rating: "MAJOR", findings: [{ code: "ai_link" }, { code: "late_notes" }] }], files: [] } as never;
   const after = { residents: [{ ref: "r1", initials: "JS", rating: "HIGH", findings: [{ code: "late_notes" }] }], files: [] } as never;
   assert.deepEqual(compareRuns(before, after)[0], { ref: "r1", initials: "JS", was: "MAJOR", now: "HIGH", fixed: 1, added: 0 });
+});
+
+/* ---------- Safety, OCR helpers, AI parsing, cloud tokens ---------- */
+
+import { activeContent } from "../src/lib/file-assurance/safety";
+import { needsOcr, pdfJpegs } from "../src/lib/file-assurance/extract";
+import { aiPrompt, parseAiFindings } from "../src/lib/file-assurance/ai";
+import { openToken, sealToken } from "../src/lib/file-assurance/cloud";
+
+test("refuses macros, embedded objects and scripted PDFs, allows plain documents", () => {
+  const plain = docx([["Name of resident", "John Smith"]]);
+  assert.equal(activeContent("a.docx", plain), null);
+  assert.match(activeContent("a.docx", zip({ "word/document.xml": "<w:document/>", "word/vbaProject.bin": "x" }))!, /macros/);
+  assert.match(activeContent("a.xlsx", zip({ "xl/workbook.xml": "<workbook/>", "xl/embeddings/oleObject1.bin": "x" }))!, /embedded/);
+  assert.match(activeContent("a.pdf", Buffer.from("%PDF-1.4 << /OpenAction << /S /J#61vaScript /JS (app.alert(1)) >> >>"))!, /scripts/);
+  assert.match(activeContent("a.rtf", Buffer.from("{\\rtf1 {\\object\\objemb {\\objdata 0105}}}"))!, /embedded/);
+  assert.equal(extract("a.docm", Buffer.from("x")).kind, "skip");
+  assert.equal(extract("macro.docx", zip({ "word/document.xml": "<w:document/>", "word/vbaProject.bin": "x" })).kind, "skip");
+});
+
+test("finds the JPEG pages inside a scanned PDF and only tries OCR on scans", () => {
+  const jpeg = Buffer.from([0xff, 0xd8, 0xff, 0xe0, 1, 2, 3, 0xff, 0xd9]);
+  const pdf = Buffer.concat([Buffer.from("%PDF-1.4\n1 0 obj<</Type/XObject/Subtype/Image/Width 10/Height 10/Filter/DCTDecode/Length 9>>stream\n"), jpeg, Buffer.from("\nendstream endobj\n%%EOF")]);
+  assert.deepEqual(pdfJpegs(pdf)[0].subarray(0, 9), jpeg);
+  assert.ok(needsOcr("scan.pdf", pdf));
+  assert.ok(needsOcr("photo.JPG", Buffer.from("x")));
+  assert.ok(!needsOcr("photo.heic", Buffer.from("x")));
+  assert.ok(!needsOcr("notes.docx", docx([["a", "b"]])));
+});
+
+test("scan text from OCR is checked like any document and labelled", () => {
+  const result = runAudit("company-a", [{ name: "scan.jpg", data: Buffer.from("x"), text: "Risk Assessment\nName of resident: John Smith\nReview date: 01/01/2027" }], { thresholds: DEFAULT_THRESHOLDS, now });
+  assert.equal(result.files[0].status, "CHECKED");
+  assert.equal(result.files[0].readBy, "OCR");
+  assert.equal(result.residents[0].initials, "JS");
+});
+
+test("AI prompt is redacted and AI replies become labelled, non-critical findings", () => {
+  const prompt = aiPrompt({ name: "John Smith", others: ["Mary Jones"], logs: [log("20-NOV-2026 10:00", "20-NOV-2026 11:00", { details: "John Smith and Mary Jones talked. NI AB123456C" })], star: goodStar, docs: [] });
+  assert.doesNotMatch(prompt, /John|Smith|Mary|AB123456C/);
+  assert.match(prompt, /Mental health/);
+  const f = parseAiFindings('Sure: {"findings":[{"code":"ai_risk_not_in_star","date":"20/11/2026","why":"Debt is mentioned but not assessed."},{"code":"made_up","why":"x"},{"code":"ai_risk_not_in_star","why":"dup"}]}');
+  assert.equal(f.length, 1);
+  assert.equal(f[0].sev, "HIGH");
+  assert.match(f[0].title, /^AI suggests/);
+  assert.match(f[0].detail, /check the records/);
+  assert.deepEqual(parseAiFindings("not json"), []);
+});
+
+test("cloud refresh tokens are encrypted and tamper-evident", () => {
+  const sealed = sealToken("1//refresh-token");
+  assert.doesNotMatch(sealed, /refresh-token/);
+  assert.equal(openToken(sealed), "1//refresh-token");
+  const [iv, tag, body] = sealed.split(".");
+  assert.throws(() => openToken([iv, tag, body.slice(0, -2) + (body.endsWith("A") ? "B" : "A")].join(".")));
 });
