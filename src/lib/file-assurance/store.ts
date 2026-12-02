@@ -1,0 +1,151 @@
+import { createHash } from "crypto";
+import type { Prisma, PrismaClient } from "@prisma/client";
+import { DEFAULT_THRESHOLDS, type Thresholds } from "./checks";
+import type { Field } from "./records";
+
+/**
+ * The only way File Assurance code touches the database. Every method is
+ * bound to one company when the store is created, and every query includes
+ * that companyId, so one provider can never read, list, change or delete
+ * another's runs, actions, settings or audit trail. Pages and actions never
+ * import db for these tables directly (tests/file-assurance-isolation.test.ts).
+ */
+
+type Db = Pick<PrismaClient, "faRun" | "faAction" | "faSettings" | "faAudit" | "$transaction" | "$executeRaw">;
+
+export type FaSettingsValue = {
+  thresholds: Thresholds;
+  columns: Partial<Record<Field, string[]>>;
+  workerUsers: Record<string, string>;
+  retentionYears: number;
+  replyTo: string | null;
+};
+
+export const auditHash = (prevHash: string, e: { companyId: string; actorId: string | null; action: string; detail: unknown; createdAt: Date }) =>
+  createHash("sha256").update(JSON.stringify([prevHash, e.companyId, e.actorId, e.action, e.detail ?? null, e.createdAt.toISOString()])).digest("hex");
+
+export function faStore(db: Db, companyId: string) {
+  if (!companyId) throw new Error("File Assurance store needs a company.");
+  const scope = { companyId };
+
+  const store = {
+    companyId,
+
+    async settings(): Promise<FaSettingsValue> {
+      const row = await db.faSettings.findUnique({ where: { companyId } });
+      return {
+        thresholds: { ...DEFAULT_THRESHOLDS, ...((row?.thresholds as Partial<Thresholds>) ?? {}) },
+        columns: (row?.columns as FaSettingsValue["columns"]) ?? {},
+        workerUsers: (row?.workerUsers as Record<string, string>) ?? {},
+        retentionYears: row?.retentionYears ?? 7,
+        replyTo: row?.replyTo ?? null,
+      };
+    },
+    saveSettings(v: FaSettingsValue) {
+      const data = { thresholds: v.thresholds as unknown as Prisma.InputJsonValue, columns: v.columns as Prisma.InputJsonValue, workerUsers: v.workerUsers, retentionYears: v.retentionYears, replyTo: v.replyTo };
+      return db.faSettings.upsert({ where: { companyId }, create: { companyId, ...data }, update: data });
+    },
+
+    listRuns(take = 30) {
+      return db.faRun.findMany({ where: scope, orderBy: { createdAt: "desc" }, take, select: { id: true, createdAt: true, major: true, high: true, medium: true, ok: true, filesChecked: true, filesSkipped: true, signedOffAt: true, requestDate: true } });
+    },
+    getRun(id: string) {
+      return db.faRun.findFirst({ where: { id, ...scope } });
+    },
+    previousRun(before: Date) {
+      return db.faRun.findFirst({ where: { ...scope, createdAt: { lt: before } }, orderBy: { createdAt: "desc" } });
+    },
+    createRun(data: Omit<Prisma.FaRunUncheckedCreateInput, "companyId">) {
+      return db.faRun.create({ data: { ...data, companyId } });
+    },
+    signOff(id: string, userId: string, note: string | null) {
+      return db.faRun.updateMany({ where: { id, ...scope, signedOffAt: null }, data: { signedOffById: userId, signedOffAt: new Date(), signOffNote: note } });
+    },
+
+    listActions(where: Prisma.FaActionWhereInput = {}) {
+      return db.faAction.findMany({ where: { ...where, ...scope }, orderBy: [{ status: "desc" }, { dueAt: "asc" }, { residentLabel: "asc" }], take: 2000 });
+    },
+    createActions(rows: Omit<Prisma.FaActionCreateManyInput, "companyId">[]) {
+      return db.faAction.createMany({ data: rows.map((r) => ({ ...r, companyId })) });
+    },
+    /** Marks an action done. Workers may only close their own (assigneeUserId). */
+    completeAction(id: string, userId: string, explanation: string | null, onlyOwn: boolean) {
+      return db.faAction.updateMany({
+        where: { id, ...scope, status: "OPEN", ...(onlyOwn ? { assigneeUserId: userId } : {}) },
+        data: { status: "DONE", doneAt: new Date(), doneById: userId, explanation },
+      });
+    },
+    reopenAction(id: string) {
+      return db.faAction.updateMany({ where: { id, ...scope }, data: { status: "OPEN", doneAt: null, doneById: null } });
+    },
+
+    async audit(actorId: string | null, action: string, detail?: Record<string, unknown>) {
+      // Serialised per company with an advisory lock so the chain never forks.
+      return db.$transaction(async (tx) => {
+        await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${`fa-audit:${companyId}`}))`;
+        const last = await tx.faAudit.findFirst({ where: scope, orderBy: { createdAt: "desc" }, select: { hash: true } });
+        const createdAt = new Date();
+        const prevHash = last?.hash ?? "GENESIS";
+        const hash = auditHash(prevHash, { companyId, actorId, action, detail: detail ?? null, createdAt });
+        return tx.faAudit.create({ data: { companyId, actorId, action, detail: (detail ?? undefined) as Prisma.InputJsonValue | undefined, createdAt, prevHash, hash } });
+      });
+    },
+    listAudit(take = 300) {
+      return db.faAudit.findMany({ where: scope, orderBy: { createdAt: "asc" }, take: 5000 }).then((rows) => ({ rows: rows.slice(-take).reverse(), intact: verifyChain(rows) }));
+    },
+
+    /** Deletes runs and actions older than the retention period. */
+    async purgeExpired(now = new Date()) {
+      const { retentionYears } = await store.settings();
+      const cutoff = new Date(now);
+      cutoff.setFullYear(cutoff.getFullYear() - retentionYears);
+      const old = await db.faRun.findMany({ where: { ...scope, createdAt: { lt: cutoff } }, select: { id: true } });
+      if (!old.length) return 0;
+      const ids = old.map((r) => r.id);
+      await db.faAction.deleteMany({ where: { ...scope, runId: { in: ids } } });
+      await db.faRun.deleteMany({ where: { ...scope, id: { in: ids } } });
+      return ids.length;
+    },
+
+    /** Removes everything this provider has in File Assurance, including the audit trail. */
+    async deleteAll() {
+      await db.$transaction(async (tx) => {
+        await tx.$executeRaw`SELECT set_config('roomsnow.fa_purge', 'on', true)`;
+        await tx.faAudit.deleteMany({ where: scope });
+        await tx.faAction.deleteMany({ where: scope });
+        await tx.faRun.deleteMany({ where: scope });
+        await tx.faSettings.deleteMany({ where: scope });
+      });
+    },
+  };
+  return store;
+}
+
+export type FaStore = ReturnType<typeof faStore>;
+
+/** True when every row's hash matches its contents and links to the row before it. */
+export function verifyChain(rows: { companyId: string; actorId: string | null; action: string; detail: unknown; createdAt: Date; prevHash: string; hash: string }[]) {
+  let prev = "GENESIS";
+  for (const r of rows) {
+    if (r.prevHash !== prev || auditHash(prev, r) !== r.hash) return false;
+    prev = r.hash;
+  }
+  return true;
+}
+
+/** Hourly: applies each provider's retention period. */
+export async function purgeAllExpired(db: Db, now = new Date()) {
+  const companies = await db.faRun.findMany({ distinct: ["companyId"], select: { companyId: true } });
+  let removed = 0;
+  for (const { companyId } of companies) removed += await faStore(db, companyId).purgeExpired(now);
+  return removed;
+}
+
+let scheduled = false;
+export function scheduleFileAssuranceRetention(db: Db) {
+  if (scheduled) return;
+  scheduled = true;
+  const run = () => void purgeAllExpired(db).catch((error) => console.error("[file-assurance] retention failed", error instanceof Error ? error.message : "unknown"));
+  setTimeout(run, 570_000);
+  setInterval(run, 60 * 60 * 1000);
+}
