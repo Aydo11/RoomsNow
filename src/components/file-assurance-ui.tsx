@@ -5,6 +5,7 @@ import type { FaRole } from "@/lib/file-assurance/access";
 const TABS: { href: string; label: string; min: FaRole }[] = [
   { href: "/provider/file-assurance", label: "Overview", min: "MANAGER" },
   { href: "/provider/file-assurance/actions", label: "Actions", min: "WORKER" },
+  { href: "/provider/file-assurance/files", label: "Files", min: "MANAGER" },
   { href: "/provider/file-assurance/settings", label: "Settings", min: "ADMIN" },
   { href: "/provider/file-assurance/audit", label: "Audit trail", min: "ADMIN" },
 ];
