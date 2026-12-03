@@ -36,7 +36,7 @@ export default async function CreditsPage({ searchParams }: { searchParams: Prom
         </div>
         <div className="card p-5">
           <span className="text-[12.5px] font-semibold uppercase tracking-wide text-ink-soft">How audits are priced</span>
-          <p className="mt-2 text-[14px] text-ink-soft">The machine weighs your files first: residents, support notes, risk assessment entries, documents and words. You see the exact price before you pull the lever. A whole audit with the action plan never costs more than {MAX_PRICE} credits (about {pounds(MAX_PRICE * CUSTOM.pencePerCredit)}).</p>
+          <p className="mt-2 text-[14px] text-ink-soft">The machine weighs your files first: residents, support notes, risk assessment entries, documents and words. You see the exact price before you pull the lever. One resident's whole file, however many years, never costs more than {MAX_PRICE} credits (about {pounds(MAX_PRICE * CUSTOM.pencePerCredit)}) with the action plan.</p>
         </div>
       </div>
 
