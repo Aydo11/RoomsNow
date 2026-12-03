@@ -8,7 +8,8 @@ import { checkInboxNowAction, enableAiReadingAction } from "@/server/actions/fil
 import { aiEnabled } from "@/lib/file-assurance/ai";
 import { AuditMachine } from "@/components/file-assurance-machine";
 import { londonDay } from "@/lib/file-assurance/execute";
-import { AI_NOTE, FaTabs, Pill } from "@/components/file-assurance-ui";
+import { AI_NOTE, FaPrivacyNote, FaTabs, Pill } from "@/components/file-assurance-ui";
+import { freeText } from "@/lib/file-assurance/credits";
 import { shortDate } from "@/lib/format";
 import { faNav } from "./nav";
 
@@ -63,10 +64,12 @@ export default async function FileAssurancePage({ searchParams }: { searchParams
           <AuditMachine balance={wallet.balance} freeLeft={wallet.freeLeft} aiReady={aiEnabled() && settings.aiReading} unlimited={fa.siteAdmin} />
           {!fa.siteAdmin && (
             <section className="card flex flex-wrap items-center justify-between gap-3 p-4">
-              <p className="text-[14px]"><strong>{wallet.balance} credits.</strong> <span className="text-ink-soft">Per resident: Oversight 25p, Mild 50p, Intense £1.50, action plan +25p. Free every day, pick one: 1 Intense, 2 Mild or 2 Oversight (up to 3 files each).</span></p>
+              <p className="text-[14px]"><strong>{wallet.balance} credits.</strong> <span className="text-ink-soft">Priced by what&apos;s in your files, never more than 100 credits a resident. {freeText(wallet.freeLeft)}. Intense is never free.</span></p>
               <a href="/provider/file-assurance/credits" className="btn-primary buy-btn">Buy credits</a>
             </section>
           )}
+          <FaPrivacyNote compact />
+          <p className="text-[14px]"><a href="/provider/file-assurance/guide" className="font-semibold text-pine-dark underline">New to File Audit? Read the step-by-step guide</a></p>
       </div>
       <div className="mt-6 grid items-start gap-6 lg:grid-cols-2">
           <section className="card p-5">
