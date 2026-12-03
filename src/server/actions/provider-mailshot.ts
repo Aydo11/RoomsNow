@@ -14,7 +14,7 @@ import type { FormState } from "@/lib/validation";
 const MAX_RECIPIENTS = 500;
 
 const input = z.object({
-  kind: z.enum(["PROMO", "NEWS", "CUSTOM", "WEBSITES"]),
+  kind: z.enum(["PROMO", "NEWS", "CUSTOM", "WEBSITES", "AUDIT"]),
   senderName: z.string().trim().min(1, "Enter your name.").max(80),
   subject: z.string().trim().min(1, "Enter a subject line.").max(150),
   body: z.string().trim().min(1, "Enter a message.").max(5000),
