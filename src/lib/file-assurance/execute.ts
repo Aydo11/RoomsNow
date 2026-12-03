@@ -7,7 +7,7 @@ import { managerSummaryPdf, residentPlanPdf, workerPlanPdf } from "./report-pdf"
 import { compareRuns, runAudit, type InputFile, type RunResult } from "./run";
 import { clamavEnabled, clamScan } from "./safety";
 import type { FaStore, FaSettingsValue } from "./store";
-import { accessOf, freeEligible, quote, TIERS, unlockQuote, type Access, type Tier } from "./credits";
+import { accessOf, FREE_MAX_FILES, freeEligible, quote, TIERS, unlockQuote, type Access, type Tier } from "./credits";
 
 const DAY = 86_400_000;
 const DUE_DAYS = { CRITICAL: 1, HIGH: 3, MEDIUM: 7 } as const;
@@ -43,10 +43,10 @@ function stripPlan(result: RunResult) {
  * Pays for an audit: free daily Oversight first, then credits. Site admins
  * aren't charged. Returns null if the balance doesn't cover it.
  */
-async function pay(store: FaStore, o: { tier: Tier; plan: boolean; residents: number; unlimited?: boolean }) {
+async function pay(store: FaStore, o: { tier: Tier; plan: boolean; residents: number; files: number; unlimited?: boolean }) {
   const cost = quote(o.tier, o.plan, o.residents);
   if (o.unlimited) return { cost: 0, free: false };
-  if (freeEligible(o.tier, o.plan) && (await store.useFree(londonDay()))) return { cost: 0, free: true };
+  if (freeEligible(o.plan, o.files) && (await store.useFree(londonDay(), o.tier))) return { cost: 0, free: true };
   return (await store.spend(cost, `audit:${o.tier.toLowerCase()}${o.plan ? "+plan" : ""}`)) ? { cost, free: false } : null;
 }
 
@@ -61,6 +61,7 @@ export async function executeRun(
 ) {
   const tier = o.tier ?? "OVERSIGHT";
   const plan = o.plan ?? false;
+  const fileCount = o.files.length;
   const settings = await store.settings();
 
   if (clamavEnabled()) {
@@ -94,7 +95,7 @@ export async function executeRun(
   result.context = { requestedBy: o.requestedBy || undefined, requestDate: o.requestDate ? ukDate(o.requestDate) : undefined, dueBy: o.dueBy ? ukDate(o.dueBy) : undefined };
 
   // Files are read, so we know how many residents there are: charge now, or save it locked.
-  const paid = await pay(store, { tier, plan, residents: result.residents.length, unlimited: o.unlimited });
+  const paid = await pay(store, { tier, plan, residents: result.residents.length, files: fileCount, unlimited: o.unlimited });
   const access: Access = paid ? { tier, plan, locked: false, cost: paid.cost, ...(paid.free ? { free: true } : {}) } : { tier, plan, locked: true, cost: quote(tier, plan, result.residents.length) };
   result.access = access;
   if (!paid) material.clear();
@@ -182,7 +183,7 @@ export async function unlockRun(store: FaStore, run: { id: string; result: unkno
   if (!cost) return "nothing" as const;
   let free = false;
   if (!o.unlimited) {
-    free = was.locked && !o.plan && (await store.useFree(londonDay(), run.id));
+    free = was.locked && !o.plan && result.files.length <= FREE_MAX_FILES && (await store.useFree(londonDay(), "OVERSIGHT", run.id));
     if (!free && !(await store.spend(cost, was.locked ? "unlock" : "add_plan", run.id))) return "no_credits" as const;
   }
   // A locked run only ever has rule results stored, so it unlocks as Oversight.
