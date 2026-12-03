@@ -15,7 +15,7 @@ import { MembershipTabs, ProServicesNudge } from "@/components/membership-tabs";
 import { MembershipBoosts } from "@/components/membership-boosts";
 import { faStore } from "@/lib/file-assurance/store";
 import { londonDay } from "@/lib/file-assurance/execute";
-import { PACKS } from "@/lib/file-assurance/credits";
+import { freeText, PACKS } from "@/lib/file-assurance/credits";
 
 export const metadata = { title: "Membership" };
 export const dynamic = "force-dynamic";
@@ -155,7 +155,7 @@ export default async function MembershipPage({ searchParams }: { searchParams: P
         <h2 className="text-[20px]">File Audit credits</h2>
         <div className="card mt-3 flex flex-col gap-4 p-5 sm:flex-row sm:items-center">
           <div className="min-w-0 flex-1">
-            <p className="text-[17px] font-semibold text-ink">{auditCredits.balance} credits <span className="text-[14px] font-normal text-ink-soft">· {auditCredits.freeUsed ? "free audit used today" : "1 free audit today"}</span></p>
+            <p className="text-[17px] font-semibold text-ink">{auditCredits.balance} credits <span className="text-[14px] font-normal text-ink-soft">· {freeText(auditCredits.freeLeft)}</span></p>
             <p className="mt-1 text-[14px] leading-relaxed text-ink-soft">Drop support notes, STAR and risk assessments into the audit machine and get findings, AI reviews and action plans before records go to the council. Packs from {Object.values(PACKS).map((p) => `${p.credits} for £${p.amount / 100}`).join(", ")}, or buy any amount.</p>
           </div>
           <div className="flex shrink-0 flex-wrap gap-2">
