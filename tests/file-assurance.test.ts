@@ -324,7 +324,7 @@ test("cloud refresh tokens are encrypted and tamper-evident", () => {
 test("credits: priced by workload with a cap, free daily audits, unlock prices and old runs", async () => {
   const { price, EXAMPLES, MAX_PRICE, freeEligible, unlockQuote, accessOf } = await import("../src/lib/file-assurance/credits");
   const twoYears = EXAMPLES[2].work;
-  assert.deepEqual([price("OVERSIGHT", false, twoYears), price("MILD", false, twoYears), price("INTENSE", false, twoYears), price("INTENSE", true, twoYears)], [6, 18, 43, 54]);
+  assert.deepEqual([price("OVERSIGHT", false, twoYears), price("MILD", false, twoYears), price("INTENSE", false, twoYears), price("INTENSE", true, twoYears)], [8, 26, 65, 81]);
   // The cap is per resident: years of one person's file stop at MAX_PRICE, a house costs per person.
   const longFile = { residents: 1, notes: 1000, risks: 200, docs: 40, words: 400_000 };
   assert.equal(price("INTENSE", true, longFile), MAX_PRICE);
@@ -335,7 +335,7 @@ test("credits: priced by workload with a cap, free daily audits, unlock prices a
   assert.ok(!freeEligible(true, 1) && !freeEligible(false, 4));
   // Older runs only know their resident count.
   const locked = { tier: "INTENSE" as const, plan: true, locked: true, cost: 48 };
-  assert.equal(unlockQuote(locked, false, 4), 2);
+  assert.equal(unlockQuote(locked, false, 4), 3);
   assert.equal(unlockQuote({ ...locked, work: twoYears }, true, 1), price("OVERSIGHT", true, twoYears));
   assert.equal(unlockQuote({ tier: "MILD", plan: true, locked: false, cost: 0 }, true, 4), 0);
   assert.equal(unlockQuote({ tier: "MILD", plan: false, locked: false, cost: 0 }, true, 4), 1);
