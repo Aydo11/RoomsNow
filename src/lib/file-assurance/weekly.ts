@@ -30,12 +30,12 @@ export async function weeklyCheck(companyId: string, now = new Date()) {
   const people = await managers(companyId);
   const onedrive = await store.connection("MICROSOFT");
   if (!onedrive) {
-    await tell(people, "Weekly File Assurance check due", "Upload this week's support logs, STAR exports and forms to check them before they go to the council.", BASE);
+    await tell(people, "Weekly File Audit check due", "Upload this week's support logs, STAR exports and forms to check them before they go to the council.", BASE);
     return "reminded";
   }
   const { files, skipped } = await oneDriveInbox(store, MAX_BATCH_BYTES);
   if (!files.length) {
-    await tell(people, "Weekly File Assurance: OneDrive inbox is empty", "Put this week's exports in OneDrive → Apps → RoomsNow → Inbox and they'll be checked next Monday, or upload them now.", BASE);
+    await tell(people, "Weekly File Audit: OneDrive inbox is empty", "Put this week's exports in OneDrive → Apps → RoomsNow → Inbox and they'll be checked next Monday, or upload them now.", BASE);
     return "empty";
   }
   const { run, result } = await executeRun(store, { userId: onedrive.connectedById, files, source: "onedrive-weekly" });
@@ -51,7 +51,7 @@ export async function weeklyCheck(companyId: string, now = new Date()) {
   const high = result.residents.filter((r) => r.rating === "HIGH").length;
   await tell(
     people,
-    `${major ? "MAJOR - " : ""}Weekly File Assurance check: ${result.residents.length} resident${result.residents.length === 1 ? "" : "s"}`,
+    `${major ? "MAJOR - " : ""}Weekly File Audit check: ${result.residents.length} resident${result.residents.length === 1 ? "" : "s"}`,
     `${major} major, ${high} high.${saved.length ? ` Reports saved to ${saved.join(" and ")}.` : ""}${skipped ? ` ${skipped} file(s) were over the 200MB limit and left for next week.` : ""}`,
     `${BASE}/runs/${run.id}`,
   );
