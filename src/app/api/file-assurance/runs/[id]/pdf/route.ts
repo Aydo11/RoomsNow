@@ -1,6 +1,7 @@
 import { fileAssuranceForApi } from "@/lib/file-assurance/access";
 import { managerSummaryPdf, residentPlanPdf, workerPlanPdf } from "@/lib/file-assurance/report-pdf";
 import { compareRuns, type RunResult } from "@/lib/file-assurance/run";
+import { accessOf } from "@/lib/file-assurance/credits";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -19,6 +20,9 @@ export async function GET(request: Request, { params }: { params: Promise<{ id: 
   const result = run.result as unknown as RunResult;
   const url = new URL(request.url);
   const kind = url.searchParams.get("kind") ?? "summary";
+  // Locked checks have no reports; worker and resident plans come with the action plan.
+  const access = accessOf(result);
+  if (access.locked || (kind !== "summary" && !access.plan)) return new Response("Unlock this check to download its reports.", { status: 402 });
   const date = new Date();
   const settings = await fa.store.settings();
 
