@@ -6,8 +6,10 @@ import { clsx } from "@/lib/clsx";
 import { PLAN_PER_RESIDENT, TIERS, type Tier } from "@/lib/file-assurance/credits";
 
 const MAX_FILE = 25 * 1024 * 1024;
+const MAX_ZIP = 150 * 1024 * 1024;
+const tooBig = (f: File) => f.size > (/\.zip$/i.test(f.name) ? MAX_ZIP : MAX_FILE);
 const MAX_BATCH = 200 * 1024 * 1024;
-const ACCEPT = ".csv,.tsv,.xlsx,.xls,.pdf,.docx,.doc,.odt,.rtf,.txt,.jpg,.jpeg,.png,.heic";
+const ACCEPT = ".zip,.csv,.tsv,.xlsx,.xls,.pdf,.docx,.doc,.odt,.rtf,.txt,.jpg,.jpeg,.png,.heic";
 const mb = (n: number) => `${(n / 1024 / 1024).toFixed(1)}MB`;
 const ORDER: Tier[] = ["OVERSIGHT", "MILD", "INTENSE"];
 const ANGLE: Record<Tier, number> = { OVERSIGHT: -50, MILD: 0, INTENSE: 50 };
@@ -64,7 +66,7 @@ export function AuditMachine({ balance: startBalance, freeLeft, aiReady, unlimit
     setPhase("working");
     setError(null);
     const body = new FormData(form.current ?? undefined);
-    for (const f of files.filter((x) => x.size <= MAX_FILE)) body.append("files", f, f.name);
+    for (const f of files.filter((x) => !tooBig(x))) body.append("files", f, f.name);
     body.set("modified", JSON.stringify(Object.fromEntries(files.map((f) => [f.name, f.lastModified]))));
     body.set("tier", tier);
     if (plan) body.set("plan", "1");
@@ -118,7 +120,7 @@ export function AuditMachine({ balance: startBalance, freeLeft, aiReady, unlimit
           {files.slice(-8).map((f, i) => <span key={`${f.name}-${f.size}`} className="fa-paper" style={{ ["--i" as string]: i, ["--r" as string]: `${((i * 37) % 21) - 10}deg` }}>{f.name.split(".").pop()?.slice(0, 4)}</span>)}
         </div>
         <span className="fa-hopper__label">{files.length ? `${files.length} file${files.length === 1 ? "" : "s"} · ${mb(total)}` : over ? "Let go to drop" : "Drop files here"}</span>
-        <span className="fa-hopper__hint">RMS exports, Excel, PDF, Word, scans · 25MB a file, 200MB a batch</span>
+        <span className="fa-hopper__hint">RMS exports, Excel, PDF, Word, scans or a .zip of a whole folder · 200MB a batch</span>
         <input ref={input} id="fa-machine-picker" type="file" multiple accept={ACCEPT} className="sr-only" onChange={(e) => { add(e.target.files); e.target.value = ""; }} />
       </div>
       {files.length > 0 && !working && (
@@ -126,7 +128,7 @@ export function AuditMachine({ balance: startBalance, freeLeft, aiReady, unlimit
           {files.map((f) => (
             <li key={`${f.name}-${f.size}`}>
               <span className="truncate">{f.name}</span>
-              <span className={clsx("tabular-nums", f.size > MAX_FILE && "text-[#ffb4a8]")}>{f.size > MAX_FILE ? "over 25MB, left out" : mb(f.size)}</span>
+              <span className={clsx("tabular-nums", tooBig(f) && "text-[#ffb4a8]")}>{tooBig(f) ? "too big, left out" : mb(f.size)}</span>
               <button type="button" aria-label={`Remove ${f.name}`} onClick={() => { const next = files.filter((x) => x !== f); setFiles(next); setPhase(next.length ? "loaded" : "idle"); }}>×</button>
             </li>
           ))}
