@@ -131,9 +131,10 @@ test("credits: balance, spending and refunds stay inside one provider, and survi
   assert.equal(await a.spend(15, "audit"), true);
   assert.equal(await a.spend(6, "audit"), false);
   assert.equal((await a.credits("2026-12-03")).balance, 5);
-  await a.useFree("2026-12-03");
-  assert.equal((await a.credits("2026-12-03")).freeUsed, true);
-  assert.equal((await b.credits("2026-12-03")).freeUsed, false);
+  assert.equal(await a.useFree("2026-12-03", "INTENSE"), true);
+  assert.equal((await a.credits("2026-12-03")).freeLeft.INTENSE, 0);
+  assert.equal((await a.credits("2026-12-03")).freeLeft.MILD, 2);
+  assert.equal((await b.credits("2026-12-03")).freeLeft.INTENSE, 1);
   await a.deleteAll();
   assert.equal((await a.credits("2026-12-03")).balance, 5);
 });
