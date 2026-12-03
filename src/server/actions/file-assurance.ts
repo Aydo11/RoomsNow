@@ -10,7 +10,9 @@ import type { RunResult } from "@/lib/file-assurance/run";
 import { sendEmail } from "@/lib/notify";
 import { escapeHtml, renderEmail } from "@/lib/email-template";
 import { saveToCloud, type CloudProvider } from "@/lib/file-assurance/cloud";
-import { runPdfs } from "@/lib/file-assurance/execute";
+import { runPdfs, unlockRun } from "@/lib/file-assurance/execute";
+import { accessOf, isPack } from "@/lib/file-assurance/credits";
+import { startCreditsCheckout } from "@/lib/file-assurance/credits-checkout";
 import { weeklyCheck } from "@/lib/file-assurance/weekly";
 import { aiBreakdown } from "@/lib/file-assurance/ai";
 
@@ -108,6 +110,7 @@ export async function emailWorkersAction(form: FormData) {
   const run = await fa.store.getRun(runId);
   if (!run) redirect(BASE);
   const result = run.result as unknown as RunResult;
+  if (!accessOf(result).plan || accessOf(result).locked) redirect(`${BASE}/runs/${runId}`);
   const settings = await fa.store.settings();
   const users = await db.user.findMany({ where: { id: { in: Object.values(settings.workerUsers) } }, select: { id: true, email: true, firstName: true } });
   let sent = 0;
@@ -179,6 +182,8 @@ export async function aiBreakdownAction(form: FormData) {
   const runId = text(form, "runId", 40);
   const run = await fa.store.getRun(runId);
   if (!run) redirect(BASE);
+  const access = accessOf(run.result as unknown as RunResult);
+  if (access.locked || (access.tier === "OVERSIGHT" && !fa.siteAdmin)) redirect(`${BASE}/runs/${runId}`);
   const summary = await aiBreakdown(run.result as unknown as RunResult).catch(() => null);
   if (summary) {
     await fa.store.saveAiSummary(runId, summary);
@@ -194,4 +199,29 @@ export async function enableAiReadingAction() {
   await fa.store.saveSettings({ ...current, aiReading: true });
   await fa.store.audit(fa.user.id, "settings.changed", { aiReading: true });
   redirect(`${BASE}?ai=on`);
+}
+
+/** Buys a pack of File Assurance credits (Stripe checkout, or instantly with mock billing). */
+export async function buyCreditsAction(form: FormData) {
+  const fa = await requireFileAssurance("MANAGER");
+  const pack = text(form, "pack", 10);
+  if (!isPack(pack) || fa.siteAdmin) redirect(BASE);
+  let url = `${BASE}?credits=failed`;
+  try {
+    url = await startCreditsCheckout(fa.companyId, pack, `${APP_URL}${BASE}`);
+    await fa.store.audit(fa.user.id, "credits.checkout", { pack });
+  } catch (error) {
+    console.error("[file-assurance] credits checkout failed", error instanceof Error ? error.message : "unknown");
+  }
+  redirect(url);
+}
+
+/** Unlocks a locked check (as Oversight) and/or adds its action plan. */
+export async function unlockRunAction(form: FormData) {
+  const fa = await requireFileAssurance("MANAGER");
+  const runId = text(form, "runId", 40);
+  const run = await fa.store.getRun(runId);
+  if (!run) redirect(BASE);
+  const outcome = await unlockRun(fa.store, run, { userId: fa.user.id, plan: form.get("plan") === "1", unlimited: fa.siteAdmin });
+  redirect(`${BASE}/runs/${runId}?unlock=${outcome}`);
 }
