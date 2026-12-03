@@ -1,19 +1,40 @@
 import type { RunResult } from "./run";
 
 /**
- * File Audit pricing, built for volume. A credit is about 25p and audits are
- * charged per resident: the depth you pick, plus the action plan if you want
- * it. Some small audits are free every day. Change the numbers here and the
- * machine, quotes and checkout follow.
+ * File Audit pricing, built for volume. A credit is about 25p. The price of an
+ * audit follows how much there is to read (residents, support notes, risk
+ * assessment entries, documents and words), times the depth you pick, plus
+ * the action plan if you want it. One audit never costs more than MAX_PRICE.
+ * Change the numbers here and the machine, quotes and checkout follow.
  */
 export type Tier = "OVERSIGHT" | "MILD" | "INTENSE";
 
-export const TIERS: Record<Tier, { label: string; perResident: number; maxFiles: number; blurb: string }> = {
-  OVERSIGHT: { label: "Oversight", perResident: 1, maxFiles: 150, blurb: "Rule checks on dates, logins, STAR and gaps. No AI." },
-  MILD: { label: "Mild audit", perResident: 2, maxFiles: 80, blurb: "Rule checks plus a short AI read of each resident's notes and risk assessments." },
-  INTENSE: { label: "Intense audit", perResident: 6, maxFiles: 40, blurb: "Rule checks plus Claude's full manager-style review: support given, note quality, risk by risk, Housing Benefit evidence." },
+export const TIERS: Record<Tier, { label: string; mult: number; maxFiles: number; blurb: string }> = {
+  OVERSIGHT: { label: "Oversight", mult: 0.12, maxFiles: 150, blurb: "Rule checks on dates, logins, STAR and gaps. No AI." },
+  MILD: { label: "Mild audit", mult: 0.4, maxFiles: 80, blurb: "Rule checks plus a short AI read of each resident's notes and risk assessments." },
+  INTENSE: { label: "Intense audit", mult: 1, maxFiles: 40, blurb: "Rule checks plus Claude's full manager-style review: support given, note quality, risk by risk, Housing Benefit evidence." },
 };
-export const PLAN_PER_RESIDENT = 1;
+/** How much there is to read in one batch. */
+export type Work = { residents: number; notes: number; risks: number; docs: number; words: number };
+/** The most one audit can cost, in credits: an Intense audit with the action plan (100 credits, about £25). */
+export const MAX_PRICE = 100;
+/** The action plan adds a quarter. */
+export const PLAN_UPLIFT = 1.25;
+/** Intense credits before the cap: a resident, every note, risk entry, document and 2,000 words add to it. */
+export const workUnits = (w: Work) => Math.max(1, w.residents) * 3 + w.notes * 0.15 + w.risks * 0.3 + w.docs * 0.5 + w.words / 2000;
+export const priceCap = (tier: Tier, plan: boolean) => Math.round(MAX_PRICE * TIERS[tier].mult * (plan ? 1 : 1 / PLAN_UPLIFT));
+/** Credits for one audit of this batch (at least 1, never above the cap). */
+export const price = (tier: Tier, plan: boolean, w: Work) => Math.max(1, Math.min(priceCap(tier, plan), Math.ceil(workUnits(w) * TIERS[tier].mult * (plan ? PLAN_UPLIFT : 1) - 1e-9)));
+/** Typical batches, for the price list. */
+export const EXAMPLES: { label: string; work: Work }[] = [
+  { label: "1 resident, 3 months of notes", work: { residents: 1, notes: 12, risks: 3, docs: 4, words: 4000 } },
+  { label: "1 resident, 1 year", work: { residents: 1, notes: 50, risks: 10, docs: 6, words: 15000 } },
+  { label: "1 resident, 2 years", work: { residents: 1, notes: 100, risks: 20, docs: 8, words: 30000 } },
+  { label: "A whole house, 6 residents, 1 year", work: { residents: 6, notes: 300, risks: 60, docs: 36, words: 90000 } },
+];
+
+/** Every depth, with and without the plan, for showing on the machine. */
+export const priceTable = (w: Work) => Object.fromEntries((Object.keys(TIERS) as Tier[]).map((t) => [t, { base: price(t, false, w), plan: price(t, true, w) }])) as Record<Tier, { base: number; plan: number }>;
 /** The free daily pick (one depth per London day): small batches only and without the action plan. */
 export const FREE_DAILY: Record<Tier, number> = { OVERSIGHT: 2, MILD: 2, INTENSE: 1 };
 export const FREE_MAX_FILES = 3;
@@ -34,22 +55,24 @@ export const CUSTOM = { pencePerCredit: 25, min: 20, max: 20000 } as const;
 export const validCustom = (n: number) => Number.isInteger(n) && n >= CUSTOM.min && n <= CUSTOM.max;
 export const isPack = (v: unknown): v is Pack => typeof v === "string" && v in PACKS;
 
-/** Credits for an audit of `residents` residents (at least 1). */
-export const quote = (tier: Tier, plan: boolean, residents: number) => Math.max(1, residents) * (TIERS[tier].perResident + (plan ? PLAN_PER_RESIDENT : 0));
 
 /** Free audits are small (up to FREE_MAX_FILES files) and come without the action plan. */
 export const freeEligible = (plan: boolean, files: number) => !plan && files <= FREE_MAX_FILES;
 
-export type Access = { tier: Tier; plan: boolean; locked: boolean; cost: number; free?: boolean };
+export type Access = { tier: Tier; plan: boolean; locked: boolean; cost: number; free?: boolean; work?: Work };
+
+/** Runs saved before pricing by workload only know their resident count. */
+export const workOf = (a: Access, residents: number): Work => a.work ?? { residents, notes: 0, risks: 0, docs: 0, words: 0 };
 
 /** Runs saved before credits existed were full audits with actions. */
 export const accessOf = (r: Pick<RunResult, "access">): Access => r.access ?? { tier: "INTENSE", plan: true, locked: false, cost: 0 };
 
 /** What unlocking (or adding the action plan to) a saved run costs. Only Oversight can be unlocked later: deeper reads need the files again. */
 export function unlockQuote(a: Access, plan: boolean, residents: number) {
-  const n = Math.max(1, residents);
-  const hasPlan = a.plan && !a.locked; // a locked run never paid for its plan
-  return (a.locked ? n * TIERS.OVERSIGHT.perResident : 0) + (plan && !hasPlan ? n * PLAN_PER_RESIDENT : 0);
+  const w = workOf(a, residents);
+  if (a.locked) return price("OVERSIGHT", plan, w);
+  if (!plan || a.plan) return 0;
+  return Math.max(1, price(a.tier, true, w) - price(a.tier, false, w));
 }
 
 /** Free credits an admin can give in one go, per provider. */
