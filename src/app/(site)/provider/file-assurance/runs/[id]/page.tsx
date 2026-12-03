@@ -8,7 +8,7 @@ import { DashboardShell, DataTable } from "@/components/dashboard-shell";
 import { FormError, FormSuccess, SubmitButton } from "@/components/ui";
 import { AI_NOTE, FaTabs, Pill } from "@/components/file-assurance-ui";
 import { aiBreakdownAction, buyCreditsAction, emailWorkersAction, saveRunToCloudAction, signOffRunAction, unlockRunAction } from "@/server/actions/file-assurance";
-import { accessOf, FREE_MAX_FILES, PACKS, TIERS, unlockQuote } from "@/lib/file-assurance/credits";
+import { accessOf, FREE_MAX_FILES, PACKS, price, TIERS, unlockQuote, workOf, type Work } from "@/lib/file-assurance/credits";
 import { londonDay } from "@/lib/file-assurance/execute";
 import { aiEnabled, readOverview, type AiReview } from "@/lib/file-assurance/ai";
 import { CLOUD_LABEL, type CloudProvider } from "@/lib/file-assurance/cloud";
@@ -37,7 +37,7 @@ export default async function RunPage({ params, searchParams }: { params: Promis
       <DashboardShell title={`File check · ${shortDate(run.createdAt)}`} subtitle={`${n} residents · ${run.filesChecked} files read · locked`} nav={nav} active="/provider/file-assurance">
         <FaTabs role={fa.role} active="/provider/file-assurance" />
         {unlockMsg}
-        <LockedCheck runId={id} counts={run} residents={n} wanted={`${TIERS[access.tier].label}${access.plan ? " with action plan" : ""}`} cost={access.cost} balance={wallet.balance} freeLeft={wallet.freeLeft.OVERSIGHT > 0 && result.files.length <= FREE_MAX_FILES} />
+        <LockedCheck runId={id} counts={run} residents={n} wanted={`${TIERS[access.tier].label}${access.plan ? " with action plan" : ""}`} cost={access.cost} work={workOf(access, n)} balance={wallet.balance} freeLeft={wallet.freeLeft.OVERSIGHT > 0 && result.files.length <= FREE_MAX_FILES} />
       </DashboardShell>
     );
   }
@@ -257,9 +257,9 @@ function AiReviewView({ review }: { review: AiReview }) {
  * A locked check. Only the rating counts are real: the resident cards are
  * placeholders, so nothing locked ever reaches the browser.
  */
-function LockedCheck({ runId, counts, residents, wanted, cost, balance, freeLeft }: { runId: string; counts: { major: number; high: number; medium: number; ok: number }; residents: number; wanted: string; cost: number; balance: number; freeLeft: boolean }) {
-  const oversight = unlockQuote({ tier: "OVERSIGHT", plan: false, locked: true, cost: 0 }, false, residents);
-  const withPlan = unlockQuote({ tier: "OVERSIGHT", plan: false, locked: true, cost: 0 }, true, residents);
+function LockedCheck({ runId, counts, residents, wanted, cost, work, balance, freeLeft }: { runId: string; counts: { major: number; high: number; medium: number; ok: number }; residents: number; wanted: string; cost: number; work: Work; balance: number; freeLeft: boolean }) {
+  const oversight = price("OVERSIGHT", false, work);
+  const withPlan = price("OVERSIGHT", true, work);
   return (
     <div className="space-y-5">
       <section className="card p-5">
