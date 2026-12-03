@@ -60,8 +60,7 @@ export default async function FileAssurancePage({ searchParams }: { searchParams
         <StatCard label="Risk reviews overdue" value={overdueReviews} />
       </div>
 
-      <div className="mt-6 grid items-start gap-6 lg:grid-cols-[1.2fr_1fr]">
-        <div className="space-y-4">
+      <div className="mt-6 space-y-4">
           <AuditMachine balance={wallet.balance} freeLeft={!wallet.freeUsed} aiReady={aiEnabled() && settings.aiReading} unlimited={fa.siteAdmin} />
           {!fa.siteAdmin && (
             <section className="card p-4">
@@ -74,8 +73,8 @@ export default async function FileAssurancePage({ searchParams }: { searchParams
               </div>
             </section>
           )}
-        </div>
-        <div className="space-y-6">
+      </div>
+      <div className="mt-6 grid items-start gap-6 lg:grid-cols-2">
           <section className="card p-5">
             <h2 className="text-[17px] font-semibold">Residents by rating, over time</h2>
             {trend.length ? (
@@ -108,7 +107,6 @@ export default async function FileAssurancePage({ searchParams }: { searchParams
             <Link href="/provider/file-assurance/actions" className="mt-3 inline-block text-[14px] font-semibold text-pine-dark underline">All actions</Link>
           </section>
         </div>
-      </div>
 
       <section className="mt-8">
         <h2 className="text-[20px]">Checks</h2>
