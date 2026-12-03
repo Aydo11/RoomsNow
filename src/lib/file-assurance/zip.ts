@@ -38,3 +38,27 @@ export function readZip(buf: Buffer): Map<string, Buffer> {
   }
   return out;
 }
+
+/**
+ * Unpacks any .zip uploads into their files, so a whole folder can go into the
+ * machine at once. Folder names stay in the file name ("Jane Doe - support log.pdf")
+ * so residents are still recognised. Each file is then scanned like any upload.
+ */
+export function unzipUploads<T extends { name: string; data: Buffer; lastModified?: number }>(files: T[], maxFiles = 500): T[] {
+  const out: T[] = [];
+  for (const f of files) {
+    if (!/\.zip$/i.test(f.name)) { out.push(f); continue; }
+    if (f.data.length >= 8 && (f.data.readUInt16LE(6) & 1)) throw new Error(`${f.name} is password-protected. Unzip it first.`);
+    let entries: Map<string, Buffer>;
+    try { entries = readZip(f.data); } catch (e) { throw new Error(`${f.name} couldn't be opened (${e instanceof Error ? e.message : "bad zip"}).`); }
+    for (const [path, data] of entries) {
+      const parts = path.split("/").filter(Boolean);
+      // Skip folders, Mac/Windows clutter and zips inside zips.
+      if (!data.length || path.endsWith("/") || parts.some((p) => p.startsWith(".") || p === "__MACOSX") || /^(thumbs\.db|desktop\.ini)$/i.test(parts.at(-1) ?? "") || /\.zip$/i.test(path)) continue;
+      out.push({ ...f, name: parts.join(" - ").slice(-200), data });
+    }
+    if (out.length > maxFiles) throw new Error(`Up to ${maxFiles} files at a time, including what's inside zips.`);
+    if (out.reduce((n, x) => n + x.data.length, 0) > 300 * 1024 * 1024) throw new Error("The zips unpack to more than 300MB. Send fewer at a time.");
+  }
+  return out;
+}
