@@ -34,6 +34,13 @@ export type FileResult = { name: string; type: string; size: number; sha256: str
 export type RunContext = { requestedBy?: string; requestDate?: string; dueBy?: string };
 export type RunResult = { residents: ResidentResult[]; files: FileResult[]; context?: RunContext; access?: Access; work?: Work };
 
+/** Who the machine found in a batch, shown to the uploader before the run. Never stored. */
+export type Roster = { residents: { name: string; files: number }[]; unplaced: string[] };
+
+/** A folder called "John Smith", not "82 Cherry Orchard Road" or "Room 4". */
+const PLACE_WORDS = /\b(road|rd|street|st|lane|avenue|ave|close|drive|way|house|room|flat|court|place|grove|hill|park|gardens?|terrace|crescent|square|walk|view|mews|row|no|number|files?|notes|docs?|documents|records|support|risk|assessments?|plans?|logs?|archive|old|new|scans?|folder|residents?|tenants?|forms?|letters?|referrals?|intro|pack|licen[cs]es?)\b/i;
+const looksLikeName = (d: string) => /^[A-Za-z][A-Za-z'-]+( [A-Za-z][A-Za-z'-]+){1,2}$/.test(d.trim()) && !PLACE_WORDS.test(d);
+
 type Bucket = { name: string; logs: SupportLog[]; star: StarEntry[]; docs: Doc[]; files: Set<string> };
 
 /** A stable, non-identifying reference for a resident within one provider. */
@@ -42,7 +49,7 @@ export const residentRef = (companyId: string, name: string) => createHash("sha2
 export function runAudit(
   companyId: string,
   files: InputFile[],
-  opts: { thresholds: Thresholds; columns?: Partial<Record<Field, string[]>>; requestDate?: Date | null; claimStart?: Date | null; claimEnd?: Date | null; now: Date; docTypes?: Record<string, DocType>; onResident?: (ref: string, m: { name: string; others: string[]; logs: SupportLog[]; star: StarEntry[]; docs: Doc[] }) => void },
+  opts: { thresholds: Thresholds; columns?: Partial<Record<Field, string[]>>; requestDate?: Date | null; claimStart?: Date | null; claimEnd?: Date | null; now: Date; docTypes?: Record<string, DocType>; onResident?: (ref: string, m: { name: string; others: string[]; logs: SupportLog[]; star: StarEntry[]; docs: Doc[] }) => void; onRoster?: (r: Roster) => void },
 ): RunResult {
   const buckets = new Map<string, Bucket>();
   const bucket = (name: string) => {
@@ -97,19 +104,42 @@ export function runAudit(
     } else orphans.push({ file: { ...base, docType: label }, doc });
   }
 
-  // With one resident in the batch, files that don't name anyone are theirs.
+  // Files that don't name anyone: a resident's name in the file or folder name, then the folder
+  // their other files are in, then a folder that reads like a person's name, then the only resident.
+  // Each folder as its full path, deepest last, so "House A - Room 2" and "House B - Room 2" stay apart.
+  const folders = (name: string) => name.split(" - ").slice(0, -1).map((_, i, all) => all.slice(0, i + 1).join(" - ").toLowerCase());
+  const padded = (t: string) => ` ${residentKey(t)} `;
+  const folderOwners = new Map<string, Set<string>>();
+  for (const [key, b] of buckets) for (const f of b.files) for (const d of folders(f)) folderOwners.set(d, (folderOwners.get(d) ?? new Set()).add(key));
+  const place = (o: (typeof orphans)[number]) => {
+    const name = padded(o.file.name);
+    const named = [...buckets.keys()].filter((k) => name.includes(` ${k} `));
+    if (named.length === 1) return buckets.get(named[0])!;
+    const dirs = folders(o.file.name);
+    for (const d of [...dirs].reverse()) {
+      const owners = folderOwners.get(d);
+      if (owners?.size === 1) return buckets.get([...owners][0])!;
+    }
+    // shortcut: a folder that reads like a name is taken as the resident; the list before the run shows it if that's wrong.
+    const parent = o.file.name.split(" - ").slice(-2, -1)[0];
+    if (parent && !folderOwners.has(dirs[dirs.length - 1]) && looksLikeName(parent)) return bucket(parent);
+    return buckets.size === 1 ? [...buckets.values()][0] : null;
+  };
+  const unplaced: string[] = [];
   for (const o of orphans) {
-    if (buckets.size === 1) {
-      const b = [...buckets.values()][0];
+    const b = place(o);
+    if (b) {
       if (o.doc) b.docs.push(o.doc);
       b.logs.push(...(o.logs ?? []));
       b.star.push(...(o.star ?? []));
       b.files.add(o.file.name);
       fileResults.push({ ...o.file, residentName: b.name });
     } else {
-      fileResults.push({ ...o.file, status: "NOT_CHECKED", reason: "Couldn't tell which resident this belongs to. Put the resident's name in the file name, or upload one resident at a time." });
+      unplaced.push(o.file.name);
+      fileResults.push({ ...o.file, status: "NOT_CHECKED", reason: "Couldn't tell which resident this belongs to. Put the resident's name in the file or folder name, or upload one resident at a time." });
     }
   }
+  opts.onRoster?.({ residents: [...buckets.values()].map((b) => ({ name: b.name, files: b.files.size })), unplaced });
 
   const allNames = [...buckets.values()].map((b) => b.name);
   const words = (t: string) => (t.match(/\S+/g) ?? []).length;
@@ -146,6 +176,11 @@ export function runAudit(
   residents.sort((a, b) => RATING_ORDER[a.rating] - RATING_ORDER[b.rating] || a.initials.localeCompare(b.initials));
 
   const nameToInitials = (n?: string) => (n && !/residents$/.test(n) ? initials(n) : n);
+  // Findings quote file names, and file names can hold a resident's name.
+  for (const r of residents) for (const f of r.findings) {
+    f.detail = hideNames(f.detail, allNames);
+    if (f.file) f.file = hideNames(f.file, allNames);
+  }
   return {
     residents,
     work,
