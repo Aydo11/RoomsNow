@@ -16,6 +16,7 @@ export async function providerNav(companyId: string): Promise<NavItem[]> {
 
   return [
     { href: "/provider", label: "Dashboard" },
+    { href: "/provider/file-assurance", label: "File Audit" },
     { href: "/provider/adverts", label: "My adverts" },
     { href: "/provider/stories", label: "Stories" },
     { href: "/provider/rooms", label: "Rooms" },
@@ -32,7 +33,6 @@ export async function providerNav(companyId: string): Promise<NavItem[]> {
     { href: "/advertise/homepage", label: "Homepage spotlight" },
     { href: "/provider/accreditations", label: "Accreditations" },
     { href: "/provider/licensing", label: "Licensing readiness" },
-    { href: "/provider/file-assurance", label: "File Audit" },
     { href: "/fastest-providers", label: "Fastest-replying league" },
     { href: "/insights", label: "Area insights" },
     { href: "/provider/invite", label: "Refer & earn" },
