@@ -59,7 +59,7 @@ export default async function CreditsPage({ searchParams }: { searchParams: Prom
       {!fa.siteAdmin && (
         <>
           <h2 className="mt-8 text-[20px]">Packs</h2>
-          <div className="mt-3 grid gap-3 sm:grid-cols-3">
+          <div className="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
             {Object.entries(PACKS).map(([k, p], i) => (
               <form key={k} action={buyCreditsAction} className={`card buy-pack flex flex-col gap-2 p-5 ${i === 1 ? "border-pine" : ""}`} style={{ animationDelay: `${i * 80}ms` }}>
                 <input type="hidden" name="pack" value={k} />
