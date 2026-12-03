@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { clsx } from "@/lib/clsx";
-import { PLAN_PER_RESIDENT, TIERS, type Tier } from "@/lib/file-assurance/credits";
+import { FREE_MAX_FILES, freeText, PLAN_PER_RESIDENT, TIERS, type Tier } from "@/lib/file-assurance/credits";
 
 const MAX_FILE = 25 * 1024 * 1024;
 const MAX_ZIP = 150 * 1024 * 1024;
@@ -22,7 +22,7 @@ type Phase = "idle" | "loaded" | "working" | "done";
  * Files go straight to the server and aren't kept. The server decides the
  * price once it knows how many residents are in the files.
  */
-export function AuditMachine({ balance: startBalance, freeLeft, aiReady, unlimited }: { balance: number; freeLeft: boolean; aiReady: boolean; unlimited: boolean }) {
+export function AuditMachine({ balance: startBalance, freeLeft, aiReady, unlimited }: { balance: number; freeLeft: Record<Tier, number>; aiReady: boolean; unlimited: boolean }) {
   const router = useRouter();
   const input = useRef<HTMLInputElement>(null);
   const form = useRef<HTMLFormElement>(null);
@@ -38,7 +38,8 @@ export function AuditMachine({ balance: startBalance, freeLeft, aiReady, unlimit
 
   const total = files.reduce((n, f) => n + f.size, 0);
   const perResident = TIERS[tier].perResident + (plan ? PLAN_PER_RESIDENT : 0);
-  const free = !unlimited && freeLeft && tier === "OVERSIGHT" && !plan;
+  // Zips count as one here; the server counts what is inside them.
+  const free = !unlimited && !plan && freeLeft[tier] > 0 && files.length <= FREE_MAX_FILES;
   const steps = ["Scanning for viruses", "Reading scans", "Checking dates, logins and STAR", ...(tier === "OVERSIGHT" ? [] : ["Claude is reading the notes"]), ...(plan ? ["Writing the action plan"] : []), "Printing your report"];
 
   // The request is one call, so the lamps walk through the stages while it runs and wait on the last.
@@ -63,6 +64,7 @@ export function AuditMachine({ balance: startBalance, freeLeft, aiReady, unlimit
     if (!files.length) return setError("Drop some files in the hopper first.");
     if (total > MAX_BATCH) return setError(`That's ${mb(total)}. Keep each batch under 200MB.`);
     if (tier !== "OVERSIGHT" && !aiReady) return setError("Mild and Intense need AI reading turned on in Settings.");
+    if (files.length > TIERS[tier].maxFiles) return setError(`${TIERS[tier].label} takes up to ${TIERS[tier].maxFiles} files at a time. Split the batch.`);
     setPhase("working");
     setError(null);
     const body = new FormData(form.current ?? undefined);
@@ -96,7 +98,7 @@ export function AuditMachine({ balance: startBalance, freeLeft, aiReady, unlimit
         <a href="/provider/file-assurance/credits" className="fa-meter" aria-live="polite" title="Buy more credits">
           <span className="fa-meter__label">Credits</span>
           <span className="fa-meter__value">{unlimited ? "∞" : balance}</span>
-          {!unlimited && <span className={clsx("fa-meter__free", !freeLeft && "is-used")}>{freeLeft ? "1 free Oversight today" : "Free audit used today"}</span>}
+          {!unlimited && <span className={clsx("fa-meter__free", Object.values(freeLeft).every((n) => !n) && "is-used")}>{freeText(freeLeft)}</span>}
           {!unlimited && <span className="fa-meter__buy">+ Buy credits</span>}
         </a>
       </div>
@@ -167,7 +169,8 @@ export function AuditMachine({ balance: startBalance, freeLeft, aiReady, unlimit
               <label key={t} className={clsx(tier === t && "is-on", t !== "OVERSIGHT" && !aiReady && "is-off")}>
                 <input type="radio" name="fa-tier" id={`fa-tier-${t}`} value={t} checked={tier === t} disabled={working} onChange={() => setTier(t)} className="sr-only" />
                 <strong>{TIERS[t].label.replace(" audit", "")}</strong>
-                <span>{TIERS[t].perResident} credit{TIERS[t].perResident === 1 ? "" : "s"} / resident</span>
+                <span>{TIERS[t].perResident} credit{TIERS[t].perResident === 1 ? "" : "s"} / resident · {TIERS[t].maxFiles} files max</span>
+                {!unlimited && freeLeft[t] > 0 && <span className="fa-free-tag">{freeLeft[t]} free today</span>}
               </label>
             ))}
           </div>
