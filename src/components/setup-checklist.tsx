@@ -30,8 +30,8 @@ export function SetupChecklist({ steps, audience, title = "Get set up" }: { step
 
   const circumference = 2 * Math.PI * 22;
   return (
-    <section aria-labelledby="setup-heading" className="setup-card card mb-6 overflow-hidden">
-      <div className="flex flex-wrap items-center gap-4 border-b border-line bg-linear-to-r from-pine-light/70 via-pine-light/30 to-transparent px-5 py-4">
+    <section aria-labelledby="setup-heading" className="setup-card card mb-5 overflow-hidden">
+      <div className="flex flex-wrap items-center gap-4 bg-linear-to-r from-pine-light/70 via-pine-light/30 to-transparent px-5 py-4">
         <div className="relative h-14 w-14 shrink-0" aria-hidden="true">
           <svg viewBox="0 0 52 52" className="h-14 w-14 -rotate-90">
             <circle cx="26" cy="26" r="22" fill="none" stroke="rgb(var(--rn-line))" strokeWidth="5" />
@@ -50,13 +50,19 @@ export function SetupChecklist({ steps, audience, title = "Get set up" }: { step
             {next ? <> · Next: <span className="font-medium text-ink">{next.label}</span></> : null}
           </p>
         </div>
+        {next && !next.waiting && <Link href={next.href} className="btn-primary min-h-9 shrink-0 whitespace-nowrap px-3.5 py-1.5 text-[14px]">{next.cta}</Link>}
         <form action={hideSetupChecklistAction}>
           <input type="hidden" name="audience" value={audience} />
           <button type="submit" className="text-[13px] font-medium text-ink-soft hover:text-ink hover:underline">Hide</button>
         </form>
       </div>
 
-      <ol className="divide-y divide-line">
+      {/* Done steps stay out of the way: the header already says what's next. */}
+      <details className="group/setup border-t border-line">
+        <summary className="cursor-pointer list-none px-5 py-2 text-[13px] font-semibold text-pine-dark hover:underline [&::-webkit-details-marker]:hidden">
+          <span className="group-open/setup:hidden">Show all {steps.length} steps</span><span className="hidden group-open/setup:inline">Hide steps</span>
+        </summary>
+      <ol className="divide-y divide-line border-t border-line">
         {steps.map((step, index) => {
           const isNext = step === next;
           return (
@@ -91,6 +97,7 @@ export function SetupChecklist({ steps, audience, title = "Get set up" }: { step
           );
         })}
       </ol>
+      </details>
     </section>
   );
 }
