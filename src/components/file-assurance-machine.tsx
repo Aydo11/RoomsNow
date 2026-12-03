@@ -43,7 +43,7 @@ export function AuditMachine({ balance: startBalance, freeLeft, aiReady, unlimit
   const [weighing, setWeighing] = useState(false);
   const total = files.reduce((n, f) => n + f.size, 0);
   const cost = quote ? quote.prices[tier][plan ? "plan" : "base"] : null;
-  const priceText = cost != null ? `${cost} credit${cost === 1 ? "" : "s"}${unlimited ? ", not charged" : ""}` : weighing ? "weighing the files…" : `up to ${priceCap(tier, plan)} credits`;
+  const priceText = cost != null ? `${cost} credit${cost === 1 ? "" : "s"}${unlimited ? ", not charged" : ""}` : weighing ? "weighing the files…" : `up to ${priceCap(tier, plan)} credits a resident`;
 
   // Weigh the batch whenever it changes, so the price is known before the run.
   useEffect(() => {
@@ -178,7 +178,7 @@ export function AuditMachine({ balance: startBalance, freeLeft, aiReady, unlimit
           {working ? <>&gt; <span key={step} className="fa-type" style={{ ["--n" as string]: steps[step].length }}>{steps[step]}</span><span className="fa-caret" aria-hidden>_</span></>
             : phase === "done" && done ? <>&gt; Done. {done.residents} resident{done.residents === 1 ? "" : "s"} checked{done.locked ? " · LOCKED" : done.free ? " · free audit" : done.cost ? ` · ${done.cost} credits` : ""}</>
             : files.length ? <>&gt; {weighing ? "Weighing" : "Ready"}. {TIERS[tier].label}{plan ? " + action plan" : ""} · {free ? "free today" : priceText}{quote && <><br />&gt; {quote.work.residents} resident{quote.work.residents === 1 ? "" : "s"} · {k(quote.work.notes)} notes · {k(quote.work.risks)} risk entries · {k(quote.work.docs)} docs · {k(quote.work.words)} words</>}</>
-            : <>&gt; Waiting for files<span className="fa-caret" aria-hidden>_</span><br />&gt; Set: {TIERS[tier].label}{plan ? " + action plan" : ""} · {free ? "free today" : `priced by your files, max ${priceCap(tier, plan)} credits`}</>}
+            : <>&gt; Waiting for files<span className="fa-caret" aria-hidden>_</span><br />&gt; Set: {TIERS[tier].label}{plan ? " + action plan" : ""} · {free ? "free today" : `priced by your files, max ${priceCap(tier, plan)} credits a resident`}</>}
         </div>
         <div className="fa-progress" aria-hidden><span style={{ width: `${phase === "done" ? 100 : working ? Math.round(((step + 0.5) / steps.length) * 100) : 0}%` }} /></div>
         <ol className="fa-lamps">
@@ -198,7 +198,7 @@ export function AuditMachine({ balance: startBalance, freeLeft, aiReady, unlimit
               <label key={t} className={clsx(tier === t && "is-on", t !== "OVERSIGHT" && !aiReady && "is-off")}>
                 <input type="radio" name="fa-tier" id={`fa-tier-${t}`} value={t} checked={tier === t} disabled={working} onChange={() => setTier(t)} className="sr-only" />
                 <strong>{TIERS[t].label.replace(" audit", "")}</strong>
-                <span>{quote ? `${quote.prices[t].base} credit${quote.prices[t].base === 1 ? "" : "s"}` : `up to ${priceCap(t, false)} credits`} · {TIERS[t].maxFiles} files max</span>
+                <span>{quote ? `${quote.prices[t].base} credit${quote.prices[t].base === 1 ? "" : "s"}` : `up to ${priceCap(t, false)} credits a resident`} · {TIERS[t].maxFiles} files max</span>
                 {!unlimited && freeLeft[t] > 0 && <span className="fa-free-tag">{freeLeft[t]} free today</span>}
               </label>
             ))}
