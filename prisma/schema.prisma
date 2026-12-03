@@ -2448,6 +2448,21 @@ model FaAction {
   @@index([companyId, assigneeUserId])
 }
 
+/// File Assurance credits: the balance is the sum of delta. Kept when a provider deletes its File Assurance data (it's a payment record).
+model FaCreditTx {
+  id        String   @id @default(cuid())
+  companyId String
+  /// + purchase or refund, - an audit. 0 for the free daily audit.
+  delta     Int
+  reason    String
+  /// Makes purchases and the free daily audit happen once (checkout:<id>, free:<company>:<day>).
+  ref       String?  @unique
+  runId     String?
+  createdAt DateTime @default(now())
+
+  @@index([companyId, createdAt])
+}
+
 /// Append-only, hash-chained: each row's hash covers the previous row's hash.
 model FaAudit {
   id        String   @id @default(cuid())
