@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { clsx } from "@/lib/clsx";
-import { FREE_MAX_FILES, freeText, PLAN_PER_RESIDENT, TIERS, type Tier } from "@/lib/file-assurance/credits";
+import { CUSTOM, FREE_MAX_FILES, freeText, priceCap, TIERS, type Tier, type Work } from "@/lib/file-assurance/credits";
 
 const MAX_FILE = 25 * 1024 * 1024;
 const MAX_ZIP = 150 * 1024 * 1024;
@@ -16,11 +16,15 @@ const ANGLE: Record<Tier, number> = { OVERSIGHT: -50, MILD: 0, INTENSE: 50 };
 
 type Done = { id: string; plan?: boolean; locked: boolean; cost: number; free: boolean; residents: number; counts: { major: number; high: number; medium: number; ok: number }; balance: number };
 type Phase = "idle" | "loaded" | "working" | "done";
+type Quote = { work: Work; prices: Record<Tier, { base: number; plan: number }>; token: string };
+const pounds = (credits: number) => `£${((credits * CUSTOM.pencePerCredit) / 100).toFixed(2)}`;
+const k = (n: number) => (n >= 10000 ? `${Math.round(n / 1000)}k` : n.toLocaleString("en-GB"));
 
 /**
  * The audit machine: drop files in the hopper, set the dial, pull the lever.
- * Files go straight to the server and aren't kept. The server decides the
- * price once it knows how many residents are in the files.
+ * Files go straight to the server and aren't kept. The machine weighs the
+ * batch first (notes, risk entries, documents, words) and shows the exact
+ * price for each depth before the lever is pulled.
  */
 export function AuditMachine({ balance: startBalance, freeLeft, aiReady, unlimited }: { balance: number; freeLeft: Record<Tier, number>; aiReady: boolean; unlimited: boolean }) {
   const router = useRouter();
@@ -36,8 +40,30 @@ export function AuditMachine({ balance: startBalance, freeLeft, aiReady, unlimit
   const [done, setDone] = useState<Done | null>(null);
   const [balance, setBalance] = useState(startBalance);
 
+  const [quote, setQuote] = useState<Quote | null>(null);
+  const [weighing, setWeighing] = useState(false);
   const total = files.reduce((n, f) => n + f.size, 0);
-  const perResident = TIERS[tier].perResident + (plan ? PLAN_PER_RESIDENT : 0);
+  const cost = quote ? quote.prices[tier][plan ? "plan" : "base"] : null;
+  const priceText = cost != null ? `${cost} credit${cost === 1 ? "" : "s"} (${pounds(cost)})${unlimited ? ", not charged" : ""}` : weighing ? "weighing the files…" : `up to ${priceCap(tier, plan)} credits`;
+
+  // Weigh the batch whenever it changes, so the price is known before the run.
+  useEffect(() => {
+    setQuote(null);
+    const ok = files.filter((f) => !tooBig(f));
+    if (!ok.length || total > MAX_BATCH) return;
+    const ctl = new AbortController();
+    const t = setTimeout(async () => {
+      setWeighing(true);
+      const body = new FormData();
+      for (const f of ok) body.append("files", f, f.name);
+      try {
+        const res = await fetch("/api/file-assurance/quote", { method: "POST", body, signal: ctl.signal });
+        if (res.ok) setQuote(await res.json());
+      } catch { /* the run still prices itself */ }
+      if (!ctl.signal.aborted) setWeighing(false);
+    }, 500);
+    return () => { clearTimeout(t); ctl.abort(); setWeighing(false); };
+  }, [files, total]);
   // Zips count as one here; the server counts what is inside them.
   const free = !unlimited && !plan && freeLeft[tier] > 0 && files.length <= FREE_MAX_FILES;
   const steps = ["Scanning for viruses", "Reading scans", "Checking dates, logins and STAR", ...(tier === "OVERSIGHT" ? [] : ["Claude is reading the notes"]), ...(plan ? ["Writing the action plan"] : []), "Printing your report"];
@@ -72,6 +98,7 @@ export function AuditMachine({ balance: startBalance, freeLeft, aiReady, unlimit
     body.set("modified", JSON.stringify(Object.fromEntries(files.map((f) => [f.name, f.lastModified]))));
     body.set("tier", tier);
     if (plan) body.set("plan", "1");
+    if (quote) body.set("quote", quote.token);
     try {
       const res = await fetch("/api/file-assurance/upload", { method: "POST", body });
       const json = await res.json().catch(() => ({}));
@@ -151,8 +178,8 @@ export function AuditMachine({ balance: startBalance, freeLeft, aiReady, unlimit
           <span className="fa-screen__scan" aria-hidden />
           {working ? <>&gt; <span key={step} className="fa-type" style={{ ["--n" as string]: steps[step].length }}>{steps[step]}</span><span className="fa-caret" aria-hidden>_</span></>
             : phase === "done" && done ? <>&gt; Done. {done.residents} resident{done.residents === 1 ? "" : "s"} checked{done.locked ? " · LOCKED" : done.free ? " · free audit" : done.cost ? ` · ${done.cost} credits` : ""}</>
-            : files.length ? <>&gt; Ready. {TIERS[tier].label}{plan ? " + action plan" : ""} · {free ? "free today" : `${perResident} credit${perResident === 1 ? "" : "s"} a resident`}</>
-            : <>&gt; Waiting for files<span className="fa-caret" aria-hidden>_</span><br />&gt; Set: {TIERS[tier].label}{plan ? " + action plan" : ""} · {free ? "free today" : `${perResident} credit${perResident === 1 ? "" : "s"} a resident`}</>}
+            : files.length ? <>&gt; {weighing ? "Weighing" : "Ready"}. {TIERS[tier].label}{plan ? " + action plan" : ""} · {free ? "free today" : priceText}{quote && <><br />&gt; {quote.work.residents} resident{quote.work.residents === 1 ? "" : "s"} · {k(quote.work.notes)} notes · {k(quote.work.risks)} risk entries · {k(quote.work.docs)} docs · {k(quote.work.words)} words</>}</>
+            : <>&gt; Waiting for files<span className="fa-caret" aria-hidden>_</span><br />&gt; Set: {TIERS[tier].label}{plan ? " + action plan" : ""} · {free ? "free today" : `priced by your files, max ${priceCap(tier, plan)} credits`}</>}
         </div>
         <div className="fa-progress" aria-hidden><span style={{ width: `${phase === "done" ? 100 : working ? Math.round(((step + 0.5) / steps.length) * 100) : 0}%` }} /></div>
         <ol className="fa-lamps">
@@ -172,7 +199,7 @@ export function AuditMachine({ balance: startBalance, freeLeft, aiReady, unlimit
               <label key={t} className={clsx(tier === t && "is-on", t !== "OVERSIGHT" && !aiReady && "is-off")}>
                 <input type="radio" name="fa-tier" id={`fa-tier-${t}`} value={t} checked={tier === t} disabled={working} onChange={() => setTier(t)} className="sr-only" />
                 <strong>{TIERS[t].label.replace(" audit", "")}</strong>
-                <span>{TIERS[t].perResident} credit{TIERS[t].perResident === 1 ? "" : "s"} / resident · {TIERS[t].maxFiles} files max</span>
+                <span>{quote ? `${quote.prices[t].base} credits · ${pounds(quote.prices[t].base)}` : `up to ${pounds(priceCap(t, false))}`} · {TIERS[t].maxFiles} files max</span>
                 {!unlimited && freeLeft[t] > 0 && <span className="fa-free-tag">{freeLeft[t]} free today</span>}
               </label>
             ))}
@@ -184,7 +211,7 @@ export function AuditMachine({ balance: startBalance, freeLeft, aiReady, unlimit
         <label className={clsx("fa-switch", plan && "is-on")}>
           <input type="checkbox" id="fa-plan" checked={plan} disabled={working} onChange={(e) => setPlan(e.target.checked)} className="sr-only" />
           <span className="fa-switch__track" aria-hidden><span /></span>
-          <span><strong>{plan ? "Action plan added" : "Add action plan"}</strong> +{PLAN_PER_RESIDENT} credit{PLAN_PER_RESIDENT === 1 ? "" : "s"} / resident</span>
+          <span><strong>{plan ? "Action plan added" : "Add action plan"}</strong> {quote ? `+${quote.prices[tier].plan - quote.prices[tier].base} credits` : "+25%"}</span>
         </label>
         <ul className={clsx("fa-plan", plan && "is-on")} aria-live="polite">
           <li>A next step for every finding</li>
