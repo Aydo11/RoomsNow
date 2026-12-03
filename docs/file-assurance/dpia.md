@@ -25,7 +25,7 @@ This is a starting draft for RoomsNow and for each provider that uses File Assur
 - **Retention:** 7 years by default (Housing Benefit evidence), set by the provider. Older results are deleted automatically, and "Delete all" is available at any time.
 - **Access:**
   - Provider staff only, with each organisation isolated (covered by automated tests).
-  - Owners and managers must use two-step login. Workers see only their own actions.
+  - Two-step login is optional (turned off at the owner's request on 3 Dec 2026; recommended for owners and managers). Workers see only their own actions.
   - Site admins have a separate RoomsNow workspace and can't see providers' runs.
 - **Transparency:** the provider's privacy notice to residents and staff should mention record auditing and any AI reading.
 
