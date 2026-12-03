@@ -13,7 +13,7 @@ export const metadata = { title: "Buy audit credits", robots: { index: false } }
 export const dynamic = "force-dynamic";
 
 const pounds = (pence: number) => `£${(pence / 100).toFixed(pence % 100 ? 2 : 0)}`;
-const REASON: Record<string, string> = { free_daily: "Free daily audit", unlock: "Unlocked a check", add_plan: "Added an action plan", "refund:ai_unavailable": "Refund (AI didn't answer)" };
+const REASON: Record<string, string> = { admin_gift: "Free credits from RoomsNow", free_daily: "Free daily audit", unlock: "Unlocked a check", add_plan: "Added an action plan", "refund:ai_unavailable": "Refund (AI didn't answer)" };
 const reasonLabel = (r: string) => REASON[r] ?? (r.startsWith("free_daily") ? `Free ${r.split(":")[1] ?? ""} audit` : r.startsWith("purchase") ? "Bought credits" : r.startsWith("audit:") ? `Audit: ${r.slice(6).replace("+plan", " + action plan")}` : r);
 
 export default async function CreditsPage({ searchParams }: { searchParams: Promise<{ credits?: string }> }) {
