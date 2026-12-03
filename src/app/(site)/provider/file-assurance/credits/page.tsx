@@ -1,5 +1,5 @@
 import { requireFileAssurance } from "@/lib/file-assurance/access";
-import { CUSTOM, PACKS, PLAN_PER_RESIDENT, TIERS } from "@/lib/file-assurance/credits";
+import { CUSTOM, freeText, PACKS, PLAN_PER_RESIDENT, TIERS } from "@/lib/file-assurance/credits";
 import { londonDay } from "@/lib/file-assurance/execute";
 import { DashboardShell } from "@/components/dashboard-shell";
 import { FormError, FormSuccess, SubmitButton } from "@/components/ui";
@@ -13,7 +13,7 @@ export const dynamic = "force-dynamic";
 
 const pounds = (pence: number) => `£${(pence / 100).toFixed(pence % 100 ? 2 : 0)}`;
 const REASON: Record<string, string> = { free_daily: "Free daily audit", unlock: "Unlocked a check", add_plan: "Added an action plan", "refund:ai_unavailable": "Refund (AI didn't answer)" };
-const reasonLabel = (r: string) => REASON[r] ?? (r.startsWith("purchase") ? "Bought credits" : r.startsWith("audit:") ? `Audit: ${r.slice(6).replace("+plan", " + action plan")}` : r);
+const reasonLabel = (r: string) => REASON[r] ?? (r.startsWith("free_daily") ? `Free ${r.split(":")[1] ?? ""} audit` : r.startsWith("purchase") ? "Bought credits" : r.startsWith("audit:") ? `Audit: ${r.slice(6).replace("+plan", " + action plan")}` : r);
 
 export default async function CreditsPage({ searchParams }: { searchParams: Promise<{ credits?: string }> }) {
   const fa = await requireFileAssurance("MANAGER");
@@ -31,12 +31,12 @@ export default async function CreditsPage({ searchParams }: { searchParams: Prom
         <div className="card p-5">
           <span className="text-[12.5px] font-semibold uppercase tracking-wide text-ink-soft">Your balance</span>
           <p className="mt-1 text-[36px] font-bold tabular-nums">{fa.siteAdmin ? "Unlimited" : wallet.balance}</p>
-          <p className="text-[13.5px] text-ink-soft">{fa.siteAdmin ? "RoomsNow admins aren't charged." : wallet.freeUsed ? "Today's free Oversight audit is used." : "You have 1 free Oversight audit today."}</p>
+          <p className="text-[13.5px] text-ink-soft">{fa.siteAdmin ? "RoomsNow admins aren't charged." : freeText(wallet.freeLeft)}</p>
         </div>
         <div className="card p-5">
           <span className="text-[12.5px] font-semibold uppercase tracking-wide text-ink-soft">What an audit costs (per resident)</span>
           <ul className="mt-2 space-y-1 text-[14px]">
-            {Object.values(TIERS).map((t) => <li key={t.label} className="flex justify-between gap-3"><span>{t.label}</span><span className="font-semibold tabular-nums">{t.perResident} credit{t.perResident === 1 ? "" : "s"}</span></li>)}
+            {Object.values(TIERS).map((t) => <li key={t.label} className="flex justify-between gap-3"><span>{t.label} <span className="text-[12.5px] text-ink-soft">· up to {t.maxFiles} files</span></span><span className="font-semibold tabular-nums">{t.perResident} credit{t.perResident === 1 ? "" : "s"} <span className="font-normal text-ink-soft">(about {pounds(t.perResident * CUSTOM.pencePerCredit)})</span></span></li>)}
             <li className="flex justify-between gap-3 border-t border-line pt-1"><span>Action plan</span><span className="font-semibold tabular-nums">+{PLAN_PER_RESIDENT} credits</span></li>
           </ul>
         </div>
@@ -52,7 +52,7 @@ export default async function CreditsPage({ searchParams }: { searchParams: Prom
                 {i === 1 && <span className="w-fit rounded-pill bg-pine-light px-2.5 py-0.5 text-[12px] font-bold text-pine-dark">Most popular</span>}
                 <span className="text-[24px] font-bold">{p.credits} credits</span>
                 <span className="text-[15px]">{pounds(p.amount)} <span className="text-[13px] text-ink-soft">· {pounds(Math.round(p.amount / p.credits))} a credit</span></span>
-                <span className="text-[13px] text-ink-soft">About {Math.floor(p.credits / (TIERS.INTENSE.perResident + PLAN_PER_RESIDENT))} residents on Intense with the action plan</span>
+                <span className="text-[13px] text-ink-soft">About {Math.floor(p.credits / (TIERS.INTENSE.perResident + PLAN_PER_RESIDENT))} Intense or {Math.floor(p.credits / TIERS.MILD.perResident)} Mild resident audits</span>
                 <SubmitButton className="mt-auto">Buy {p.credits} credits</SubmitButton>
               </form>
             ))}
