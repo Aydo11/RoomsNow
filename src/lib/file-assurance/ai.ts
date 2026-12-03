@@ -138,7 +138,10 @@ async function askClaude(user: string, system: string, maxTokens: number): Promi
 }
 
 /** A full review per resident ref. Up to 60 residents, five at a time; failures just mean no AI section. */
-export async function aiReview(material: Map<string, AiMaterial>, residents: ResidentResult[]): Promise<Map<string, { review: AiReview | null; findings: Finding[] }>> {
+const MILD_NOTE = "\n\nThis is a MILD audit: keep it short. Headline, documents, the 3-6 most important findings and up to 4 risk areas. Leave working, actions and conversations as empty lists.";
+
+/** Intense reads up to 80k characters per resident and writes the full review; mild reads 25k and writes a short one. */
+export async function aiReview(material: Map<string, AiMaterial>, residents: ResidentResult[], depth: "MILD" | "INTENSE" = "INTENSE"): Promise<Map<string, { review: AiReview | null; findings: Finding[] }>> {
   const out = new Map<string, { review: AiReview | null; findings: Finding[] }>();
   if (!aiEnabled()) return out;
   const queue = [...material.entries()].filter(([, m]) => m.logs.length || m.docs.length || m.star.length).slice(0, 60);
@@ -146,7 +149,7 @@ export async function aiReview(material: Map<string, AiMaterial>, residents: Res
     Array.from({ length: 5 }, async () => {
       for (let next = queue.shift(); next; next = queue.shift()) {
         const r = residents.find((x) => x.ref === next![0]);
-        const reply = await askClaude(aiPrompt(next[1], r?.worker, r?.findings), AI_SYSTEM, 8000);
+        const reply = depth === "MILD" ? await askClaude(aiPrompt(next[1], r?.worker, r?.findings, 25_000) + MILD_NOTE, AI_SYSTEM, 3000) : await askClaude(aiPrompt(next[1], r?.worker, r?.findings), AI_SYSTEM, 8000);
         if (reply) out.set(next[0], parseAiReply(reply));
       }
     }),
