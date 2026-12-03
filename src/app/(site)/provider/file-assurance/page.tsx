@@ -60,10 +60,10 @@ export default async function FileAssurancePage({ searchParams }: { searchParams
       </div>
 
       <div className="mt-6 space-y-4">
-          <AuditMachine balance={wallet.balance} freeLeft={!wallet.freeUsed} aiReady={aiEnabled() && settings.aiReading} unlimited={fa.siteAdmin} />
+          <AuditMachine balance={wallet.balance} freeLeft={wallet.freeLeft} aiReady={aiEnabled() && settings.aiReading} unlimited={fa.siteAdmin} />
           {!fa.siteAdmin && (
             <section className="card flex flex-wrap items-center justify-between gap-3 p-4">
-              <p className="text-[14px]"><strong>{wallet.balance} credits.</strong> <span className="text-ink-soft">Oversight 1, Mild 3, Intense 6 a resident, action plan +2. One Oversight a day is free.</span></p>
+              <p className="text-[14px]"><strong>{wallet.balance} credits.</strong> <span className="text-ink-soft">Per resident: Oversight 25p, Mild 50p, Intense £1.50, action plan +25p. Free every day: 2 Oversight, 2 Mild, 1 Intense (up to 3 files).</span></p>
               <a href="/provider/file-assurance/credits" className="btn-primary">Buy credits</a>
             </section>
           )}
