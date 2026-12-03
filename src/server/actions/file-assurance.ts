@@ -11,7 +11,7 @@ import { sendEmail } from "@/lib/notify";
 import { escapeHtml, renderEmail } from "@/lib/email-template";
 import { saveToCloud, type CloudProvider } from "@/lib/file-assurance/cloud";
 import { runPdfs, unlockRun } from "@/lib/file-assurance/execute";
-import { accessOf, isPack } from "@/lib/file-assurance/credits";
+import { accessOf, isPack, validCustom } from "@/lib/file-assurance/credits";
 import { startCreditsCheckout } from "@/lib/file-assurance/credits-checkout";
 import { weeklyCheck } from "@/lib/file-assurance/weekly";
 import { aiBreakdown } from "@/lib/file-assurance/ai";
@@ -201,15 +201,17 @@ export async function enableAiReadingAction() {
   redirect(`${BASE}?ai=on`);
 }
 
-/** Buys a pack of File Assurance credits (Stripe checkout, or instantly with mock billing). */
+/** Buys a pack of File Audit credits (Stripe checkout, or instantly with mock billing). */
 export async function buyCreditsAction(form: FormData) {
   const fa = await requireFileAssurance("MANAGER");
   const pack = text(form, "pack", 10);
-  if (!isPack(pack) || fa.siteAdmin) redirect(BASE);
-  let url = `${BASE}?credits=failed`;
+  const credits = Number(text(form, "credits", 6));
+  const back = `${BASE}/credits`;
+  if (fa.siteAdmin || !(isPack(pack) || validCustom(credits))) redirect(`${back}?credits=invalid`);
+  let url = `${back}?credits=failed`;
   try {
-    url = await startCreditsCheckout(fa.companyId, pack, `${APP_URL}${BASE}`);
-    await fa.store.audit(fa.user.id, "credits.checkout", { pack });
+    url = await startCreditsCheckout(fa.companyId, isPack(pack) ? { pack } : { credits }, `${APP_URL}${back}`);
+    await fa.store.audit(fa.user.id, "credits.checkout", { pack: isPack(pack) ? pack : null, credits: isPack(pack) ? null : credits });
   } catch (error) {
     console.error("[file-assurance] credits checkout failed", error instanceof Error ? error.message : "unknown");
   }
