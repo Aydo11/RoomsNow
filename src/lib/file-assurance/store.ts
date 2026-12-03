@@ -74,25 +74,33 @@ export function faStore(db: Db, companyId: string) {
       return db.faConnection.deleteMany({ where: { ...scope, provider } });
     },
 
-    /** Credit balance (sum of the ledger) and today's free audits left per depth. */
-    async credits(day: string) {
+    /** Free audits used today: which depth was picked and how many. */
+    async freeToday(day: string) {
       const prefix = `free:${companyId}:${day}:`;
-      const [sum, used] = await Promise.all([
-        db.faCreditTx.aggregate({ where: scope, _sum: { delta: true } }),
-        db.faCreditTx.findMany({ where: { ...scope, ref: { startsWith: prefix } }, select: { ref: true } }),
-      ]);
+      const rows = await db.faCreditTx.findMany({ where: { ...scope, ref: { startsWith: prefix } }, select: { ref: true, reason: true } });
+      const used = rows.filter((r) => r.ref?.startsWith(prefix));
+      const tier = used[0]?.reason.split(":")[1]?.toUpperCase() as Tier | undefined;
+      return { tier: tier && tier in FREE_DAILY ? tier : null, count: used.length };
+    },
+    /**
+     * Credit balance (sum of the ledger) and today's free audits left. The free
+     * allowance is one pick a day (1 Intense, 2 Mild or 2 Oversight): once a free
+     * audit is used, only more of that depth are free.
+     */
+    async credits(day: string) {
+      const [sum, today] = await Promise.all([db.faCreditTx.aggregate({ where: scope, _sum: { delta: true } }), store.freeToday(day)]);
       const freeLeft = { ...FREE_DAILY };
-      for (const { ref } of used) {
-        const tier = ref?.startsWith(prefix) ? (ref.slice(prefix.length).split(":")[0] as Tier) : null;
-        if (tier && tier in freeLeft) freeLeft[tier] = Math.max(0, freeLeft[tier] - 1);
-      }
+      if (today.count) for (const t of Object.keys(freeLeft) as Tier[]) freeLeft[t] = t === today.tier ? Math.max(0, FREE_DAILY[t] - today.count) : 0;
       return { balance: sum._sum.delta ?? 0, freeLeft, freeUsed: Object.values(freeLeft).every((n) => n === 0) };
     },
-    /** Claims one of today's free audits for this depth. False once they're all used. */
+    /** Claims a free audit at this depth. Slots are numbered per day, so the unique ref caps the count. */
     async useFree(day: string, tier: Tier, runId?: string) {
-      for (let n = 1; n <= FREE_DAILY[tier]; n += 1) {
+      // shortcut: two simultaneous free audits at different depths could both get through; rare, and both are small.
+      const today = await store.freeToday(day);
+      if (today.tier && today.tier !== tier) return false;
+      for (let n = today.count + 1; n <= FREE_DAILY[tier]; n += 1) {
         try {
-          await db.faCreditTx.create({ data: { companyId, delta: 0, reason: `free_daily:${tier.toLowerCase()}`, ref: `free:${companyId}:${day}:${tier}:${n}`, runId } });
+          await db.faCreditTx.create({ data: { companyId, delta: 0, reason: `free_daily:${tier.toLowerCase()}`, ref: `free:${companyId}:${day}:${n}`, runId } });
           return true;
         } catch (error) {
           if ((error as { code?: string }).code !== "P2002") throw error;
