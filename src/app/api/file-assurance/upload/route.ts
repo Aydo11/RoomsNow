@@ -5,7 +5,7 @@ import { type InputFile } from "@/lib/file-assurance/run";
 import { parseDate } from "@/lib/file-assurance/records";
 import { executeRun, londonDay } from "@/lib/file-assurance/execute";
 import { unzipUploads } from "@/lib/file-assurance/zip";
-import { isTier } from "@/lib/file-assurance/credits";
+import { isTier, TIERS } from "@/lib/file-assurance/credits";
 import { aiEnabled } from "@/lib/file-assurance/ai";
 import { rateLimit } from "@/lib/rate-limit";
 
@@ -53,6 +53,7 @@ export async function POST(request: Request) {
   } catch (error) {
     return NextResponse.json({ error: error instanceof Error ? error.message : "That zip couldn't be opened." }, { status: 400 });
   }
+  if (files.length > TIERS[tier].maxFiles) return NextResponse.json({ error: `${TIERS[tier].label} takes up to ${TIERS[tier].maxFiles} files at a time (this batch has ${files.length}). Split it into smaller batches.` }, { status: 400 });
 
   try {
     const { run } = await executeRun(fa.store, {
