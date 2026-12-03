@@ -7,7 +7,7 @@ import { hasAdminPermission } from "../admin-permissions";
 import { ADMIN_WORKSPACE, faStore } from "./store";
 
 /**
- * Who can use File Assurance: staff of a provider company, and nobody else.
+ * Who can use File Audit: staff of a provider company, and nobody else.
  * Seekers, referrers and trades get a plain 404 so the module's existence
  * isn't revealed. Owners are provider admins, managers run audits, staff are
  * support workers who only see their own actions.
