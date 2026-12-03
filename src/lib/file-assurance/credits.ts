@@ -40,7 +40,7 @@ export const EXAMPLES: { label: string; work: Work }[] = [
 /** Every depth, with and without the plan, for showing on the machine. */
 export const priceTable = (w: Work) => Object.fromEntries((Object.keys(TIERS) as Tier[]).map((t) => [t, { base: price(t, false, w), plan: price(t, true, w) }])) as Record<Tier, { base: number; plan: number }>;
 /** The free daily pick (one depth per London day): small batches only and without the action plan. */
-export const FREE_DAILY: Record<Tier, number> = { OVERSIGHT: 2, MILD: 2, INTENSE: 1 };
+export const FREE_DAILY: Record<Tier, number> = { OVERSIGHT: 2, MILD: 2, INTENSE: 0 };
 export const FREE_MAX_FILES = 3;
 export const freeText = (left: Record<Tier, number>) => {
   const parts = (Object.keys(FREE_DAILY) as Tier[]).filter((t) => left[t] > 0).map((t) => `${left[t]} ${TIERS[t].label.replace(" audit", "")}`);
