@@ -66,7 +66,7 @@ export default async function CreditsPage({ searchParams }: { searchParams: Prom
                 {i === 1 && <span className="w-fit rounded-pill bg-pine-light px-2.5 py-0.5 text-[12px] font-bold text-pine-dark">Most popular</span>}
                 <span className="text-[24px] font-bold">{p.credits} credits</span>
                 <span className="text-[15px]">{pounds(p.amount)} <span className="text-[13px] text-ink-soft">· {pounds(Math.round(p.amount / p.credits))} a credit</span></span>
-                <span className="text-[13px] text-ink-soft">About {Math.floor(p.credits / price("INTENSE", true, EXAMPLES[1].work))} Intense audits with plans of a year&apos;s notes</span>
+                <span className="text-[13px] text-ink-soft">About {Math.floor(p.credits / price("INTENSE", true, EXAMPLES[0].work))} Intense audits with plans of 3 months&apos; notes</span>
                 <SubmitButton className="btn-primary buy-btn mt-auto" pendingLabel="Opening checkout…">Buy {p.credits} credits</SubmitButton>
               </form>
             ))}
