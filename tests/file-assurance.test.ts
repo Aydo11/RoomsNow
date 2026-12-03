@@ -318,3 +318,17 @@ test("cloud refresh tokens are encrypted and tamper-evident", () => {
   const [iv, tag, body] = sealed.split(".");
   assert.throws(() => openToken([iv, tag, body.slice(0, -2) + (body.endsWith("A") ? "B" : "A")].join(".")));
 });
+
+test("credits: quotes per resident, free daily Oversight, unlock prices and old runs", async () => {
+  const { quote, freeEligible, unlockQuote, accessOf } = await import("../src/lib/file-assurance/credits");
+  assert.equal(quote("OVERSIGHT", false, 4), 4);
+  assert.equal(quote("MILD", true, 4), 20);
+  assert.equal(quote("INTENSE", false, 0), 6);
+  assert.ok(freeEligible("OVERSIGHT", false));
+  assert.ok(!freeEligible("OVERSIGHT", true) && !freeEligible("MILD", false));
+  const locked = { tier: "INTENSE" as const, plan: true, locked: true, cost: 48 };
+  assert.equal(unlockQuote(locked, false, 4), 4);
+  assert.equal(unlockQuote(locked, true, 4), 12);
+  assert.equal(unlockQuote({ tier: "MILD", plan: true, locked: false, cost: 0 }, true, 4), 0);
+  assert.deepEqual(accessOf({}), { tier: "INTENSE", plan: true, locked: false, cost: 0 });
+});
