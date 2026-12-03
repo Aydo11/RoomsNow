@@ -64,7 +64,7 @@ export default async function FileAssurancePage({ searchParams }: { searchParams
           {!fa.siteAdmin && (
             <section className="card flex flex-wrap items-center justify-between gap-3 p-4">
               <p className="text-[14px]"><strong>{wallet.balance} credits.</strong> <span className="text-ink-soft">Per resident: Oversight 25p, Mild 50p, Intense £1.50, action plan +25p. Free every day: 2 Oversight, 2 Mild, 1 Intense (up to 3 files).</span></p>
-              <a href="/provider/file-assurance/credits" className="btn-primary">Buy credits</a>
+              <a href="/provider/file-assurance/credits" className="btn-primary buy-btn">Buy credits</a>
             </section>
           )}
       </div>
