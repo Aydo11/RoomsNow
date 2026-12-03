@@ -1999,3 +1999,47 @@ a.fa-meter:focus-visible { outline: 2px solid var(--m-amber); outline-offset: 2p
 .buy-btn:hover:not(:disabled)::after { transition: transform .6s; transform: translateX(120%); }
 .buy-btn[aria-busy="true"] { filter: saturate(.8); cursor: progress; }
 @media (prefers-reduced-motion: reduce) { .buy-pack, .buy-btn, .buy-btn::after { animation: none !important; transition: none !important; transform: none !important; } }
+
+/* Dashboard "To do" card: the prompts inside lose their own card chrome and stack as rows. */
+.todo-stack > :not(h2) { margin: 0 !important; border-width: 1px 0 0 !important; border-color: rgb(var(--rn-line)) !important; border-radius: 0 !important; box-shadow: none !important; }
+.todo-stack:not(:has(> :not(h2))) { display: none; }
+
+/* Audit machine, extra life: idle glow, steam while working, typed status, progress, sparks, confetti. */
+.fa-machine { transition: box-shadow .4s; }
+.fa-machine.is-working { box-shadow: inset 0 1px 0 rgb(255 255 255 / 8%), 0 0 0 1px rgb(255 200 87 / 35%), 0 18px 50px -14px rgb(255 200 87 / 35%); animation: fa-hum .18s linear infinite alternate; }
+@keyframes fa-hum { to { transform: translateY(.4px); } }
+.fa-machine.is-done { box-shadow: inset 0 1px 0 rgb(255 255 255 / 8%), 0 0 0 1px rgb(124 242 165 / 45%), 0 18px 50px -14px rgb(124 242 165 / 35%); }
+.fa-hopper { animation: fa-breathe 3.2s ease-in-out infinite; }
+@keyframes fa-breathe { 50% { outline-color: rgb(124 242 165 / 55%); } }
+.fa-machine.is-over .fa-hopper { animation: fa-wiggle .35s ease-in-out infinite; }
+@keyframes fa-wiggle { 25% { transform: rotate(-.6deg); } 75% { transform: rotate(.6deg); } }
+.fa-hopper.is-feeding .fa-paper { animation: fa-paper-swirl 1.2s cubic-bezier(.5,0,.7,.4) calc(var(--i) * .16s) infinite; }
+@keyframes fa-paper-swirl { 0% { transform: rotate(var(--r)); opacity: 1; } 60% { opacity: 1; } 100% { transform: translate(calc(50% - var(--i) * 6px), 95px) rotate(220deg) scale(.3); opacity: 0; } }
+.fa-steam { position: absolute; top: -6px; right: 34%; width: 40px; height: 0; pointer-events: none; }
+.fa-steam i { position: absolute; bottom: 0; left: calc(var(--k, 0) * 12px); width: 14px; height: 14px; border-radius: 50%; background: rgb(233 238 245 / 55%); filter: blur(3px); opacity: 0; }
+.fa-steam i:nth-child(2) { --k: 1; } .fa-steam i:nth-child(3) { --k: 2; }
+.fa-machine.is-working .fa-steam i { animation: fa-puff 1.8s ease-out infinite; }
+.fa-machine.is-working .fa-steam i:nth-child(2) { animation-delay: .6s; } .fa-machine.is-working .fa-steam i:nth-child(3) { animation-delay: 1.2s; }
+@keyframes fa-puff { 0% { transform: translateY(0) scale(.6); opacity: .8; } 100% { transform: translateY(-46px) scale(1.8); opacity: 0; } }
+.fa-type { display: inline-block; overflow: hidden; white-space: nowrap; vertical-align: bottom; max-width: 100%; animation: fa-typing calc(var(--n) * 28ms) steps(var(--n)) both; }
+@keyframes fa-typing { from { width: 0; } to { width: calc(var(--n) * 1ch); } }
+.fa-progress { grid-column: 1 / -1; height: 6px; border-radius: 99px; background: #2a3746; overflow: hidden; }
+.fa-progress span { display: block; height: 100%; border-radius: inherit; background: linear-gradient(90deg, var(--m-amber), var(--m-glow)); background-size: 200% 100%; transition: width .9s cubic-bezier(.3,.9,.3,1); animation: fa-flow 1.4s linear infinite; }
+@keyframes fa-flow { to { background-position: -200% 0; } }
+.fa-gear { transition: fill .4s; }
+.fa-body.is-running .fa-gear--a { filter: drop-shadow(0 0 6px rgb(255 200 87 / 55%)); }
+.fa-body.is-running .fa-gear--b { filter: drop-shadow(0 0 6px rgb(124 242 165 / 55%)); }
+.fa-lever { position: relative; }
+.fa-sparks { position: absolute; top: 14px; left: 50%; width: 0; height: 0; pointer-events: none; }
+.fa-sparks i { position: absolute; width: 3px; height: 9px; border-radius: 2px; background: var(--m-amber); transform: rotate(var(--a)) translateY(0); opacity: 0; animation: fa-spark .9s ease-out infinite; }
+.fa-sparks i:nth-child(odd) { background: var(--m-red); animation-delay: .45s; }
+@keyframes fa-spark { 0% { transform: rotate(var(--a)) translateY(-4px); opacity: 1; } 100% { transform: rotate(var(--a)) translateY(-26px); opacity: 0; } }
+.fa-ticket { overflow: visible; }
+.fa-confetti { position: absolute; inset: 0 0 auto; height: 0; pointer-events: none; }
+.fa-confetti i { position: absolute; top: 0; left: var(--x); width: 7px; height: 11px; border-radius: 2px; background: var(--c); opacity: 0; animation: fa-confetti 1.3s cubic-bezier(.2,.7,.4,1) calc(.8s + var(--d)) both; }
+@keyframes fa-confetti { 0% { transform: translateY(10px) rotate(0); opacity: 1; } 100% { transform: translateY(-70px) translateX(calc((var(--x) - 50%) * .25)) rotate(540deg); opacity: 0; } }
+.fa-dial__options label { transition: border-color .2s, background .2s, transform .15s; }
+.fa-dial__options label:hover { transform: translateY(-1px); }
+.fa-dial__options label.is-on { box-shadow: 0 0 0 1px var(--m-amber), 0 6px 16px -8px rgb(255 200 87 / 60%); }
+.fa-lever:active:not(:disabled) { transform: scale(.97); }
+@media (prefers-reduced-motion: reduce) { .fa-machine, .fa-machine * { animation: none !important; } .fa-type { width: auto; } }
