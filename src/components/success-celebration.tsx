@@ -7,6 +7,7 @@ import { playSuccessChime } from "@/lib/chime";
 export type CelebrationKind =
   | "boost"
   | "boost-purchase"
+  | "credits-purchase"
   | "membership"
   | "submitted"
   | "approved"
@@ -23,6 +24,11 @@ const COPY: Record<CelebrationKind, { eyebrow: string; title: string; message: s
     eyebrow: "BOOST IGNITED",
     title: "Your advert is taking off",
     message: "It now leads the boosted lane and has 24 hours of extra visibility.",
+  },
+  "credits-purchase": {
+    eyebrow: "CREDITS ADDED",
+    title: "The audit machine is topped up",
+    message: "Your new credits are ready. Drop some files in and pull the lever.",
   },
   "boost-purchase": {
     eyebrow: "BOOSTS ADDED",
