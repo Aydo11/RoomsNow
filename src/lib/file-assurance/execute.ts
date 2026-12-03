@@ -156,7 +156,7 @@ export async function runPdfs(store: FaStore, run: { id: string; createdAt: Date
   const date = new Date();
   const prev = await store.previousRun(run.createdAt);
   const stamp = date.toISOString().slice(0, 10);
-  const out = [{ name: `File Assurance summary ${stamp}.pdf`, pdf: managerSummaryPdf(result, { company, date, aiSummary: run.aiSummary, changes: prev ? compareRuns(prev.result as RunResult, result) : undefined }) }];
+  const out = [{ name: `File Audit summary ${stamp}.pdf`, pdf: managerSummaryPdf(result, { company, date, aiSummary: run.aiSummary, changes: prev ? compareRuns(prev.result as RunResult, result) : undefined }) }];
   if (!access.plan) return out;
   const settings = await store.settings();
   for (const w of new Set(result.residents.map((r) => r.worker))) {
