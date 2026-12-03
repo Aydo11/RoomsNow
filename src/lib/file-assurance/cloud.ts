@@ -5,7 +5,7 @@ import type { FaStore } from "./store";
  * The provider's own cloud storage.
  *
  * Google Drive (scope drive.file): RoomsNow can only see files it creates,
- * so it saves reports into a "RoomsNow File Assurance" folder and nothing
+ * so it saves reports into a "RoomsNow File Audit" folder and nothing
  * else in the Drive is visible to us. Uses GOOGLE_CLIENT_ID/SECRET.
  *
  * OneDrive (scope Files.ReadWrite.AppFolder): RoomsNow only sees its own app
@@ -104,7 +104,7 @@ async function googleFolder(token: string) {
     await fetch("https://www.googleapis.com/drive/v3/files?fields=id", {
       method: "POST",
       headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
-      body: JSON.stringify({ name: "RoomsNow File Assurance", mimeType: "application/vnd.google-apps.folder" }),
+      body: JSON.stringify({ name: "RoomsNow File Audit", mimeType: "application/vnd.google-apps.folder" }),
     }),
     "Creating the Drive folder",
   );
