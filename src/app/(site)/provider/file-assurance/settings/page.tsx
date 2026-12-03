@@ -10,7 +10,7 @@ import { aiEnabled } from "@/lib/file-assurance/ai";
 import { clamavEnabled } from "@/lib/file-assurance/safety";
 import { faNav } from "../nav";
 
-export const metadata = { title: "File Assurance settings", robots: { index: false } };
+export const metadata = { title: "File Audit settings", robots: { index: false } };
 export const dynamic = "force-dynamic";
 
 const THRESHOLDS = [
@@ -41,7 +41,7 @@ export default async function SettingsPage({ searchParams }: { searchParams: Pro
   const workers = Object.entries(s.workerUsers);
 
   return (
-    <DashboardShell title="File Assurance settings" subtitle="Thresholds, your export column names, worker logins and how long results are kept." nav={nav} active="/provider/file-assurance">
+    <DashboardShell title="File Audit settings" subtitle="Thresholds, your export column names, worker logins and how long results are kept." nav={nav} active="/provider/file-assurance">
       <FaTabs role={fa.role} active="/provider/file-assurance/settings" />
       {query.saved && <div className="mb-5"><FormSuccess message="Settings saved." /></div>}
       {query.cloud === "connected" && <div className="mb-5"><FormSuccess message="Connected. Reports can now be saved there." /></div>}
@@ -52,7 +52,7 @@ export default async function SettingsPage({ searchParams }: { searchParams: Pro
 
       <section className="card mb-6 p-5">
         <h2 className="text-[17px] font-semibold">Your storage</h2>
-        <p className="mt-1 text-[13.5px] text-ink-soft">Connect your own Google Drive or OneDrive to save reports there. RoomsNow only sees the folder it creates (Google: &quot;RoomsNow File Assurance&quot;; OneDrive: Apps → RoomsNow), never the rest of your files.</p>
+        <p className="mt-1 text-[13.5px] text-ink-soft">Connect your own Google Drive or OneDrive to save reports there. RoomsNow only sees the folder it creates (Google: &quot;RoomsNow File Audit&quot;; OneDrive: Apps → RoomsNow), never the rest of your files.</p>
         <div className="mt-3 grid gap-3 sm:grid-cols-2">
           {(["GOOGLE", "MICROSOFT"] as CloudProvider[]).map((p) => {
             const c = connections.find((x) => x.provider === p);
@@ -158,7 +158,7 @@ export default async function SettingsPage({ searchParams }: { searchParams: Pro
       </form>
 
       <section className="card mt-8 border-clay/40 p-5">
-        <h2 className="text-[17px] font-semibold text-clay">Delete all File Assurance data</h2>
+        <h2 className="text-[17px] font-semibold text-clay">Delete all File Audit data</h2>
         <p className="mt-1 text-[14px] text-ink-soft">Removes every check, action, setting and the audit trail for your organisation. This can&apos;t be undone. Your own records are never touched.</p>
         <form action={deleteAllFileAssuranceAction} className="mt-3 flex flex-wrap items-end gap-3">
           <div>
