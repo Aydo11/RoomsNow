@@ -282,7 +282,7 @@ function LockedCheck({ runId, counts, residents, wanted, cost, balance, freeLeft
         <p className="mt-1 text-[13.5px] text-ink-soft">You have {balance} credits. Credits don&apos;t expire.</p>
         <div className="mt-3 flex flex-wrap gap-2">
           {Object.entries(PACKS).map(([k, p]) => (
-            <form key={k} action={buyCreditsAction}><input type="hidden" name="pack" value={k} /><SubmitButton className="btn-secondary">{p.label} · £{p.amount / 100}</SubmitButton></form>
+            <form key={k} action={buyCreditsAction}><input type="hidden" name="pack" value={k} /><SubmitButton className="btn-secondary buy-btn" pendingLabel="Opening checkout…">{p.label} · £{p.amount / 100}</SubmitButton></form>
           ))}
         </div>
       </section>
