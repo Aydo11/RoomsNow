@@ -1,5 +1,5 @@
 import "server-only";
-import { notFound, redirect } from "next/navigation";
+import { notFound } from "next/navigation";
 import { db } from "../db";
 import { requireUser } from "../rbac";
 import { getCurrentUser } from "../session";
@@ -32,8 +32,6 @@ export async function requireFileAssurance(min: FaRole = "WORKER", next = "/prov
   const user = await requireUser(next);
   const ws = workspace(user);
   if (!ws || RANK[ws.role] < RANK[min]) notFound();
-  // Admins and managers see every resident's findings, so they need two-step login.
-  if (ws.role !== "WORKER" && !user.totpEnabledAt) redirect("/security/two-step?required=1");
   return { user, ...ws, store: faStore(db, ws.companyId) };
 }
 
@@ -41,6 +39,6 @@ export async function requireFileAssurance(min: FaRole = "WORKER", next = "/prov
 export async function fileAssuranceForApi(min: FaRole = "MANAGER") {
   const user = await getCurrentUser();
   const ws = user ? workspace(user) : null;
-  if (!user || !ws || RANK[ws.role] < RANK[min] || (ws.role !== "WORKER" && !user.totpEnabledAt)) return null;
+  if (!user || !ws || RANK[ws.role] < RANK[min]) return null;
   return { user, ...ws, store: faStore(db, ws.companyId) };
 }
