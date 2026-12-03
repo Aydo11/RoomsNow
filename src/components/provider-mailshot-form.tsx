@@ -34,6 +34,14 @@ const TABS = [
     ctaUrl: "/provider/pro-services",
   },
   {
+    value: "AUDIT",
+    label: "File Audit: try it free",
+    subject: "Ready for the next records request? Check your files free with File Audit",
+    body: "Councils, housing associations and Housing Benefit teams are asking managing agents for more resident records, often with only a few days' notice. With supported housing licensing on the way, those requests will only grow. File Audit on RoomsNow checks your records before you send them, so nothing surprises you.\n\nUpload support notes, risk assessments (STAR), support plans and licences as PDFs, Word or Excel files, scans or one zip. File Audit picks up what a reviewer would: notes written late or in batches, overdue risk reviews, missing documents, shared logins and gaps in the claim period. You get a manager summary, an action plan for each resident and an action plan for each support worker, with a box to record what was done.\n\nSee the samples (made-up residents, real format):\n• Manager summary: https://www.roomsnow.co.uk/samples/file-audit-sample-summary.pdf\n• Resident action plan: https://www.roomsnow.co.uk/samples/file-audit-sample-resident-plan.pdf\n• Support worker action plan: https://www.roomsnow.co.uk/samples/file-audit-sample-worker-plan.pdf\n\nTry it free today. Every day you get one free audit: 1 Intense, 2 Mild or 2 Oversight checks, up to 3 files each. After that, checks start from 25p a resident. Uploads are virus-scanned, and names are removed before any AI review.",
+    ctaLabel: "Try File Audit free",
+    ctaUrl: "/provider/file-assurance",
+  },
+  {
     value: "CUSTOM",
     label: "Custom message",
     subject: "",
@@ -81,7 +89,7 @@ export function ProviderMailshotForm({
           opt-outs and tracks bounces, complaints and unsubscribes.
         </p>
 
-        <div className="grid grid-cols-1 gap-1 rounded-[10px] border border-line bg-paper-sunk p-1 sm:grid-cols-2 lg:grid-cols-4" role="tablist">
+        <div className="grid grid-cols-1 gap-1 rounded-[10px] border border-line bg-paper-sunk p-1 sm:grid-cols-2 lg:grid-cols-5" role="tablist">
           {TABS.map((tab) => (
             <button
               key={tab.value}
