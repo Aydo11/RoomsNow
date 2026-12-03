@@ -5,6 +5,7 @@ import { boostAllowance, planLimits } from "@/lib/billing";
 import { DashboardShell, MetricBar, StatCard } from "@/components/dashboard-shell";
 import { faStore } from "@/lib/file-assurance/store";
 import { londonDay } from "@/lib/file-assurance/execute";
+import { freeText } from "@/lib/file-assurance/credits";
 import { RoomStrip, StatusPill } from "@/components/badges";
 import { VerificationBanner } from "@/components/verification-banner";
 import { providerNav } from "./nav";
@@ -185,7 +186,7 @@ export default async function ProviderDashboard() {
               <div className="min-w-0 flex-1">
                 <h2 id="file-audit-heading" className="text-[18px] font-semibold text-white">File Audit</h2>
                 <p className="text-[13.5px] text-[#c5d1dd]">
-                  {wallet.balance} credits · {wallet.freeUsed ? "free audit used today" : "1 free audit today"}
+                  {wallet.balance} credits · {freeText(wallet.freeLeft)}
                   {last[0] ? ` · last audit ${last[0].createdAt.toLocaleDateString("en-GB", { day: "numeric", month: "short" })}` : " · no audits yet"}
                   {overdue ? ` · ${overdue} overdue action${overdue === 1 ? "" : "s"}` : ""}
                 </p>
