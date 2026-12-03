@@ -151,7 +151,7 @@ export function AuditMachine({ balance: startBalance, freeLeft, aiReady, unlimit
           {files.slice(-8).map((f, i) => <span key={`${f.name}-${f.size}`} className="fa-paper" style={{ ["--i" as string]: i, ["--r" as string]: `${((i * 37) % 21) - 10}deg` }}>{f.name.split(".").pop()?.slice(0, 4)}</span>)}
         </div>
         <span className="fa-hopper__label">{files.length ? `${files.length} file${files.length === 1 ? "" : "s"} · ${mb(total)}` : over ? "Let go to drop" : "Drop files here"}</span>
-        <span className="fa-hopper__hint">RMS exports, Excel, PDF, Word, scans or a .zip of a whole folder · 200MB a batch</span>
+        <span className="fa-hopper__hint">RMS exports, Excel, PDF, Word, scans or a .zip of a whole folder · 200MB a batch · files are read, then deleted, never stored</span>
         <input ref={input} id="fa-machine-picker" type="file" multiple accept={ACCEPT} className="sr-only" onChange={(e) => { add(e.target.files); e.target.value = ""; }} />
       </div>
       {files.length > 0 && !working && (
