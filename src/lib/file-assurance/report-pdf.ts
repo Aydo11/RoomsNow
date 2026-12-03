@@ -6,7 +6,7 @@ import type { Finding } from "./checks";
 import { readOverview, type AiOverview, type AiReview } from "./ai";
 
 /**
- * File Assurance PDFs, built on demand from a stored run and streamed to the
+ * File Audit PDFs, built on demand from a stored run and streamed to the
  * provider. Nothing is kept on RoomsNow: the download is the only copy.
  * Residents appear by initials only.
  *
