@@ -1,6 +1,6 @@
 import { createHash } from "crypto";
 import type { AiReview } from "./ai";
-import type { Access } from "./credits";
+import type { Access, Work } from "./credits";
 import { extract, fileMeta } from "./extract";
 import { DOC_TYPE_LABEL, initials, readDoc, readTable, residentFromFileName, residentKey, ukDate, type Doc, type DocType, type Field, type StarEntry, type SupportLog } from "./records";
 import { checkResident, rate, RATING_ORDER, type Finding, type Rating, type Thresholds } from "./checks";
@@ -32,7 +32,7 @@ export type ResidentResult = {
 export type FileResult = { name: string; type: string; size: number; sha256: string; modified?: string; modifiedSource: string; docType?: string; resident?: string; status: "CHECKED" | "NOT_CHECKED"; reason?: string; readBy?: "OCR" };
 /** Who asked for the records and by when, as entered on upload. */
 export type RunContext = { requestedBy?: string; requestDate?: string; dueBy?: string };
-export type RunResult = { residents: ResidentResult[]; files: FileResult[]; context?: RunContext; access?: Access };
+export type RunResult = { residents: ResidentResult[]; files: FileResult[]; context?: RunContext; access?: Access; work?: Work };
 
 type Bucket = { name: string; logs: SupportLog[]; star: StarEntry[]; docs: Doc[]; files: Set<string> };
 
@@ -112,6 +112,14 @@ export function runAudit(
   }
 
   const allNames = [...buckets.values()].map((b) => b.name);
+  const words = (t: string) => (t.match(/\S+/g) ?? []).length;
+  const work: Work = { residents: buckets.size, notes: 0, risks: 0, docs: 0, words: 0 };
+  for (const b of buckets.values()) {
+    work.notes += b.logs.length;
+    work.risks += b.star.length + b.docs.filter((d) => d.type === "RISK_ASSESSMENT").length;
+    work.docs += b.docs.length;
+    work.words += b.logs.reduce((n, l) => n + words(l.details), 0) + b.docs.reduce((n, d) => n + words(d.text), 0);
+  }
   const residents: ResidentResult[] = [...buckets.values()].map((b) => {
     const others = allNames.filter((n) => n !== b.name);
     opts.onResident?.(residentRef(companyId, b.name), { name: b.name, others, logs: b.logs, star: b.star, docs: b.docs });
@@ -140,6 +148,7 @@ export function runAudit(
   const nameToInitials = (n?: string) => (n && !/residents$/.test(n) ? initials(n) : n);
   return {
     residents,
+    work,
     files: fileResults.map(({ residentName, ...f }) => ({ ...f, name: hideNames(f.name, allNames), resident: nameToInitials(residentName) })),
   };
 }
