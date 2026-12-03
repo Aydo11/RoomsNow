@@ -246,80 +246,79 @@ export default async function ProviderDashboard() {
         );
       })()}
 
-      {company.verification !== "APPROVED" && (
-        <VerificationBanner
-          status={company.verification}
-          daysSinceSignup={daysSinceSignup}
-          deadlineAt={verificationDeadline.toISOString()}
-          reviewNote={latestVerification?.reviewNote}
-        />
-      )}
-
       {!checklistHidden && <SetupChecklist steps={setupSteps} audience="provider" />}
 
-      {(!company.whatsappEnabled || !company.whatsappNumber) && whatsappAccess(limits.membership.tier, company.whatsappAddonStatus, company).allowed && (
-        <WhatsappSetupPrompt
-          initialNumber={company.whatsappNumber}
-          source={{ GRANTED: "granted", INCLUDED: "included" }[whatsappAccess(limits.membership.tier, company.whatsappAddonStatus, company).reason as string] as "granted" | "included" | undefined ?? "paid"}
-          autoOpen={whatsappAccess(limits.membership.tier, company.whatsappAddonStatus, company).reason === "GRANTED" || (!!company.whatsappAddonStatus && ["ACTIVE", "TRIALING", "PAST_DUE"].includes(company.whatsappAddonStatus))}
-        />
-      )}
-      {!company.whatsappEnabled && limits.membership.tier !== "FREE" && !whatsappAccess(limits.membership.tier, company.whatsappAddonStatus, company).allowed && (
-        <section className="card mb-5 flex flex-col gap-4 border-pine/30 bg-pine-light/40 p-5 sm:flex-row sm:items-center" aria-labelledby="whatsapp-announcement-heading">
-          <span className="grid h-12 w-12 shrink-0 place-items-center rounded-full bg-pine-light text-pine-dark" aria-hidden="true">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" className="h-6 w-6">
-              <path strokeLinecap="round" strokeLinejoin="round" d="M21 11.5a8.5 8.5 0 0 1-12.8 7.3L3 21l1.7-5.4A8.5 8.5 0 1 1 21 11.5Z" />
-              <path strokeLinecap="round" strokeLinejoin="round" d="M8.5 7.5c0 4 3 7 7 7l1-2-2-1-1 1c-1.5-.5-2.5-1.5-3-3l1-1-1-2-2 1Z" />
-            </svg>
-          </span>
-          <div className="min-w-0 flex-1">
-            <p className="text-[12px] font-semibold uppercase tracking-wide text-pine-dark">
-              {whatsappAccess(limits.membership.tier, company.whatsappAddonStatus, company).allowed ? "Included for you · optional" : "Professional add-on · £20/month"}
-            </p>
-            <h2 id="whatsapp-announcement-heading" className="mt-1 text-[20px]">Get accommodation enquiries on WhatsApp</h2>
-            <p className="mt-2 text-[14px] leading-relaxed text-ink-soft">Add your business number to give people a WhatsApp button on your live adverts. Their message includes the advert title and link, so you know which room they are asking about.</p>
-            <p className="mt-2 text-[12px] leading-relaxed text-ink-soft">Your number will be public. Chats take place outside RoomsNow and are not recorded in your RoomsNow inbox. You can switch it off at any time.</p>
-          </div>
-          <Link
-            href={whatsappAccess(limits.membership.tier, company.whatsappAddonStatus, company).allowed ? "/provider/settings#whatsapp-enquiries" : "/provider/membership#whatsapp-addon"}
-            className="btn-primary shrink-0 text-center"
-          >
-            {whatsappAccess(limits.membership.tier, company.whatsappAddonStatus, company).allowed ? "Set up WhatsApp" : "Add WhatsApp"}
-          </Link>
-        </section>
-      )}
+      <section className="todo-stack card mb-5 overflow-hidden" aria-labelledby="todo-heading">
+        <h2 id="todo-heading" className="px-5 pb-1 pt-4 text-[12px] font-semibold uppercase tracking-[0.08em] text-ink-faint">To do</h2>
+        {company.verification !== "APPROVED" && (
+          <VerificationBanner
+            status={company.verification}
+            daysSinceSignup={daysSinceSignup}
+            deadlineAt={verificationDeadline.toISOString()}
+            reviewNote={latestVerification?.reviewNote}
+          />
+        )}
 
-      {await (async () => {
-        const [first, joined] = await Promise.all([
-          db.listing.findFirst({ where: { companyId, publishedAt: { not: null } }, orderBy: { publishedAt: "asc" }, select: { publishedAt: true } }),
-          db.company.findUnique({ where: { id: companyId }, select: { createdAt: true } }),
-        ]);
-        // Same rule as search: only providers who joined in the last 14 days get the welcome spot.
-        if (!joined || Date.now() - joined.createdAt.getTime() > NEW_PROVIDER_JOINED_MS) return null;
-        const ends = spotlightEndsAt(first?.publishedAt);
-        if (first && !ends) return null;
-        return (
-          <section className="card mb-5 flex flex-col gap-3 border-positive/40 bg-positive-surface/60 p-5 sm:flex-row sm:items-center" aria-labelledby="spotlight-heading">
+        {(!company.whatsappEnabled || !company.whatsappNumber) && whatsappAccess(limits.membership.tier, company.whatsappAddonStatus, company).allowed && (
+          <WhatsappSetupPrompt
+            initialNumber={company.whatsappNumber}
+            source={{ GRANTED: "granted", INCLUDED: "included" }[whatsappAccess(limits.membership.tier, company.whatsappAddonStatus, company).reason as string] as "granted" | "included" | undefined ?? "paid"}
+            autoOpen={whatsappAccess(limits.membership.tier, company.whatsappAddonStatus, company).reason === "GRANTED" || (!!company.whatsappAddonStatus && ["ACTIVE", "TRIALING", "PAST_DUE"].includes(company.whatsappAddonStatus))}
+          />
+        )}
+        {!company.whatsappEnabled && limits.membership.tier !== "FREE" && !whatsappAccess(limits.membership.tier, company.whatsappAddonStatus, company).allowed && (
+          <section className="card mb-5 flex flex-col gap-4 border-pine/30 bg-pine-light/40 p-5 sm:flex-row sm:items-center" aria-labelledby="whatsapp-announcement-heading">
+            <span className="grid h-12 w-12 shrink-0 place-items-center rounded-full bg-pine-light text-pine-dark" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" className="h-6 w-6">
+                <path strokeLinecap="round" strokeLinejoin="round" d="M21 11.5a8.5 8.5 0 0 1-12.8 7.3L3 21l1.7-5.4A8.5 8.5 0 1 1 21 11.5Z" />
+                <path strokeLinecap="round" strokeLinejoin="round" d="M8.5 7.5c0 4 3 7 7 7l1-2-2-1-1 1c-1.5-.5-2.5-1.5-3-3l1-1-1-2-2 1Z" />
+              </svg>
+            </span>
             <div className="min-w-0 flex-1">
-              <p className="text-[12px] font-semibold uppercase tracking-wide text-positive">New provider welcome · free</p>
-              <h2 id="spotlight-heading" className="mt-1 text-[20px]">
-                {ends ? `Your adverts are at the top of search until ${ends.toLocaleString("en-GB", { weekday: "short", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit", timeZone: "Europe/London" })}` : "Publish your first advert and get 72 hours at the top of search"}
-              </h2>
-              <p className="mt-1.5 text-[14px] leading-relaxed text-ink-soft">
-                {ends
-                  ? "Every advert you publish in this window shows first with a New provider tag. After that, every new or re-approved advert still gets 48 hours in the Just added section. Reply to enquiries and referrals quickly: fast replies earn you a response badge that keeps working after the welcome spot ends."
-                  : "New providers get a free welcome spot: for 72 hours after your first advert goes live, your adverts appear first in search with a New provider tag. Add photos and rooms first so you make the most of it."}
+              <p className="text-[12px] font-semibold uppercase tracking-wide text-pine-dark">
+                {whatsappAccess(limits.membership.tier, company.whatsappAddonStatus, company).allowed ? "Included for you · optional" : "Professional add-on · £20/month"}
               </p>
+              <h2 id="whatsapp-announcement-heading" className="mt-1 text-[20px]">Get accommodation enquiries on WhatsApp</h2>
+              <p className="mt-2 text-[14px] leading-relaxed text-ink-soft">Add your business number to give people a WhatsApp button on your live adverts. Their message includes the advert title and link, so you know which room they are asking about.</p>
+              <p className="mt-2 text-[12px] leading-relaxed text-ink-soft">Your number will be public. Chats take place outside RoomsNow and are not recorded in your RoomsNow inbox. You can switch it off at any time.</p>
             </div>
-            <Link href={ends ? "/provider/referrals" : "/provider/adverts/new"} className="btn-primary shrink-0 text-center">{ends ? "See referrals" : "Post your first advert"}</Link>
+            <Link
+              href={whatsappAccess(limits.membership.tier, company.whatsappAddonStatus, company).allowed ? "/provider/settings#whatsapp-enquiries" : "/provider/membership#whatsapp-addon"}
+              className="btn-primary shrink-0 text-center"
+            >
+              {whatsappAccess(limits.membership.tier, company.whatsappAddonStatus, company).allowed ? "Set up WhatsApp" : "Add WhatsApp"}
+            </Link>
           </section>
-        );
-      })()}
+        )}
 
-      {(await cookies()).get("rn-pro-promo-hidden")?.value !== "1" && <ProServicesPromo />}
+        {await (async () => {
+          const [first, joined] = await Promise.all([
+            db.listing.findFirst({ where: { companyId, publishedAt: { not: null } }, orderBy: { publishedAt: "asc" }, select: { publishedAt: true } }),
+            db.company.findUnique({ where: { id: companyId }, select: { createdAt: true } }),
+          ]);
+          // Same rule as search: only providers who joined in the last 14 days get the welcome spot.
+          if (!joined || Date.now() - joined.createdAt.getTime() > NEW_PROVIDER_JOINED_MS) return null;
+          const ends = spotlightEndsAt(first?.publishedAt);
+          if (first && !ends) return null;
+          return (
+            <section className="card mb-5 flex flex-col gap-3 border-positive/40 bg-positive-surface/60 p-5 sm:flex-row sm:items-center" aria-labelledby="spotlight-heading">
+              <div className="min-w-0 flex-1">
+                <p className="text-[12px] font-semibold uppercase tracking-wide text-positive">New provider welcome · free</p>
+                <h2 id="spotlight-heading" className="mt-1 text-[20px]">
+                  {ends ? `Your adverts are at the top of search until ${ends.toLocaleString("en-GB", { weekday: "short", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit", timeZone: "Europe/London" })}` : "Publish your first advert and get 72 hours at the top of search"}
+                </h2>
+                <p className="mt-1.5 text-[14px] leading-relaxed text-ink-soft">
+                  {ends
+                    ? "Every advert you publish in this window shows first with a New provider tag. After that, every new or re-approved advert still gets 48 hours in the Just added section. Reply to enquiries and referrals quickly: fast replies earn you a response badge that keeps working after the welcome spot ends."
+                    : "New providers get a free welcome spot: for 72 hours after your first advert goes live, your adverts appear first in search with a New provider tag. Add photos and rooms first so you make the most of it."}
+                </p>
+              </div>
+              <Link href={ends ? "/provider/referrals" : "/provider/adverts/new"} className="btn-primary shrink-0 text-center">{ends ? "See referrals" : "Post your first advert"}</Link>
+            </section>
+          );
+        })()}
 
-      <LeagueCard companyId={companyId} />
-
+      </section>
 
       {totalRooms > 0 && <VoidCostPanel cost={voids} className="mt-5" />}
 
@@ -349,6 +348,12 @@ export default async function ProviderDashboard() {
           </div>
         </div>
       </section>
+
+      {(await cookies()).get("rn-pro-promo-hidden")?.value !== "1" && <ProServicesPromo />}
+
+      <LeagueCard companyId={companyId} />
+
+
 
       {unreadThreads > 0 && (
         <Link href="/messages" className="card mt-5 flex items-center justify-between gap-4 border-pine/30 bg-pine-light/40 p-4 transition hover:border-pine">
