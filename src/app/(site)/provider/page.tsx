@@ -166,6 +166,17 @@ export default async function ProviderDashboard() {
         </Link>
       }
     >
+      <div className="mb-5 grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
+        <StatCard label="Rooms available" value={available} hint={`of ${totalRooms} rooms`} />
+        <StatCard label="New requests" value={requests} hint={`${requests30d} received in 30 days`} />
+        <StatCard label="New referrals" value={referrals} hint={`${referrals30d} received in 30 days`} />
+        <StatCard
+          label="Advert views"
+          value={views._sum.views ?? 0}
+          hint={`${views._sum.enquiries ?? 0} enquiries`}
+        />
+      </div>
+
       {await (async () => {
         // File Audit, one click away: credits, open actions and quick tabs.
         const fa = faStore(db, companyId);
@@ -235,6 +246,17 @@ export default async function ProviderDashboard() {
         );
       })()}
 
+      {company.verification !== "APPROVED" && (
+        <VerificationBanner
+          status={company.verification}
+          daysSinceSignup={daysSinceSignup}
+          deadlineAt={verificationDeadline.toISOString()}
+          reviewNote={latestVerification?.reviewNote}
+        />
+      )}
+
+      {!checklistHidden && <SetupChecklist steps={setupSteps} audience="provider" />}
+
       {(!company.whatsappEnabled || !company.whatsappNumber) && whatsappAccess(limits.membership.tier, company.whatsappAddonStatus, company).allowed && (
         <WhatsappSetupPrompt
           initialNumber={company.whatsappNumber}
@@ -267,17 +289,6 @@ export default async function ProviderDashboard() {
         </section>
       )}
 
-      {company.verification !== "APPROVED" && (
-        <VerificationBanner
-          status={company.verification}
-          daysSinceSignup={daysSinceSignup}
-          deadlineAt={verificationDeadline.toISOString()}
-          reviewNote={latestVerification?.reviewNote}
-        />
-      )}
-
-      {!checklistHidden && <SetupChecklist steps={setupSteps} audience="provider" />}
-
       {await (async () => {
         const [first, joined] = await Promise.all([
           db.listing.findFirst({ where: { companyId, publishedAt: { not: null } }, orderBy: { publishedAt: "asc" }, select: { publishedAt: true } }),
@@ -309,16 +320,6 @@ export default async function ProviderDashboard() {
 
       <LeagueCard companyId={companyId} />
 
-      <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
-        <StatCard label="Rooms available" value={available} hint={`of ${totalRooms} rooms`} />
-        <StatCard label="New requests" value={requests} hint={`${requests30d} received in 30 days`} />
-        <StatCard label="New referrals" value={referrals} hint={`${referrals30d} received in 30 days`} />
-        <StatCard
-          label="Advert views"
-          value={views._sum.views ?? 0}
-          hint={`${views._sum.enquiries ?? 0} enquiries`}
-        />
-      </div>
 
       {totalRooms > 0 && <VoidCostPanel cost={voids} className="mt-5" />}
 
