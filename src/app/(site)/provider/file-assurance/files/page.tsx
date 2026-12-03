@@ -7,7 +7,7 @@ import { FaTabs, Pill } from "@/components/file-assurance-ui";
 import { shortDate } from "@/lib/format";
 import { faNav } from "../nav";
 
-export const metadata = { title: "File Assurance files", robots: { index: false } };
+export const metadata = { title: "File Audit files", robots: { index: false } };
 export const dynamic = "force-dynamic";
 
 type Q = { view?: string; y?: string; m?: string; run?: string; r?: string; q?: string };
@@ -88,7 +88,7 @@ export default async function FilesPage({ searchParams }: { searchParams: Promis
   }
 
   return (
-    <DashboardShell title="File Assurance files" subtitle="Every report your checks have made, in folders. Reports are made fresh when you open them." nav={nav} active="/provider/file-assurance">
+    <DashboardShell title="File Audit files" subtitle="Every report your checks have made, in folders. Reports are made fresh when you open them." nav={nav} active="/provider/file-assurance">
       <FaTabs role={fa.role} active="/provider/file-assurance/files" />
       <div className="card overflow-hidden">
         <div className="flex flex-wrap items-center gap-3 border-b border-line p-3">
