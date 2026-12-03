@@ -11,9 +11,9 @@ import type { RunResult } from "./run";
 export type Tier = "OVERSIGHT" | "MILD" | "INTENSE";
 
 export const TIERS: Record<Tier, { label: string; mult: number; maxFiles: number; blurb: string }> = {
-  OVERSIGHT: { label: "Oversight", mult: 0.12, maxFiles: 150, blurb: "Rule checks on dates, logins, STAR and gaps. No AI." },
-  MILD: { label: "Mild audit", mult: 0.4, maxFiles: 80, blurb: "Rule checks plus a short AI read of each resident's notes and risk assessments." },
-  INTENSE: { label: "Intense audit", mult: 1, maxFiles: 40, blurb: "Rule checks plus Claude's full manager-style review: support given, note quality, risk by risk, Housing Benefit evidence." },
+  OVERSIGHT: { label: "Oversight", mult: 0.12, maxFiles: 300, blurb: "Rule checks on dates, logins, STAR and gaps. No AI." },
+  MILD: { label: "Mild audit", mult: 0.4, maxFiles: 150, blurb: "Rule checks plus a short AI read of each resident's notes and risk assessments." },
+  INTENSE: { label: "Intense audit", mult: 1, maxFiles: 150, blurb: "Rule checks plus Claude's full manager-style review: support given, note quality, risk by risk, Housing Benefit evidence." },
 };
 /** How much there is to read in one batch. */
 export type Work = { residents: number; notes: number; risks: number; docs: number; words: number };
