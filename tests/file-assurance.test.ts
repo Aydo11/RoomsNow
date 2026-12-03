@@ -325,9 +325,11 @@ test("credits: priced by workload with a cap, free daily audits, unlock prices a
   const { price, EXAMPLES, MAX_PRICE, freeEligible, unlockQuote, accessOf } = await import("../src/lib/file-assurance/credits");
   const twoYears = EXAMPLES[2].work;
   assert.deepEqual([price("OVERSIGHT", false, twoYears), price("MILD", false, twoYears), price("INTENSE", false, twoYears), price("INTENSE", true, twoYears)], [6, 18, 43, 54]);
-  const huge = { residents: 40, notes: 5000, risks: 800, docs: 400, words: 2_000_000 };
-  assert.equal(price("INTENSE", true, huge), MAX_PRICE);
-  assert.equal(price("INTENSE", false, huge), 80);
+  // The cap is per resident: years of one person's file stop at MAX_PRICE, a house costs per person.
+  const longFile = { residents: 1, notes: 1000, risks: 200, docs: 40, words: 400_000 };
+  assert.equal(price("INTENSE", true, longFile), MAX_PRICE);
+  assert.equal(price("INTENSE", false, longFile), 80);
+  assert.equal(price("INTENSE", true, { ...longFile, residents: 3, notes: 3000, words: 1_200_000 }), 3 * MAX_PRICE);
   assert.equal(price("OVERSIGHT", false, { residents: 0, notes: 0, risks: 0, docs: 0, words: 0 }), 1);
   assert.ok(freeEligible(false, 3));
   assert.ok(!freeEligible(true, 1) && !freeEligible(false, 4));
