@@ -13,8 +13,8 @@ import { cleanSpotlightText, isSpotlightPackage, SPOTLIGHT_PACKAGES } from "@/li
 import { activateServiceBoost, activateServiceSponsorship, applyServicePlan, grantServiceBoostPack } from "@/lib/service-billing";
 import { isPaidServicePlanTier, isServiceBoostKey, SERVICE_BOOSTS } from "@/lib/service-marketplace";
 import { recordProPurchase } from "@/lib/pro-billing";
-import { isPack } from "@/lib/file-assurance/credits";
-import { grantCreditPack } from "@/lib/file-assurance/credits-checkout";
+import { isPack, PACKS, validCustom } from "@/lib/file-assurance/credits";
+import { grantCredits } from "@/lib/file-assurance/credits-checkout";
 import { ENTERPRISE_ITEMS, MONTHLY_BOOST_CREDITS, MONTHLY_SPONSOR_DAYS } from "@/lib/pro-services";
 
 export const runtime = "nodejs";
@@ -76,8 +76,10 @@ async function checkoutCompleted(session: Stripe.Checkout.Session) {
   if (kind === "fa_credits") {
     const companyId = session.metadata?.companyId ?? session.client_reference_id;
     const pack = session.metadata?.pack;
-    if (companyId && isPack(pack) && (await grantCreditPack(companyId, pack, `checkout:${session.id}`))) {
-      await audit({ action: "billing.fa_credits_bought", targetType: "Company", targetId: companyId, metadata: { pack, checkoutSessionId: session.id } });
+    const custom = Number(session.metadata?.credits);
+    const credits = isPack(pack) ? PACKS[pack].credits : validCustom(custom) ? custom : 0;
+    if (companyId && credits && (await grantCredits(companyId, credits, `purchase:${isPack(pack) ? pack.toLowerCase() : "custom"}`, `checkout:${session.id}`))) {
+      await audit({ action: "billing.fa_credits_bought", targetType: "Company", targetId: companyId, metadata: { pack, credits, checkoutSessionId: session.id } });
     }
     return;
   }
