@@ -1,0 +1,85 @@
+import { requireFileAssurance } from "@/lib/file-assurance/access";
+import { CUSTOM, PACKS, PLAN_PER_RESIDENT, TIERS } from "@/lib/file-assurance/credits";
+import { londonDay } from "@/lib/file-assurance/execute";
+import { DashboardShell } from "@/components/dashboard-shell";
+import { FormError, FormSuccess, SubmitButton } from "@/components/ui";
+import { FaTabs } from "@/components/file-assurance-ui";
+import { buyCreditsAction } from "@/server/actions/file-assurance";
+import { shortDate } from "@/lib/format";
+import { faNav } from "../nav";
+
+export const metadata = { title: "Buy audit credits", robots: { index: false } };
+export const dynamic = "force-dynamic";
+
+const pounds = (pence: number) => `£${(pence / 100).toFixed(pence % 100 ? 2 : 0)}`;
+const REASON: Record<string, string> = { free_daily: "Free daily audit", unlock: "Unlocked a check", add_plan: "Added an action plan", "refund:ai_unavailable": "Refund (AI didn't answer)" };
+const reasonLabel = (r: string) => REASON[r] ?? (r.startsWith("purchase") ? "Bought credits" : r.startsWith("audit:") ? `Audit: ${r.slice(6).replace("+plan", " + action plan")}` : r);
+
+export default async function CreditsPage({ searchParams }: { searchParams: Promise<{ credits?: string }> }) {
+  const fa = await requireFileAssurance("MANAGER");
+  const q = await searchParams;
+  const [nav, wallet, history] = await Promise.all([faNav(fa), fa.store.credits(londonDay()), fa.store.creditHistory(20)]);
+
+  return (
+    <DashboardShell title="Audit credits" subtitle="Buy as many as you need. Credits don't expire." nav={nav} active="/provider/file-assurance">
+      <FaTabs role={fa.role} active="/provider/file-assurance/credits" />
+      {q.credits === "complete" && <div className="mb-5"><FormSuccess message="Payment received. Your credits will appear below in a few seconds (refresh if not)." /></div>}
+      {q.credits === "failed" && <div className="mb-5"><FormError message="Payments aren't available right now. Try again later." /></div>}
+      {q.credits === "invalid" && <div className="mb-5"><FormError message={`Choose a pack, or between ${CUSTOM.min} and ${CUSTOM.max} credits.`} /></div>}
+
+      <div className="grid gap-3 sm:grid-cols-2">
+        <div className="card p-5">
+          <span className="text-[12.5px] font-semibold uppercase tracking-wide text-ink-soft">Your balance</span>
+          <p className="mt-1 text-[36px] font-bold tabular-nums">{fa.siteAdmin ? "Unlimited" : wallet.balance}</p>
+          <p className="text-[13.5px] text-ink-soft">{fa.siteAdmin ? "RoomsNow admins aren't charged." : wallet.freeUsed ? "Today's free Oversight audit is used." : "You have 1 free Oversight audit today."}</p>
+        </div>
+        <div className="card p-5">
+          <span className="text-[12.5px] font-semibold uppercase tracking-wide text-ink-soft">What an audit costs (per resident)</span>
+          <ul className="mt-2 space-y-1 text-[14px]">
+            {Object.values(TIERS).map((t) => <li key={t.label} className="flex justify-between gap-3"><span>{t.label}</span><span className="font-semibold tabular-nums">{t.perResident} credit{t.perResident === 1 ? "" : "s"}</span></li>)}
+            <li className="flex justify-between gap-3 border-t border-line pt-1"><span>Action plan</span><span className="font-semibold tabular-nums">+{PLAN_PER_RESIDENT} credits</span></li>
+          </ul>
+        </div>
+      </div>
+
+      {!fa.siteAdmin && (
+        <>
+          <h2 className="mt-8 text-[20px]">Packs</h2>
+          <div className="mt-3 grid gap-3 sm:grid-cols-3">
+            {Object.entries(PACKS).map(([k, p], i) => (
+              <form key={k} action={buyCreditsAction} className={`card flex flex-col gap-2 p-5 ${i === 1 ? "border-pine" : ""}`}>
+                <input type="hidden" name="pack" value={k} />
+                {i === 1 && <span className="w-fit rounded-pill bg-pine-light px-2.5 py-0.5 text-[12px] font-bold text-pine-dark">Most popular</span>}
+                <span className="text-[24px] font-bold">{p.credits} credits</span>
+                <span className="text-[15px]">{pounds(p.amount)} <span className="text-[13px] text-ink-soft">· {pounds(Math.round(p.amount / p.credits))} a credit</span></span>
+                <span className="text-[13px] text-ink-soft">About {Math.floor(p.credits / (TIERS.INTENSE.perResident + PLAN_PER_RESIDENT))} residents on Intense with the action plan</span>
+                <SubmitButton className="mt-auto">Buy {p.credits} credits</SubmitButton>
+              </form>
+            ))}
+          </div>
+
+          <form action={buyCreditsAction} className="card mt-3 flex flex-wrap items-end gap-3 p-5">
+            <div>
+              <label className="label" htmlFor="buy-credits">Or buy any amount</label>
+              <input id="buy-credits" name="credits" type="number" min={CUSTOM.min} max={CUSTOM.max} step={1} defaultValue={30} required className="field w-40" />
+            </div>
+            <p className="pb-2 text-[14px] text-ink-soft">{pounds(CUSTOM.pencePerCredit)} a credit, from {CUSTOM.min} to {CUSTOM.max}. Packs work out cheaper.</p>
+            <SubmitButton>Buy credits</SubmitButton>
+          </form>
+        </>
+      )}
+
+      <h2 className="mt-8 text-[20px]">History</h2>
+      {history.length ? (
+        <ul className="card mt-3 divide-y divide-line">
+          {history.map((h) => (
+            <li key={h.id} className="flex flex-wrap items-center justify-between gap-3 px-4 py-2.5 text-[14px]">
+              <span>{reasonLabel(h.reason)}</span>
+              <span className="flex gap-4"><span className="text-ink-soft">{shortDate(h.createdAt)}</span><span className={`w-16 text-right font-semibold tabular-nums ${h.delta > 0 ? "text-positive" : ""}`}>{h.delta > 0 ? `+${h.delta}` : h.delta || "free"}</span></span>
+            </li>
+          ))}
+        </ul>
+      ) : <p className="mt-2 text-[14px] text-ink-soft">No credit activity yet.</p>}
+    </DashboardShell>
+  );
+}
