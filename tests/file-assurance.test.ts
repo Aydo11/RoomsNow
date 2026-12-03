@@ -332,3 +332,11 @@ test("credits: quotes per resident, free daily Oversight, unlock prices and old 
   assert.equal(unlockQuote({ tier: "MILD", plan: true, locked: false, cost: 0 }, true, 4), 0);
   assert.deepEqual(accessOf({}), { tier: "INTENSE", plan: true, locked: false, cost: 0 });
 });
+
+test("zip uploads unpack into their files, keeping folder names and dropping clutter", async () => {
+  const { unzipUploads } = await import("../src/lib/file-assurance/zip");
+  const z = zip({ "Jane Doe/support log.csv": "a,b", "Jane Doe/.DS_Store": "x", "__MACOSX/Jane Doe/._log": "x", "inner.zip": "x", "Jane Doe/": "" });
+  const out = unzipUploads([{ name: "December.zip", data: z }, { name: "star.csv", data: Buffer.from("c") }]);
+  assert.deepEqual(out.map((f) => f.name), ["Jane Doe - support log.csv", "star.csv"]);
+  assert.throws(() => unzipUploads([{ name: "bad.zip", data: Buffer.from("not a zip at all, honestly") }]), /couldn't be opened/);
+});
