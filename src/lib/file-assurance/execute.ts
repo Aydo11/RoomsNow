@@ -7,7 +7,7 @@ import { managerSummaryPdf, residentPlanPdf, workerPlanPdf } from "./report-pdf"
 import { compareRuns, runAudit, type InputFile, type RunResult } from "./run";
 import { clamavEnabled, clamScan } from "./safety";
 import type { FaStore, FaSettingsValue } from "./store";
-import { accessOf, FREE_MAX_FILES, freeEligible, quote, TIERS, unlockQuote, type Access, type Tier } from "./credits";
+import { accessOf, FREE_MAX_FILES, freeEligible, price, unlockQuote, type Access, type Tier, type Work } from "./credits";
 
 const DAY = 86_400_000;
 const DUE_DAYS = { CRITICAL: 1, HIGH: 3, MEDIUM: 7 } as const;
@@ -43,8 +43,8 @@ function stripPlan(result: RunResult) {
  * Pays for an audit: free daily Oversight first, then credits. Site admins
  * aren't charged. Returns null if the balance doesn't cover it.
  */
-async function pay(store: FaStore, o: { tier: Tier; plan: boolean; residents: number; files: number; unlimited?: boolean }) {
-  const cost = quote(o.tier, o.plan, o.residents);
+async function pay(store: FaStore, o: { tier: Tier; plan: boolean; work: Work; files: number; unlimited?: boolean }) {
+  const cost = price(o.tier, o.plan, o.work);
   if (o.unlimited) return { cost: 0, free: false };
   if (freeEligible(o.plan, o.files) && (await store.useFree(londonDay(), o.tier))) return { cost: 0, free: true };
   return (await store.spend(cost, `audit:${o.tier.toLowerCase()}${o.plan ? "+plan" : ""}`)) ? { cost, free: false } : null;
@@ -57,7 +57,7 @@ async function pay(store: FaStore, o: { tier: Tier; plan: boolean; residents: nu
  */
 export async function executeRun(
   store: FaStore,
-  o: { userId: string; files: InputFile[]; requestDate?: Date | null; claimStart?: Date | null; claimEnd?: Date | null; source?: string; requestedBy?: string; dueBy?: Date | null; tier?: Tier; plan?: boolean; unlimited?: boolean },
+  o: { userId: string; files: InputFile[]; requestDate?: Date | null; claimStart?: Date | null; claimEnd?: Date | null; source?: string; requestedBy?: string; dueBy?: Date | null; tier?: Tier; plan?: boolean; unlimited?: boolean; quotedWork?: Work | null },
 ) {
   const tier = o.tier ?? "OVERSIGHT";
   const plan = o.plan ?? false;
@@ -94,9 +94,11 @@ export async function executeRun(
   o.files.length = 0;
   result.context = { requestedBy: o.requestedBy || undefined, requestDate: o.requestDate ? ukDate(o.requestDate) : undefined, dueBy: o.dueBy ? ukDate(o.dueBy) : undefined };
 
-  // Files are read, so we know how many residents there are: charge now, or save it locked.
-  const paid = await pay(store, { tier, plan, residents: result.residents.length, files: fileCount, unlimited: o.unlimited });
-  const access: Access = paid ? { tier, plan, locked: false, cost: paid.cost, ...(paid.free ? { free: true } : {}) } : { tier, plan, locked: true, cost: quote(tier, plan, result.residents.length) };
+  // Files are read, so we know how much work there is: charge the price shown before the run (or this measure), or save it locked.
+  const work = o.quotedWork ?? result.work!;
+  delete result.work;
+  const paid = await pay(store, { tier, plan, work, files: fileCount, unlimited: o.unlimited });
+  const access: Access = paid ? { tier, plan, locked: false, cost: paid.cost, work, ...(paid.free ? { free: true } : {}) } : { tier, plan, locked: true, cost: price(tier, plan, work), work };
   result.access = access;
   if (!paid) material.clear();
 
@@ -105,7 +107,8 @@ export async function executeRun(
     material.clear();
     // Refund the AI part for anyone Claude didn't answer for.
     const missed = result.residents.filter((r) => !ai.get(r.ref)?.review).length;
-    const refund = paid && paid.cost ? Math.min(paid.cost, missed * (TIERS[tier].perResident - TIERS.OVERSIGHT.perResident)) : 0;
+    const aiPart = Math.max(0, paid?.cost ? paid.cost - price("OVERSIGHT", plan, work) : 0);
+    const refund = result.residents.length ? Math.round((aiPart * missed) / result.residents.length) : 0;
     if (refund) {
       await store.grant(refund, "refund:ai_unavailable");
       access.cost -= refund;
