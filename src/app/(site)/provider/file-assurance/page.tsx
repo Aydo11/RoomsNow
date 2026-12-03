@@ -4,9 +4,11 @@ import { requireFileAssurance } from "@/lib/file-assurance/access";
 import type { RunResult } from "@/lib/file-assurance/run";
 import { DashboardShell, DataTable, StatCard } from "@/components/dashboard-shell";
 import { FormError, FormSuccess, SubmitButton } from "@/components/ui";
-import { checkInboxNowAction, enableAiReadingAction } from "@/server/actions/file-assurance";
+import { buyCreditsAction, checkInboxNowAction, enableAiReadingAction } from "@/server/actions/file-assurance";
 import { aiEnabled } from "@/lib/file-assurance/ai";
-import { FileAssuranceUpload } from "@/components/file-assurance-upload";
+import { AuditMachine } from "@/components/file-assurance-machine";
+import { londonDay } from "@/lib/file-assurance/execute";
+import { PACKS } from "@/lib/file-assurance/credits";
 import { AI_NOTE, FaTabs, Pill } from "@/components/file-assurance-ui";
 import { shortDate } from "@/lib/format";
 import { faNav } from "./nav";
@@ -14,11 +16,11 @@ import { faNav } from "./nav";
 export const metadata = { title: "File Assurance", robots: { index: false } };
 export const dynamic = "force-dynamic";
 
-export default async function FileAssurancePage({ searchParams }: { searchParams: Promise<{ deleted?: string; inbox?: string; ai?: string }> }) {
+export default async function FileAssurancePage({ searchParams }: { searchParams: Promise<{ deleted?: string; inbox?: string; ai?: string; credits?: string }> }) {
   const fa = await requireFileAssurance("WORKER");
   if (fa.role === "WORKER") redirect("/provider/file-assurance/actions");
   const query = await searchParams;
-  const [nav, runs, open, onedrive, settings] = await Promise.all([faNav(fa), fa.store.listRuns(12), fa.store.listActions({ status: "OPEN" }), fa.store.connection("MICROSOFT"), fa.store.settings()]);
+  const [nav, runs, open, onedrive, settings, wallet] = await Promise.all([faNav(fa), fa.store.listRuns(12), fa.store.listActions({ status: "OPEN" }), fa.store.connection("MICROSOFT"), fa.store.settings(), fa.store.credits(londonDay())]);
   const latest = runs[0] ? await fa.store.getRun(runs[0].id) : null;
   const result = latest?.result as unknown as RunResult | undefined;
   const overdueReviews = result?.residents.filter((r) => r.findings.some((f) => f.code === "star_overdue")).length ?? 0;
@@ -30,6 +32,8 @@ export default async function FileAssurancePage({ searchParams }: { searchParams
     <DashboardShell title="File Assurance" subtitle="Check support records before they go to the council or managing agent. Only your organisation can see this." nav={nav} active="/provider/file-assurance">
       <FaTabs role={fa.role} active="/provider/file-assurance" />
       {query.deleted && <div className="mb-5"><FormSuccess message="All File Assurance data for your organisation has been deleted." /></div>}
+      {query.credits === "complete" && <div className="mb-5"><FormSuccess message="Credits added. They'll show on the machine's meter (Stripe can take a few seconds)." /></div>}
+      {query.credits === "failed" && <div className="mb-5"><FormError message="Payments aren't available right now. Try again later." /></div>}
       {query.ai === "on" && <div className="mb-5"><FormSuccess message="In-depth AI analysis is on. Upload the files again to get it for each resident." /></div>}
       {aiEnabled() && !settings.aiReading && (
         <section className="card mb-5 flex flex-wrap items-center justify-between gap-3 border-pine/40 p-4">
@@ -57,7 +61,20 @@ export default async function FileAssurancePage({ searchParams }: { searchParams
       </div>
 
       <div className="mt-6 grid items-start gap-6 lg:grid-cols-[1.2fr_1fr]">
-        <FileAssuranceUpload />
+        <div className="space-y-4">
+          <AuditMachine balance={wallet.balance} freeLeft={!wallet.freeUsed} aiReady={aiEnabled() && settings.aiReading} unlimited={fa.siteAdmin} />
+          {!fa.siteAdmin && (
+            <section className="card p-4">
+              <h2 className="text-[15px] font-semibold">Top up credits</h2>
+              <p className="mt-1 text-[13px] text-ink-soft">Oversight 1, Mild 3, Intense 6 credits a resident, action plan +2. One Oversight a day is free. Credits don&apos;t expire.</p>
+              <div className="mt-3 flex flex-wrap gap-2">
+                {Object.entries(PACKS).map(([k, p]) => (
+                  <form key={k} action={buyCreditsAction}><input type="hidden" name="pack" value={k} /><SubmitButton className="btn-secondary">{p.label} · £{p.amount / 100}</SubmitButton></form>
+                ))}
+              </div>
+            </section>
+          )}
+        </div>
         <div className="space-y-6">
           <section className="card p-5">
             <h2 className="text-[17px] font-semibold">Residents by rating, over time</h2>
