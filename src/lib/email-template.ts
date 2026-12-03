@@ -66,7 +66,7 @@ function paragraphsHtml(text: string, color: string): string {
     .filter(Boolean)
     .map(
       (block) =>
-        `<p style="margin:0 0 14px; font-size:15px; line-height:1.65; color:${color};">${escapeHtml(block).replace(/\n/g, "<br />")}</p>`,
+        `<p style="margin:0 0 14px; font-size:15px; line-height:1.65; color:${color};">${escapeHtml(block).replace(/https?:\/\/[^\s<]+/g, (u) => `<a href="${u}" style="color:${COLORS.pine};">${u}</a>`).replace(/\n/g, "<br />")}</p>`,
     )
     .join("");
 }
@@ -430,7 +430,7 @@ Unsubscribe from RoomsNow marketing emails: ${RESEND_UNSUBSCRIBE_URL}`;
  * each send, so everything they supply is escaped before it reaches the HTML.
  */
 export function renderProviderMailshotEmail(params: {
-  kind: "PROMO" | "NEWS" | "CUSTOM";
+  kind: "PROMO" | "NEWS" | "CUSTOM" | "AUDIT";
   recipientName?: string;
   senderName: string;
   heading: string;
@@ -443,7 +443,7 @@ export function renderProviderMailshotEmail(params: {
   const { kind, recipientName, senderName, heading, bodyText, promoCode, promoBlurb, ctaLabel, ctaUrl } = params;
   const greeting = recipientName ? `Hi ${escapeHtml(recipientName)},` : "Hi,";
   const sender = escapeHtml(senderName);
-  const badgeLabel = kind === "PROMO" ? "Provider offer" : kind === "CUSTOM" ? "Provider update" : "Fill vacant rooms";
+  const badgeLabel = kind === "PROMO" ? "Provider offer" : kind === "CUSTOM" ? "Provider update" : kind === "AUDIT" ? "File Audit" : "Fill vacant rooms";
   const promoBlock =
     kind === "PROMO" && promoCode
       ? mkRow(
