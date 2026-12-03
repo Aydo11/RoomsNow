@@ -1,5 +1,6 @@
 import { createHash } from "crypto";
 import type { AiReview } from "./ai";
+import type { Access } from "./credits";
 import { extract, fileMeta } from "./extract";
 import { DOC_TYPE_LABEL, initials, readDoc, readTable, residentFromFileName, residentKey, ukDate, type Doc, type DocType, type Field, type StarEntry, type SupportLog } from "./records";
 import { checkResident, rate, RATING_ORDER, type Finding, type Rating, type Thresholds } from "./checks";
@@ -31,7 +32,7 @@ export type ResidentResult = {
 export type FileResult = { name: string; type: string; size: number; sha256: string; modified?: string; modifiedSource: string; docType?: string; resident?: string; status: "CHECKED" | "NOT_CHECKED"; reason?: string; readBy?: "OCR" };
 /** Who asked for the records and by when, as entered on upload. */
 export type RunContext = { requestedBy?: string; requestDate?: string; dueBy?: string };
-export type RunResult = { residents: ResidentResult[]; files: FileResult[]; context?: RunContext };
+export type RunResult = { residents: ResidentResult[]; files: FileResult[]; context?: RunContext; access?: Access };
 
 type Bucket = { name: string; logs: SupportLog[]; star: StarEntry[]; docs: Doc[]; files: Set<string> };
 
