@@ -121,6 +121,10 @@ export function faStore(db: Db, companyId: string) {
     listRuns(take = 30) {
       return db.faRun.findMany({ where: scope, orderBy: { createdAt: "desc" }, take, select: { id: true, createdAt: true, major: true, high: true, medium: true, ok: true, filesChecked: true, filesSkipped: true, signedOffAt: true, requestDate: true } });
     },
+    /** Every check with its results, newest first, for the Files tab. */
+    listRunFiles(take = 500) {
+      return db.faRun.findMany({ where: scope, orderBy: { createdAt: "desc" }, take, select: { id: true, createdAt: true, result: true } });
+    },
     getRun(id: string) {
       return db.faRun.findFirst({ where: { id, ...scope } });
     },
