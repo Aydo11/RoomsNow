@@ -8,6 +8,7 @@ import { unzipUploads } from "@/lib/file-assurance/zip";
 import { isTier, TIERS } from "@/lib/file-assurance/credits";
 import { aiEnabled } from "@/lib/file-assurance/ai";
 import { rateLimit } from "@/lib/rate-limit";
+import { batchHash, openQuote } from "@/lib/file-assurance/quote";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -67,6 +68,7 @@ export async function POST(request: Request) {
       tier,
       plan: form.get("plan") === "1",
       unlimited: fa.siteAdmin,
+      quotedWork: form.get("quote") ? openQuote(String(form.get("quote")), fa.companyId, batchHash(files)) : null,
     });
     const access = (run.result as { access?: { locked: boolean; cost: number; free?: boolean } }).access;
     const wallet = await fa.store.credits(londonDay());
