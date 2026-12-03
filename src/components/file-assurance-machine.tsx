@@ -93,11 +93,12 @@ export function AuditMachine({ balance: startBalance, freeLeft, aiReady, unlimit
           <p className="fa-machine__brand">RoomsNow · Audit machine</p>
           <p className="fa-machine__sub">Drop files in, pick the depth, pull the lever.</p>
         </div>
-        <div className="fa-meter" aria-live="polite">
+        <a href="/provider/file-assurance/credits" className="fa-meter" aria-live="polite" title="Buy more credits">
           <span className="fa-meter__label">Credits</span>
           <span className="fa-meter__value">{unlimited ? "∞" : balance}</span>
           {!unlimited && <span className={clsx("fa-meter__free", !freeLeft && "is-used")}>{freeLeft ? "1 free Oversight today" : "Free audit used today"}</span>}
-        </div>
+          {!unlimited && <span className="fa-meter__buy">+ Buy credits</span>}
+        </a>
       </div>
 
       <div className="fa-row">
