@@ -51,3 +51,6 @@ export function unlockQuote(a: Access, plan: boolean, residents: number) {
   const hasPlan = a.plan && !a.locked; // a locked run never paid for its plan
   return (a.locked ? n * TIERS.OVERSIGHT.perResident : 0) + (plan && !hasPlan ? n * PLAN_PER_RESIDENT : 0);
 }
+
+/** Free credits an admin can give in one go, per provider. */
+export const GIFT_MAX = 5000;
