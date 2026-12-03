@@ -133,7 +133,7 @@ export function readTable(rows: string[][], file: string, extra: Partial<Record<
     };
   }
   if (map.sessionAt === undefined || map.details === undefined) {
-    return { logs: [], star: [], residentColumn: false, residents: [], problem: `Couldn't find the session date and note columns. Columns found: ${header.filter(Boolean).slice(0, 12).join(", ")}. Add your column names in File Assurance settings.` };
+    return { logs: [], star: [], residentColumn: false, residents: [], problem: `Couldn't find the session date and note columns. Columns found: ${header.filter(Boolean).slice(0, 12).join(", ")}. Add your column names in File Audit settings.` };
   }
   return {
     star: [],
