@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { clsx } from "@/lib/clsx";
-import { CUSTOM, FREE_MAX_FILES, freeText, priceCap, TIERS, type Tier, type Work } from "@/lib/file-assurance/credits";
+import { FREE_MAX_FILES, freeText, priceCap, TIERS, type Tier, type Work } from "@/lib/file-assurance/credits";
 
 const MAX_FILE = 25 * 1024 * 1024;
 const MAX_ZIP = 150 * 1024 * 1024;
@@ -17,7 +17,6 @@ const ANGLE: Record<Tier, number> = { OVERSIGHT: -50, MILD: 0, INTENSE: 50 };
 type Done = { id: string; plan?: boolean; locked: boolean; cost: number; free: boolean; residents: number; counts: { major: number; high: number; medium: number; ok: number }; balance: number };
 type Phase = "idle" | "loaded" | "working" | "done";
 type Quote = { work: Work; prices: Record<Tier, { base: number; plan: number }>; token: string };
-const pounds = (credits: number) => `£${((credits * CUSTOM.pencePerCredit) / 100).toFixed(2)}`;
 const k = (n: number) => (n >= 10000 ? `${Math.round(n / 1000)}k` : n.toLocaleString("en-GB"));
 
 /**
@@ -44,7 +43,7 @@ export function AuditMachine({ balance: startBalance, freeLeft, aiReady, unlimit
   const [weighing, setWeighing] = useState(false);
   const total = files.reduce((n, f) => n + f.size, 0);
   const cost = quote ? quote.prices[tier][plan ? "plan" : "base"] : null;
-  const priceText = cost != null ? `${cost} credit${cost === 1 ? "" : "s"} (${pounds(cost)})${unlimited ? ", not charged" : ""}` : weighing ? "weighing the files…" : `up to ${priceCap(tier, plan)} credits`;
+  const priceText = cost != null ? `${cost} credit${cost === 1 ? "" : "s"}${unlimited ? ", not charged" : ""}` : weighing ? "weighing the files…" : `up to ${priceCap(tier, plan)} credits`;
 
   // Weigh the batch whenever it changes, so the price is known before the run.
   useEffect(() => {
@@ -199,7 +198,7 @@ export function AuditMachine({ balance: startBalance, freeLeft, aiReady, unlimit
               <label key={t} className={clsx(tier === t && "is-on", t !== "OVERSIGHT" && !aiReady && "is-off")}>
                 <input type="radio" name="fa-tier" id={`fa-tier-${t}`} value={t} checked={tier === t} disabled={working} onChange={() => setTier(t)} className="sr-only" />
                 <strong>{TIERS[t].label.replace(" audit", "")}</strong>
-                <span>{quote ? `${quote.prices[t].base} credits · ${pounds(quote.prices[t].base)}` : `up to ${pounds(priceCap(t, false))}`} · {TIERS[t].maxFiles} files max</span>
+                <span>{quote ? `${quote.prices[t].base} credit${quote.prices[t].base === 1 ? "" : "s"}` : `up to ${priceCap(t, false)} credits`} · {TIERS[t].maxFiles} files max</span>
                 {!unlimited && freeLeft[t] > 0 && <span className="fa-free-tag">{freeLeft[t]} free today</span>}
               </label>
             ))}
