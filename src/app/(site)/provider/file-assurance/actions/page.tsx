@@ -7,7 +7,7 @@ import { completeActionAction, reopenActionAction } from "@/server/actions/file-
 import { shortDate } from "@/lib/format";
 import { faNav } from "../nav";
 
-export const metadata = { title: "File Assurance actions", robots: { index: false } };
+export const metadata = { title: "File Audit actions", robots: { index: false } };
 export const dynamic = "force-dynamic";
 
 const SEV_RANK: Record<string, number> = { CRITICAL: 0, MAJOR: 0, HIGH: 1, MEDIUM: 2 };
@@ -17,17 +17,15 @@ export default async function ActionsPage({ searchParams }: { searchParams: Prom
   const fa = await requireFileAssurance("WORKER");
   const q = await searchParams;
   const worker = fa.role === "WORKER";
-  const [nav, all, runs] = await Promise.all([
+  const [nav, all] = await Promise.all([
     faNav(fa),
     fa.store.listActions({ ...(worker ? { assigneeUserId: fa.user.id } : {}), ...(q.show === "done" ? {} : { status: "OPEN" }) }),
-    fa.store.listRuns(1),
   ]);
   const now = new Date();
   const late = (a: (typeof all)[number]) => a.status === "OPEN" && a.dueAt < now;
   const actions = all
     .filter((a) => (!q.run || a.runId === q.run) && (!q.worker || a.worker === q.worker) && (!q.sev || a.severity === q.sev) && (!q.late || late(a)))
     .sort((a, b) => (SEV_RANK[a.severity] ?? 3) - (SEV_RANK[b.severity] ?? 3) || +a.dueAt - +b.dueAt);
-  const latestRun = q.run || runs[0]?.id;
   const byKey = <T,>(list: T[], key: (x: T) => string) => [...list.reduce((m, x) => m.set(key(x), [...(m.get(key(x)) ?? []), x]), new Map<string, T[]>())];
   const groups = byKey(actions, (a) => a.worker).sort((a, b) => b[1].length - a[1].length);
   const open = all.filter((a) => a.status === "OPEN");
@@ -36,7 +34,7 @@ export default async function ActionsPage({ searchParams }: { searchParams: Prom
   const filtered = Boolean(q.worker || q.sev || q.late || q.run);
 
   return (
-    <DashboardShell title="File Assurance actions" subtitle={worker ? "Actions for the residents you support." : "Every open action, by worker. Work top to bottom: the most serious come first."} nav={nav} active="/provider/file-assurance">
+    <DashboardShell title="File Audit actions" subtitle={worker ? "Actions for the residents you support." : "Every open action, by worker. Work top to bottom: the most serious come first."} nav={nav} active="/provider/file-assurance">
       <FaTabs role={fa.role} active="/provider/file-assurance/actions" />
 
       <div className="mb-4 grid grid-cols-2 gap-3 sm:grid-cols-4">
@@ -69,12 +67,14 @@ export default async function ActionsPage({ searchParams }: { searchParams: Prom
         <ul className="mt-2 list-disc space-y-1 pl-5 text-[14px] text-ink">{TODAYS_RULES.map((r) => <li key={r}>{r}</li>)}</ul>
       </details>
 
-      {!actions.length && <p className="rounded-card border border-dashed border-line-strong p-5 text-[15px] text-ink-soft">{filtered ? "Nothing matches these filters." : worker ? "No actions for you right now. If you expected some, ask your manager to link your login to your name in File Assurance settings." : "No actions to show. Actions appear when a check is run with the action plan."}</p>}
+      {!actions.length && <p className="rounded-card border border-dashed border-line-strong p-5 text-[15px] text-ink-soft">{filtered ? "Nothing matches these filters." : worker ? "No actions for you right now. If you expected some, ask your manager to link your login to your name in File Audit settings." : "No actions to show. Actions appear when a check is run with the action plan."}</p>}
       <div className="space-y-4">
-        {groups.map(([w, list], gi) => {
+        {groups.map(([w, list]) => {
           const residents = byKey(list, (a) => a.residentLabel);
           const wl = list.filter(late).length;
           const crit = list.filter((a) => a.severity === "CRITICAL").length;
+          // Their plan comes from the check their newest action came from, not just the latest check.
+          const planRun = q.run || list.reduce((x, a) => (a.createdAt > x.createdAt ? a : x)).runId;
           return (
             <details key={w} className="card overflow-hidden" open={groups.length === 1 || Boolean(q.worker)}>
               <summary className="fa-worker flex cursor-pointer list-none flex-wrap items-center gap-x-3 gap-y-1 px-4 py-3 hover:bg-paper-sunk">
@@ -83,7 +83,7 @@ export default async function ActionsPage({ searchParams }: { searchParams: Prom
                 <span className="text-[13px] text-ink-soft">{list.filter((a) => a.status === "OPEN").length} open · {residents.length} resident{residents.length === 1 ? "" : "s"}</span>
                 {crit > 0 && <span className="text-[13px] font-semibold text-clay">{crit} critical</span>}
                 {wl > 0 && <span className="text-[13px] font-semibold text-clay">{wl} overdue</span>}
-                {latestRun && <a href={`/api/file-assurance/runs/${latestRun}/pdf?kind=worker&worker=${encodeURIComponent(w)}`} className="ml-auto text-[13px] font-semibold text-pine-dark underline">Action plan (PDF)</a>}
+                {planRun && <a href={`/api/file-assurance/runs/${planRun}/pdf?kind=worker&worker=${encodeURIComponent(w)}`} className="ml-auto text-[13px] font-semibold text-pine-dark underline">Action plan (PDF)</a>}
               </summary>
               <div className="space-y-4 border-t border-line p-4">
                 {residents.map(([r, items]) => (
