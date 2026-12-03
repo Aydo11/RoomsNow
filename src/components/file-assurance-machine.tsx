@@ -16,7 +16,7 @@ const ANGLE: Record<Tier, number> = { OVERSIGHT: -50, MILD: 0, INTENSE: 50 };
 
 type Done = { id: string; plan?: boolean; locked: boolean; cost: number; free: boolean; residents: number; counts: { major: number; high: number; medium: number; ok: number }; balance: number };
 type Phase = "idle" | "loaded" | "working" | "done";
-type Quote = { work: Work; prices: Record<Tier, { base: number; plan: number }>; token: string };
+type Quote = { work: Work; prices: Record<Tier, { base: number; plan: number }>; token: string; roster?: { residents: { name: string; files: number }[]; unplaced: string[] } };
 const k = (n: number) => (n >= 10000 ? `${Math.round(n / 1000)}k` : n.toLocaleString("en-GB"));
 
 /**
@@ -164,6 +164,18 @@ export function AuditMachine({ balance: startBalance, freeLeft, aiReady, unlimit
             </li>
           ))}
         </ul>
+      )}
+      {quote?.roster && files.length > 0 && !working && (
+        <div className="fa-roster" aria-live="polite">
+          <p className="fa-roster__head">{quote.roster.residents.length} resident{quote.roster.residents.length === 1 ? "" : "s"} found · check before you run</p>
+          <ul className="fa-filelist">
+            {quote.roster.residents.map((r) => <li key={r.name}><span className="truncate">{r.name}</span><span className="tabular-nums">{r.files} file{r.files === 1 ? "" : "s"}</span><span /></li>)}
+          </ul>
+          {quote.roster.unplaced.length > 0 && (
+            <p className="fa-roster__warn">{quote.roster.unplaced.length} file{quote.roster.unplaced.length === 1 ? "" : "s"} not matched to anyone, so {quote.roster.unplaced.length === 1 ? "it won't" : "they won't"} be checked: {quote.roster.unplaced.slice(0, 5).map((n) => n.split(" - ").pop()).join(", ")}{quote.roster.unplaced.length > 5 ? "…" : ""}. Put the resident&apos;s name in the file or folder name.</p>
+          )}
+          <p className="fa-roster__sub">Same person twice under different spellings? They&apos;d be checked and charged twice. Rename the files to match, then drop them in again.</p>
+        </div>
       )}
 
       </div>
