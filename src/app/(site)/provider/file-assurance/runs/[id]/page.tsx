@@ -7,7 +7,9 @@ import { actionFor } from "@/lib/file-assurance/report-pdf";
 import { DashboardShell, DataTable } from "@/components/dashboard-shell";
 import { FormError, FormSuccess, SubmitButton } from "@/components/ui";
 import { AI_NOTE, FaTabs, Pill } from "@/components/file-assurance-ui";
-import { aiBreakdownAction, emailWorkersAction, saveRunToCloudAction, signOffRunAction } from "@/server/actions/file-assurance";
+import { aiBreakdownAction, buyCreditsAction, emailWorkersAction, saveRunToCloudAction, signOffRunAction, unlockRunAction } from "@/server/actions/file-assurance";
+import { accessOf, PACKS, TIERS, unlockQuote } from "@/lib/file-assurance/credits";
+import { londonDay } from "@/lib/file-assurance/execute";
 import { aiEnabled, readOverview, type AiReview } from "@/lib/file-assurance/ai";
 import { CLOUD_LABEL, type CloudProvider } from "@/lib/file-assurance/cloud";
 import { shortDate } from "@/lib/format";
@@ -16,7 +18,7 @@ import { faNav } from "../../nav";
 export const metadata = { title: "File check", robots: { index: false } };
 export const dynamic = "force-dynamic";
 
-export default async function RunPage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ emailed?: string; cloud?: string; saved?: string; ai?: string }> }) {
+export default async function RunPage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ emailed?: string; cloud?: string; saved?: string; ai?: string; unlock?: string }> }) {
   const fa = await requireFileAssurance("MANAGER");
   const { id } = await params;
   const query = await searchParams;
@@ -25,6 +27,20 @@ export default async function RunPage({ params, searchParams }: { params: Promis
   const [nav, prev, settings, connections] = await Promise.all([faNav(fa), fa.store.previousRun(run.createdAt), fa.store.settings(), fa.store.connections()]);
   await fa.store.audit(fa.user.id, "run.viewed", { runId: id });
   const result = run.result as unknown as RunResult;
+  const access = accessOf(result);
+  const wallet = await fa.store.credits(londonDay());
+  const n = result.residents.length;
+  const planCost = unlockQuote({ ...access, locked: false }, true, n);
+  const unlockMsg = query.unlock === "no_credits" && <div className="mb-5"><FormError message="You don't have enough credits for that. Buy a pack below." /></div>;
+  if (access.locked) {
+    return (
+      <DashboardShell title={`File check · ${shortDate(run.createdAt)}`} subtitle={`${n} residents · ${run.filesChecked} files read · locked`} nav={nav} active="/provider/file-assurance">
+        <FaTabs role={fa.role} active="/provider/file-assurance" />
+        {unlockMsg}
+        <LockedCheck runId={id} counts={run} residents={n} wanted={`${TIERS[access.tier].label}${access.plan ? " with action plan" : ""}`} cost={access.cost} balance={wallet.balance} freeLeft={!wallet.freeUsed} />
+      </DashboardShell>
+    );
+  }
   const changes = prev ? compareRuns(prev.result as unknown as RunResult, result) : [];
   const workers = [...new Set(result.residents.map((r) => r.worker))];
   const skipped = result.files.filter((f) => f.status === "NOT_CHECKED");
@@ -37,18 +53,26 @@ export default async function RunPage({ params, searchParams }: { params: Promis
       {query.emailed !== undefined && <div className="mb-5"><FormSuccess message={`Emailed ${query.emailed} worker(s). Emails contain initials and a link only.`} /></div>}
       {query.saved && query.cloud && query.cloud in CLOUD_LABEL && <div className="mb-5"><FormSuccess message={`Saved ${query.saved} report(s) to ${CLOUD_LABEL[query.cloud as CloudProvider]}.`} /></div>}
       {query.cloud === "failed" && <div className="mb-5"><FormError message="Saving didn't work. Reconnect your storage in Settings and try again." /></div>}
-      <p className="mb-4 rounded-card bg-pine-light/50 p-3 text-[13.5px] text-pine-dark">{AI_NOTE}</p>
+      {unlockMsg}
+      {query.unlock === "unlocked" && <div className="mb-5"><FormSuccess message="Unlocked. Everything for this check is below." /></div>}
+      <p className="mb-4 rounded-card bg-pine-light/50 p-3 text-[13.5px] text-pine-dark">{AI_NOTE} <span className="font-semibold">{TIERS[access.tier].label}{access.plan ? " with action plan" : ""}{access.free ? " (today's free audit)" : access.cost ? ` · ${access.cost} credits` : ""}.</span></p>
+      {!access.plan && (
+        <section className="card mb-5 flex flex-wrap items-center justify-between gap-3 border-pine/40 p-4">
+          <p className="max-w-[62ch] text-[14px]"><strong>Add the action plan</strong> for {planCost} credits: what to do for every finding, worker action plans and resident plans (PDF), actions on the Actions tab, and emails to workers. You have {wallet.balance} credits.</p>
+          <form action={unlockRunAction}><input type="hidden" name="runId" value={id} /><input type="hidden" name="plan" value="1" /><SubmitButton>Add action plan · {planCost} credits</SubmitButton></form>
+        </section>
+      )}
 
       <section className="card p-5">
         <h2 className="text-[17px] font-semibold">Reports</h2>
         <p className="mt-1 text-[13.5px] text-ink-soft">PDFs are made when you download them and aren&apos;t stored by RoomsNow. Connect Google Drive or OneDrive in Settings to save them there in one go.</p>
         <div className="mt-3 flex flex-wrap gap-2">
           <a className="btn-primary" href={pdf("kind=summary")}>Manager summary (PDF)</a>
-          {workers.map((w) => <a key={w} className="btn-secondary" href={pdf(`kind=worker&worker=${encodeURIComponent(w)}`)}>{result.residents.some((r) => r.worker === w && r.rating === "MAJOR") ? "MAJOR · " : ""}Action plan: {w}</a>)}
+          {access.plan && workers.map((w) => <a key={w} className="btn-secondary" href={pdf(`kind=worker&worker=${encodeURIComponent(w)}`)}>{result.residents.some((r) => r.worker === w && r.rating === "MAJOR") ? "MAJOR · " : ""}Action plan: {w}</a>)}
         </div>
         <form action={emailWorkersAction} className="mt-3 flex flex-wrap items-center gap-3">
           <input type="hidden" name="runId" value={id} />
-          <SubmitButton className="btn-secondary">Email workers their actions</SubmitButton>
+          {access.plan && <SubmitButton className="btn-secondary">Email workers their actions</SubmitButton>}
           {connections.map((c) => (
             <button key={c.provider} formAction={saveRunToCloudAction} name="provider" value={c.provider} className="btn-secondary">Save all reports to {CLOUD_LABEL[c.provider as CloudProvider]}</button>
           ))}
@@ -60,7 +84,7 @@ export default async function RunPage({ params, searchParams }: { params: Promis
       <section id="ai" className="card mt-6 p-5">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <h2 className="text-[17px] font-semibold">Summary (AI)</h2>
-          {aiEnabled() && (
+          {aiEnabled() && (access.tier !== "OVERSIGHT" || fa.siteAdmin) && (
             <form action={aiBreakdownAction}>
               <input type="hidden" name="runId" value={id} />
               <SubmitButton className="btn-secondary">{run.aiSummary ? "Write it again" : "Get AI summary"}</SubmitButton>
@@ -81,6 +105,8 @@ export default async function RunPage({ params, searchParams }: { params: Promis
             )}
             <p className="mt-3 text-[12px] text-ink-faint">Written by Claude on {shortDate(run.aiSummaryAt ?? run.createdAt)} from these results. Check it before acting.</p>
           </>
+        ) : access.tier === "OVERSIGHT" && !fa.siteAdmin ? (
+          <p className="mt-2 text-[14px] text-ink-soft">The AI summary comes with Mild and Intense audits. Pick one on the machine next time.</p>
         ) : aiEnabled() ? (
           <p className="mt-2 text-[14px] text-ink-soft">Get a plain-English summary of this check: what to fix first, patterns across workers, and what to do before sending anything to the council.</p>
         ) : (
@@ -102,7 +128,7 @@ export default async function RunPage({ params, searchParams }: { params: Promis
                   <td className="px-4 py-3"><Pill value={r.rating} /></td>
                   <td className="px-4 py-3 text-[14px]">{r.findings[0]?.title ?? "No issues"}</td>
                   <td className="px-4 py-3 text-[13px] text-ink-soft">{c ? `${c.was ?? "new"} → ${c.now}${c.fixed ? `, ${c.fixed} fixed` : ""}${c.added ? `, ${c.added} new` : ""}` : ""}</td>
-                  <td className="px-4 py-3"><a href={pdf(`kind=resident&ref=${r.ref}`)} className="text-[13px] font-semibold text-pine-dark underline">Resident plan (PDF)</a></td>
+                  <td className="px-4 py-3">{access.plan && <a href={pdf(`kind=resident&ref=${r.ref}`)} className="text-[13px] font-semibold text-pine-dark underline">Resident plan (PDF)</a>}</td>
                 </tr>
               );
             })}
@@ -128,7 +154,7 @@ export default async function RunPage({ params, searchParams }: { params: Promis
                     <div className="flex flex-wrap items-center gap-2"><Pill value={f.sev} /><span className="font-semibold text-ink">{f.title}</span></div>
                     <p className="mt-1 text-[14px] text-ink">{f.detail}</p>
                     {f.evidence && <p className="mt-1 text-[13px] text-ink-soft">Evidence: &ldquo;{f.evidence}&rdquo;</p>}
-                    <p className="mt-1 text-[13px] text-pine-dark">Next step: {actionFor(f.code)}</p>
+                    {access.plan && <p className="mt-1 text-[13px] text-pine-dark">Next step: {actionFor(f.code)}</p>}
                     {f.file && <p className="mt-0.5 text-[12px] text-ink-faint">Source: {f.file}</p>}
                   </li>
                 ))}
@@ -222,6 +248,51 @@ function AiReviewView({ review }: { review: AiReview }) {
         </div>
       ))}
       <p className="mt-3 text-[12px] text-ink-faint">Written by Claude from this resident&apos;s redacted notes, risk assessments and documents. Check it against the records before acting.</p>
+    </div>
+  );
+}
+
+/**
+ * A locked check. Only the rating counts are real: the resident cards are
+ * placeholders, so nothing locked ever reaches the browser.
+ */
+function LockedCheck({ runId, counts, residents, wanted, cost, balance, freeLeft }: { runId: string; counts: { major: number; high: number; medium: number; ok: number }; residents: number; wanted: string; cost: number; balance: number; freeLeft: boolean }) {
+  const oversight = unlockQuote({ tier: "OVERSIGHT", plan: false, locked: true, cost: 0 }, false, residents);
+  const withPlan = unlockQuote({ tier: "OVERSIGHT", plan: false, locked: true, cost: 0 }, true, residents);
+  return (
+    <div className="space-y-5">
+      <section className="card p-5">
+        <h2 className="text-[18px] font-semibold">This check is locked</h2>
+        <p className="mt-1 max-w-[65ch] text-[14px] text-ink-soft">The machine read {residents} resident{residents === 1 ? "" : "s"}. A {wanted} needed {cost} credits and you had {balance}. Here&apos;s what it found:</p>
+        <div className="mt-3 flex flex-wrap gap-2 text-[14px]">
+          <span className="inline-flex items-center gap-1.5"><Pill value="MAJOR" /> {counts.major}</span>
+          <span className="inline-flex items-center gap-1.5"><Pill value="HIGH" /> {counts.high}</span>
+          <span className="inline-flex items-center gap-1.5"><Pill value="MEDIUM" /> {counts.medium}</span>
+          <span className="inline-flex items-center gap-1.5"><Pill value="OK" /> {counts.ok}</span>
+        </div>
+        <div className="mt-4 flex flex-wrap gap-2">
+          <form action={unlockRunAction}><input type="hidden" name="runId" value={runId} /><SubmitButton>{freeLeft ? "Unlock as Oversight · free today" : `Unlock as Oversight · ${oversight} credits`}</SubmitButton></form>
+          <form action={unlockRunAction}><input type="hidden" name="runId" value={runId} /><input type="hidden" name="plan" value="1" /><SubmitButton className="btn-secondary">Oversight + action plan · {withPlan} credits</SubmitButton></form>
+        </div>
+        <p className="mt-2 text-[12.5px] text-ink-faint">Mild and Intense audits read the notes themselves, so for those, buy credits and drop the files into the machine again.</p>
+      </section>
+      <section className="card p-5">
+        <h2 className="text-[17px] font-semibold">Buy credits</h2>
+        <p className="mt-1 text-[13.5px] text-ink-soft">You have {balance} credits. Credits don&apos;t expire.</p>
+        <div className="mt-3 flex flex-wrap gap-2">
+          {Object.entries(PACKS).map(([k, p]) => (
+            <form key={k} action={buyCreditsAction}><input type="hidden" name="pack" value={k} /><SubmitButton className="btn-secondary">{p.label} · £{p.amount / 100}</SubmitButton></form>
+          ))}
+        </div>
+      </section>
+      <div aria-hidden className="pointer-events-none select-none space-y-4">
+        {Array.from({ length: Math.min(residents, 4) }, (_, i) => (
+          <div key={i} className="fa-locked card p-5">
+            <div className="h-5 w-24 rounded bg-ink/15" />
+            <div className="mt-4 space-y-2">{[92, 78, 85, 60].map((w) => <div key={w} className="h-3 rounded bg-ink/10" style={{ width: `${w - i * 3}%` }} />)}</div>
+          </div>
+        ))}
+      </div>
     </div>
   );
 }
