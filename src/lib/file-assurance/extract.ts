@@ -19,7 +19,7 @@ export type Extracted =
 
 export type FileMeta = { name: string; size: number; sha256: string; type: string; modified?: string };
 
-const BLOCKED = /\.(exe|msi|bat|cmd|com|scr|ps1|vbs|js|jar|sh|app|dll|xlsm|xltm|docm|dotm|pptm|zip|rar|7z|gz|tar|iso)$/i;
+const BLOCKED = /\.(exe|msi|bat|cmd|com|scr|ps1|vbs|js|jar|sh|app|dll|xlsm|xltm|docm|dotm|pptm|rar|7z|gz|tar|iso)$/i;
 const IMAGE = /\.(jpe?g|png|heic|heif|gif|webp|tiff?)$/i;
 
 export function fileMeta(name: string, buf: Buffer, lastModified?: number): FileMeta {
