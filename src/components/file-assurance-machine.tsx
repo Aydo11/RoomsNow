@@ -12,7 +12,7 @@ const mb = (n: number) => `${(n / 1024 / 1024).toFixed(1)}MB`;
 const ORDER: Tier[] = ["OVERSIGHT", "MILD", "INTENSE"];
 const ANGLE: Record<Tier, number> = { OVERSIGHT: -50, MILD: 0, INTENSE: 50 };
 
-type Done = { id: string; locked: boolean; cost: number; free: boolean; residents: number; counts: { major: number; high: number; medium: number; ok: number }; balance: number };
+type Done = { id: string; plan?: boolean; locked: boolean; cost: number; free: boolean; residents: number; counts: { major: number; high: number; medium: number; ok: number }; balance: number };
 type Phase = "idle" | "loaded" | "working" | "done";
 
 /**
@@ -72,7 +72,7 @@ export function AuditMachine({ balance: startBalance, freeLeft, aiReady, unlimit
       const res = await fetch("/api/file-assurance/upload", { method: "POST", body });
       const json = await res.json().catch(() => ({}));
       if (!res.ok || !json.id) throw new Error(json.error ?? "The machine jammed. Please try again.");
-      setDone(json);
+      setDone({ ...json, plan });
       setBalance(json.balance);
       setFiles([]);
       setPhase("done");
@@ -98,6 +98,9 @@ export function AuditMachine({ balance: startBalance, freeLeft, aiReady, unlimit
         </div>
       </div>
 
+      <div className="fa-row">
+      <div className="fa-col">
+      <p className="fa-step"><b>1</b> Drop the files in</p>
       {/* Hopper */}
       <div
         role="button"
@@ -130,6 +133,9 @@ export function AuditMachine({ balance: startBalance, freeLeft, aiReady, unlimit
         </ul>
       )}
 
+      </div>
+      <div className="fa-col">
+      <p className="fa-step"><b>4</b> Watch it work</p>
       {/* Body: gears, screen, lamps */}
       <div className={clsx("fa-body", working && "is-running")}>
         <svg className="fa-gear fa-gear--a" viewBox="0 0 100 100" aria-hidden><path d={GEAR} /><circle cx="50" cy="50" r="12" /></svg>
@@ -139,17 +145,19 @@ export function AuditMachine({ balance: startBalance, freeLeft, aiReady, unlimit
           {working ? <>&gt; {steps[step]}<span className="fa-caret" aria-hidden>_</span></>
             : phase === "done" && done ? <>&gt; Done. {done.residents} resident{done.residents === 1 ? "" : "s"} checked{done.locked ? " · LOCKED" : done.free ? " · free audit" : done.cost ? ` · ${done.cost} credits` : ""}</>
             : files.length ? <>&gt; Ready. {TIERS[tier].label}{plan ? " + action plan" : ""} · {free ? "free today" : `${perResident} credit${perResident === 1 ? "" : "s"} a resident`}</>
-            : <>&gt; Waiting for files<span className="fa-caret" aria-hidden>_</span></>}
+            : <>&gt; Waiting for files<span className="fa-caret" aria-hidden>_</span><br />&gt; Set: {TIERS[tier].label}{plan ? " + action plan" : ""} · {free ? "free today" : `${perResident} credit${perResident === 1 ? "" : "s"} a resident`}</>}
         </div>
-        <ol className="fa-lamps" aria-hidden>
-          {steps.map((s, i) => <li key={s} className={clsx(working && i < step && "is-done", working && i === step && "is-on", phase === "done" && "is-done")} title={s} />)}
+        <ol className="fa-lamps">
+          {steps.map((s, i) => <li key={s} className={clsx(working && i < step && "is-done", working && i === step && "is-on", phase === "done" && "is-done")}><i aria-hidden />{s}</li>)}
         </ol>
+      </div>
+      </div>
       </div>
 
       {/* Controls */}
       <div className="fa-controls">
         <fieldset className="fa-dial">
-          <legend>Depth</legend>
+          <legend><b>2</b> How deep?</legend>
           <div className="fa-dial__knob" style={{ ["--a" as string]: `${ANGLE[tier]}deg` }} aria-hidden><span /></div>
           <div className="fa-dial__options">
             {ORDER.map((t) => (
@@ -162,14 +170,25 @@ export function AuditMachine({ balance: startBalance, freeLeft, aiReady, unlimit
           </div>
           <p className="fa-dial__blurb">{TIERS[tier].blurb}{tier !== "OVERSIGHT" && !aiReady ? " Needs AI reading turned on in Settings." : ""}</p>
         </fieldset>
+        <div className="fa-planbox">
+        <p className="fa-step"><b>3</b> Add the action plan?</p>
         <label className={clsx("fa-switch", plan && "is-on")}>
           <input type="checkbox" id="fa-plan" checked={plan} disabled={working} onChange={(e) => setPlan(e.target.checked)} className="sr-only" />
           <span className="fa-switch__track" aria-hidden><span /></span>
-          <span><strong>Action plan</strong> +{PLAN_PER_RESIDENT} / resident<br /><span className="fa-switch__sub">What to do for every finding, worker and resident plans, actions for staff</span></span>
+          <span><strong>{plan ? "Action plan added" : "Add action plan"}</strong> +{PLAN_PER_RESIDENT} credits / resident</span>
         </label>
+        <ul className={clsx("fa-plan", plan && "is-on")} aria-live="polite">
+          <li>A next step for every finding</li>
+          <li>Each worker&apos;s action plan (PDF)</li>
+          <li>A plan per resident (PDF)</li>
+          <li>Tasks on the Actions tab, with due dates</li>
+          <li>Email workers their tasks</li>
+        </ul>
+        {!plan && <p className="fa-switch__sub">Without it you get the findings only.</p>}
+        </div>
         <button type="button" className={clsx("fa-lever", working && "is-pulled")} onClick={run} disabled={working || !files.length}>
           <span className="fa-lever__arm" aria-hidden><span /></span>
-          {working ? "Processing…" : "Pull to run"}
+          {working ? "Processing…" : files.length ? "Pull to run" : "Add files first"}
         </button>
       </div>
 
@@ -198,7 +217,10 @@ export function AuditMachine({ balance: startBalance, freeLeft, aiReady, unlimit
             <div className="fa-ticket__lines" aria-hidden><i /><i /><i /><i /></div>
             {done.locked && <span className="fa-ticket__stamp">Locked</span>}
             <p className="fa-ticket__note">{done.locked ? `Not enough credits for this one (${done.cost} needed, you have ${done.balance}). The ratings are above; unlock the rest or buy credits.` : "Your report is ready."}</p>
-            <a href={`/provider/file-assurance/runs/${done.id}`} className="btn-primary">{done.locked ? "Unlock options" : "Open the report"}</a>
+            <div className="flex flex-wrap gap-2">
+              <a href={`/provider/file-assurance/runs/${done.id}`} className="btn-primary">{done.locked ? "Unlock options" : "Open the report"}</a>
+              {!done.locked && done.plan && <a href={`/provider/file-assurance/actions?run=${done.id}`} className="btn-secondary">Actions by worker</a>}
+            </div>
           </div>
         )}
       </div>
