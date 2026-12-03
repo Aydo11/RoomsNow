@@ -34,11 +34,12 @@ function table(rows: Row[] = []) {
     createMany: async ({ data }: { data: Row[] }) => { rows.push(...data.map((d, i) => ({ id: `m${i}${Math.random()}`, ...d }))); return { count: data.length }; },
     updateMany: async ({ where, data }: { where: Row; data: Row }) => { const hit = rows.filter((r) => matches(r, where)); hit.forEach((r) => Object.assign(r, data)); return { count: hit.length }; },
     upsert: async ({ where, create, update }: { where: Row; create: Row; update: Row }) => { const r = rows.find((x) => matches(x, where)); if (r) Object.assign(r, update); else rows.push({ ...create }); return r; },
+    aggregate: async ({ where }: { where: Row }) => ({ _sum: { delta: rows.filter((r) => matches(r, where)).reduce((n, r) => n + (r.delta as number), 0) } }),
     deleteMany: async ({ where }: { where: Row }) => { const keep = rows.filter((r) => !matches(r, where)); const n = rows.length - keep.length; rows.splice(0, rows.length, ...keep); return { count: n }; },
   };
 }
 function fakeDb() {
-  const db = { faRun: table(), faAction: table(), faSettings: table(), faAudit: table(), faConnection: table(), $executeRaw: async () => 0, $transaction: async (fn: (tx: unknown) => unknown) => fn(db) };
+  const db = { faRun: table(), faAction: table(), faSettings: table(), faAudit: table(), faConnection: table(), faCreditTx: table(), $executeRaw: async () => 0, $transaction: async (fn: (tx: unknown) => unknown) => fn(db) };
   return db;
 }
 
@@ -119,6 +120,24 @@ test("retention deletes runs older than the provider's setting", async () => {
   assert.equal(db.faAction.rows.length, 0);
 });
 
+test("credits: balance, spending and refunds stay inside one provider, and survive delete-all", async () => {
+  const db = fakeDb();
+  const a = faStore(db as never, "company-a");
+  const b = faStore(db as never, "company-b");
+  await a.grant(20, "purchase:small", "checkout:1");
+  assert.equal((await a.credits("2026-12-03")).balance, 20);
+  assert.equal((await b.credits("2026-12-03")).balance, 0);
+  assert.equal(await b.spend(5, "audit"), false);
+  assert.equal(await a.spend(15, "audit"), true);
+  assert.equal(await a.spend(6, "audit"), false);
+  assert.equal((await a.credits("2026-12-03")).balance, 5);
+  await a.useFree("2026-12-03");
+  assert.equal((await a.credits("2026-12-03")).freeUsed, true);
+  assert.equal((await b.credits("2026-12-03")).freeUsed, false);
+  await a.deleteAll();
+  assert.equal((await a.credits("2026-12-03")).balance, 5);
+});
+
 /* ---------- Static guards ---------- */
 
 function files(dir: string): string[] {
@@ -126,7 +145,7 @@ function files(dir: string): string[] {
 }
 
 test("only the store touches File Assurance tables", () => {
-  const offenders = files("src").filter((f) => /\.(ts|tsx)$/.test(f) && !f.endsWith(join("file-assurance", "store.ts"))).filter((f) => /\bdb\.fa(Run|Action|Settings|Audit|Connection)\b/.test(readFileSync(f, "utf8")));
+  const offenders = files("src").filter((f) => /\.(ts|tsx)$/.test(f) && !f.endsWith(join("file-assurance", "store.ts"))).filter((f) => /\bdb\.fa(Run|Action|Settings|Audit|Connection|CreditTx)\b/.test(readFileSync(f, "utf8")));
   assert.deepEqual(offenders, []);
 });
 
