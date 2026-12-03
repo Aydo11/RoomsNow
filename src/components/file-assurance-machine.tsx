@@ -88,8 +88,10 @@ export function AuditMachine({ balance: startBalance, freeLeft, aiReady, unlimit
   }
 
   const working = phase === "working";
+  const shown = useCountUp(balance);
   return (
-    <section className="fa-machine" aria-label="Audit machine">
+    <section className={clsx("fa-machine", working && "is-working", phase === "done" && "is-done", over && "is-over")} aria-label="Audit machine">
+      <span className="fa-steam" aria-hidden><i /><i /><i /></span>
       <div className="fa-machine__top">
         <div>
           <p className="fa-machine__brand">RoomsNow · Audit machine</p>
@@ -97,7 +99,7 @@ export function AuditMachine({ balance: startBalance, freeLeft, aiReady, unlimit
         </div>
         <a href="/provider/file-assurance/credits" className="fa-meter" aria-live="polite" title="Buy more credits">
           <span className="fa-meter__label">Credits</span>
-          <span className="fa-meter__value">{unlimited ? "∞" : balance}</span>
+          <span className="fa-meter__value">{unlimited ? "∞" : shown}</span>
           {!unlimited && <span className={clsx("fa-meter__free", Object.values(freeLeft).every((n) => !n) && "is-used")}>{freeText(freeLeft)}</span>}
           {!unlimited && <span className="fa-meter__buy">+ Buy credits</span>}
         </a>
@@ -147,11 +149,12 @@ export function AuditMachine({ balance: startBalance, freeLeft, aiReady, unlimit
         <svg className="fa-gear fa-gear--b" viewBox="0 0 100 100" aria-hidden><path d={GEAR} /><circle cx="50" cy="50" r="12" /></svg>
         <div className="fa-screen" role="status">
           <span className="fa-screen__scan" aria-hidden />
-          {working ? <>&gt; {steps[step]}<span className="fa-caret" aria-hidden>_</span></>
+          {working ? <>&gt; <span key={step} className="fa-type" style={{ ["--n" as string]: steps[step].length }}>{steps[step]}</span><span className="fa-caret" aria-hidden>_</span></>
             : phase === "done" && done ? <>&gt; Done. {done.residents} resident{done.residents === 1 ? "" : "s"} checked{done.locked ? " · LOCKED" : done.free ? " · free audit" : done.cost ? ` · ${done.cost} credits` : ""}</>
             : files.length ? <>&gt; Ready. {TIERS[tier].label}{plan ? " + action plan" : ""} · {free ? "free today" : `${perResident} credit${perResident === 1 ? "" : "s"} a resident`}</>
             : <>&gt; Waiting for files<span className="fa-caret" aria-hidden>_</span><br />&gt; Set: {TIERS[tier].label}{plan ? " + action plan" : ""} · {free ? "free today" : `${perResident} credit${perResident === 1 ? "" : "s"} a resident`}</>}
         </div>
+        <div className="fa-progress" aria-hidden><span style={{ width: `${phase === "done" ? 100 : working ? Math.round(((step + 0.5) / steps.length) * 100) : 0}%` }} /></div>
         <ol className="fa-lamps">
           {steps.map((s, i) => <li key={s} className={clsx(working && i < step && "is-done", working && i === step && "is-on", phase === "done" && "is-done")}><i aria-hidden />{s}</li>)}
         </ol>
@@ -181,7 +184,7 @@ export function AuditMachine({ balance: startBalance, freeLeft, aiReady, unlimit
         <label className={clsx("fa-switch", plan && "is-on")}>
           <input type="checkbox" id="fa-plan" checked={plan} disabled={working} onChange={(e) => setPlan(e.target.checked)} className="sr-only" />
           <span className="fa-switch__track" aria-hidden><span /></span>
-          <span><strong>{plan ? "Action plan added" : "Add action plan"}</strong> +{PLAN_PER_RESIDENT} credits / resident</span>
+          <span><strong>{plan ? "Action plan added" : "Add action plan"}</strong> +{PLAN_PER_RESIDENT} credit{PLAN_PER_RESIDENT === 1 ? "" : "s"} / resident</span>
         </label>
         <ul className={clsx("fa-plan", plan && "is-on")} aria-live="polite">
           <li>A next step for every finding</li>
@@ -194,6 +197,7 @@ export function AuditMachine({ balance: startBalance, freeLeft, aiReady, unlimit
         </div>
         <button type="button" className={clsx("fa-lever", working && "is-pulled")} onClick={run} disabled={working || !files.length}>
           <span className="fa-lever__arm" aria-hidden><span /></span>
+          {working && <span className="fa-sparks" aria-hidden>{Array.from({ length: 8 }, (_, i) => <i key={i} style={{ ["--a" as string]: `${i * 45}deg` }} />)}</span>}
           {working ? "Processing…" : files.length ? "Pull to run" : "Add files first"}
         </button>
       </div>
@@ -217,6 +221,7 @@ export function AuditMachine({ balance: startBalance, freeLeft, aiReady, unlimit
       <div className="fa-tray">
         {phase === "done" && done && (
           <div className={clsx("fa-ticket", done.locked && "is-locked")}>
+            {!done.locked && <span className="fa-confetti" aria-hidden>{Array.from({ length: 14 }, (_, i) => <i key={i} style={{ ["--x" as string]: `${(i * 53) % 100}%`, ["--d" as string]: `${(i % 5) * 0.08}s`, ["--c" as string]: ["#ffc857", "#7cf2a5", "#ff7a66", "#8ec5ff"][i % 4] }} />)}</span>}
             <div className="fa-ticket__counts">
               <span><b>{done.counts.major}</b> MAJOR</span><span><b>{done.counts.high}</b> HIGH</span><span><b>{done.counts.medium}</b> MEDIUM</span><span><b>{done.counts.ok}</b> OK</span>
             </div>
@@ -240,3 +245,27 @@ const GEAR = Array.from({ length: 10 }, (_, i) => {
   const p = (r: number, d: number) => `${(50 + r * Math.cos(a + d)).toFixed(1)} ${(50 + r * Math.sin(a + d)).toFixed(1)}`;
   return `${i ? "L" : "M"}${p(36, -0.2)} L${p(46, -0.12)} L${p(46, 0.12)} L${p(36, 0.2)} L${p(36, 0.43)}`;
 }).join(" ") + " Z";
+
+/** Rolls the credit meter up or down to a new balance. */
+function useCountUp(target: number) {
+  const [value, setValue] = useState(target);
+  const from = useRef(target);
+  useEffect(() => {
+    const start = from.current;
+    if (start === target || window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      from.current = target;
+      return setValue(target);
+    }
+    const t0 = performance.now();
+    let raf = 0;
+    const tick = (t: number) => {
+      const k = Math.min(1, (t - t0) / 700);
+      setValue(Math.round(start + (target - start) * (1 - (1 - k) ** 3)));
+      if (k < 1) raf = requestAnimationFrame(tick);
+      else from.current = target;
+    };
+    raf = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(raf);
+  }, [target]);
+  return value;
+}
