@@ -1,5 +1,5 @@
 import { requireFileAssurance } from "@/lib/file-assurance/access";
-import { CUSTOM, freeText, PACKS, PLAN_PER_RESIDENT, TIERS } from "@/lib/file-assurance/credits";
+import { CUSTOM, EXAMPLES, freeText, MAX_PRICE, PACKS, price, TIERS } from "@/lib/file-assurance/credits";
 import { londonDay } from "@/lib/file-assurance/execute";
 import { DashboardShell } from "@/components/dashboard-shell";
 import { FormError, FormSuccess, SubmitButton } from "@/components/ui";
@@ -35,12 +35,25 @@ export default async function CreditsPage({ searchParams }: { searchParams: Prom
           <p className="text-[13.5px] text-ink-soft">{fa.siteAdmin ? "RoomsNow admins aren't charged." : freeText(wallet.freeLeft)}</p>
         </div>
         <div className="card p-5">
-          <span className="text-[12.5px] font-semibold uppercase tracking-wide text-ink-soft">What an audit costs (per resident)</span>
-          <ul className="mt-2 space-y-1 text-[14px]">
-            {Object.values(TIERS).map((t) => <li key={t.label} className="flex justify-between gap-3"><span>{t.label} <span className="text-[12.5px] text-ink-soft">· up to {t.maxFiles} files</span></span><span className="font-semibold tabular-nums">{t.perResident} credit{t.perResident === 1 ? "" : "s"} <span className="font-normal text-ink-soft">(about {pounds(t.perResident * CUSTOM.pencePerCredit)})</span></span></li>)}
-            <li className="flex justify-between gap-3 border-t border-line pt-1"><span>Action plan</span><span className="font-semibold tabular-nums">+{PLAN_PER_RESIDENT} credits</span></li>
-          </ul>
+          <span className="text-[12.5px] font-semibold uppercase tracking-wide text-ink-soft">How audits are priced</span>
+          <p className="mt-2 text-[14px] text-ink-soft">The machine weighs your files first: residents, support notes, risk assessment entries, documents and words. You see the exact price before you pull the lever. A whole audit with the action plan never costs more than {MAX_PRICE} credits (about {pounds(MAX_PRICE * CUSTOM.pencePerCredit)}).</p>
         </div>
+      </div>
+
+      <div className="card mt-3 overflow-x-auto">
+        <table className="w-full text-[14px]">
+          <thead><tr className="border-b border-line text-left text-[12.5px] text-ink-soft"><th className="px-4 py-2 font-semibold">Example</th>{Object.values(TIERS).map((t) => <th key={t.label} className="px-3 py-2 text-right font-semibold">{t.label.replace(" audit", "")}</th>)}<th className="px-4 py-2 text-right font-semibold">Intense + plan</th></tr></thead>
+          <tbody className="divide-y divide-line tabular-nums">
+            {EXAMPLES.map((e) => (
+              <tr key={e.label}>
+                <td className="px-4 py-2">{e.label}</td>
+                {(Object.keys(TIERS) as (keyof typeof TIERS)[]).map((t) => <td key={t} className="px-3 py-2 text-right">{pounds(price(t, false, e.work) * CUSTOM.pencePerCredit)}</td>)}
+                <td className="px-4 py-2 text-right font-semibold">{pounds(price("INTENSE", true, e.work) * CUSTOM.pencePerCredit)}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+        <p className="border-t border-line px-4 py-2 text-[12.5px] text-ink-soft">At {pounds(CUSTOM.pencePerCredit)} a credit. Packs bring the price down. Up to {TIERS.OVERSIGHT.maxFiles} files for Oversight, {TIERS.MILD.maxFiles} for Mild and {TIERS.INTENSE.maxFiles} for Intense in one go.</p>
       </div>
 
       {!fa.siteAdmin && (
@@ -53,7 +66,7 @@ export default async function CreditsPage({ searchParams }: { searchParams: Prom
                 {i === 1 && <span className="w-fit rounded-pill bg-pine-light px-2.5 py-0.5 text-[12px] font-bold text-pine-dark">Most popular</span>}
                 <span className="text-[24px] font-bold">{p.credits} credits</span>
                 <span className="text-[15px]">{pounds(p.amount)} <span className="text-[13px] text-ink-soft">· {pounds(Math.round(p.amount / p.credits))} a credit</span></span>
-                <span className="text-[13px] text-ink-soft">About {Math.floor(p.credits / (TIERS.INTENSE.perResident + PLAN_PER_RESIDENT))} Intense or {Math.floor(p.credits / TIERS.MILD.perResident)} Mild resident audits</span>
+                <span className="text-[13px] text-ink-soft">About {Math.floor(p.credits / price("INTENSE", true, EXAMPLES[1].work))} Intense audits with plans of a year&apos;s notes</span>
                 <SubmitButton className="btn-primary buy-btn mt-auto" pendingLabel="Opening checkout…">Buy {p.credits} credits</SubmitButton>
               </form>
             ))}
