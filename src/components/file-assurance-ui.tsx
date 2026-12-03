@@ -6,6 +6,7 @@ const TABS: { href: string; label: string; min: FaRole }[] = [
   { href: "/provider/file-assurance", label: "Overview", min: "MANAGER" },
   { href: "/provider/file-assurance/actions", label: "Actions", min: "WORKER" },
   { href: "/provider/file-assurance/files", label: "Files", min: "MANAGER" },
+  { href: "/provider/file-assurance/credits", label: "Credits", min: "MANAGER" },
   { href: "/provider/file-assurance/settings", label: "Settings", min: "ADMIN" },
   { href: "/provider/file-assurance/audit", label: "Audit trail", min: "ADMIN" },
 ];
@@ -13,7 +14,7 @@ const RANK: Record<FaRole, number> = { WORKER: 0, MANAGER: 1, ADMIN: 2 };
 
 export function FaTabs({ role, active }: { role: FaRole; active: string }) {
   return (
-    <nav aria-label="File Assurance" className="mb-5 flex flex-wrap gap-2">
+    <nav aria-label="File Audit" className="mb-5 flex flex-wrap gap-2">
       {TABS.filter((t) => RANK[role] >= RANK[t.min]).map((t) => (
         <Link key={t.href} href={t.href} aria-current={active === t.href ? "page" : undefined} className={clsx("rounded-pill px-3.5 py-1.5 text-[14px] font-semibold", active === t.href ? "bg-pine text-white" : "bg-paper-sunk text-ink-soft hover:text-ink")}>
           {t.label}
