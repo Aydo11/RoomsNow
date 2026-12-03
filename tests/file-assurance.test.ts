@@ -365,3 +365,24 @@ test("a quote is sealed to the company and the exact files", async () => {
   assert.equal(openQuote(token, "company-a", batchHash([files[0]])), null);
   assert.equal(openQuote("junk", "company-a", batchHash(files)), null);
 });
+
+test("files without a name are placed by file name, folder and the folders' other files", () => {
+  const txt = (name: string, text: string) => ({ name, data: Buffer.from(text) });
+  let roster: import("../src/lib/file-assurance/run").Roster | undefined;
+  const r = runAudit("company-a", [
+    txt("82 Cherry Orchard - Room 1 - plan.txt", "Support plan\nName of resident: John Smith"),
+    txt("82 Cherry Orchard - Room 2 - plan.txt", "Support plan\nName of resident: Mary Jones"),
+    txt("82 Cherry Orchard - John Smith risk assessment.txt", "Risk assessment\nScore 3"),
+    txt("82 Cherry Orchard - Room 2 - needs.txt", "Needs assessment\nHousing"),
+    txt("Ann Lee - intro.txt", "Welcome pack"),
+    txt("misc.txt", "Some notes"),
+  ], { thresholds: DEFAULT_THRESHOLDS, now, onRoster: (x) => (roster = x) });
+  const files = (n: string) => roster!.residents.find((x) => x.name === n)?.files;
+  assert.equal(files("John Smith"), 2);
+  assert.equal(files("Mary Jones"), 2);
+  assert.equal(files("Ann Lee"), 1);
+  assert.ok(!roster!.residents.some((x) => /cherry/i.test(x.name)), "a house folder is not a resident");
+  assert.deepEqual(roster!.unplaced, ["misc.txt"]);
+  assert.equal(r.residents.length, 3);
+  assert.doesNotMatch(JSON.stringify(r), /John Smith|Mary Jones|Ann Lee/, "names are not stored");
+});
