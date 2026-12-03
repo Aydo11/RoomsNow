@@ -1864,7 +1864,7 @@ html[data-theme="dark"] .benefits-strip-sub { color: #8fd9b6; }
 
 /* ---------- File Assurance audit machine (one steel look in both themes) ---------- */
 .fa-machine { --m-steel: #23303f; --m-steel-2: #2e3e51; --m-edge: #415469; --m-text: #e8eef5; --m-soft: #a9b8c8; --m-glow: #7cf2a5; --m-amber: #ffc857; --m-red: #ff7a66;
-  position: relative; border-radius: 22px; padding: 18px; color: var(--m-text);
+  position: relative; border-radius: 22px; padding: 18px; color: var(--m-text); container: fa / inline-size; min-width: 0;
   background: linear-gradient(160deg, var(--m-steel-2), var(--m-steel) 60%); border: 1px solid var(--m-edge);
   box-shadow: inset 0 1px 0 rgb(255 255 255 / 8%), 0 18px 40px -18px rgb(10 20 35 / 55%); display: grid; gap: 14px; }
 .fa-machine__top { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; align-items: flex-start; }
@@ -1915,7 +1915,7 @@ html[data-theme="dark"] .benefits-strip-sub { color: #8fd9b6; }
 .fa-lamps li.is-on i { background: var(--m-amber); box-shadow: 0 0 10px var(--m-amber); animation: fa-blink .7s ease-in-out infinite alternate; }
 .fa-lamps li.is-done i { background: var(--m-glow); box-shadow: 0 0 8px rgb(124 242 165 / 70%); }
 .fa-row { display: grid; gap: 14px; } .fa-col { display: grid; gap: 8px; align-content: start; min-width: 0; }
-@media (min-width: 900px) { .fa-row { grid-template-columns: 1.1fr 1fr; } }
+@container fa (min-width: 760px) { .fa-row { grid-template-columns: 1.1fr 1fr; } }
 .fa-step { font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--m-soft); font-weight: 700; display: flex; align-items: center; gap: 8px; }
 .fa-step b, .fa-dial legend b { display: inline-grid; place-items: center; width: 20px; height: 20px; border-radius: 50%; background: var(--m-amber); color: #1d2633; font-size: 11.5px; letter-spacing: 0; }
 .fa-planbox { display: grid; gap: 8px; align-content: start; }
@@ -1927,7 +1927,7 @@ html[data-theme="dark"] .benefits-strip-sub { color: #8fd9b6; }
 @keyframes fa-blink { to { opacity: .45; } }
 
 .fa-controls { display: grid; grid-template-columns: 1fr auto; gap: 14px; align-items: center; }
-@media (min-width: 900px) { .fa-controls { grid-template-columns: 1.4fr 1fr auto; align-items: start; } .fa-controls .fa-dial { grid-column: auto; } }
+@container fa (min-width: 760px) { .fa-controls { grid-template-columns: 1.4fr 1fr auto; align-items: start; } .fa-controls .fa-dial { grid-column: auto; } }
 .fa-dial { grid-column: 1 / -1; display: grid; grid-template-columns: 64px 1fr; gap: 8px 12px; align-items: center; border: 0; padding: 0; min-width: 0; }
 .fa-dial legend { font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--m-soft); font-weight: 700; margin-bottom: 8px; display: flex; align-items: center; gap: 8px; }
 .fa-dial__knob { width: 60px; height: 60px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #5d738b, #26323f 70%); border: 2px solid var(--m-edge); position: relative;
