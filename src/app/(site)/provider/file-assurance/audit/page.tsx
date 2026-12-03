@@ -4,7 +4,7 @@ import { FaTabs } from "@/components/file-assurance-ui";
 import { db } from "@/lib/db";
 import { faNav } from "../nav";
 
-export const metadata = { title: "File Assurance audit trail", robots: { index: false } };
+export const metadata = { title: "File Audit audit trail", robots: { index: false } };
 export const dynamic = "force-dynamic";
 
 const LABEL: Record<string, string> = {
@@ -19,7 +19,7 @@ export default async function AuditPage() {
   const who = (id: string | null) => people.find((p) => p.id === id) ?? null;
 
   return (
-    <DashboardShell title="File Assurance audit trail" subtitle="Who ran, viewed, signed off and downloaded what, and when." nav={nav} active="/provider/file-assurance">
+    <DashboardShell title="File Audit audit trail" subtitle="Who ran, viewed, signed off and downloaded what, and when." nav={nav} active="/provider/file-assurance">
       <FaTabs role={fa.role} active="/provider/file-assurance/audit" />
       <p className={`mb-4 rounded-card p-3 text-[14px] font-semibold ${intact ? "bg-positive-surface text-positive" : "bg-clay-light text-clay"}`}>
         {intact ? "Audit trail intact: every entry's fingerprint matches the one before it." : "Warning: the audit trail doesn't match its fingerprints. Contact RoomsNow support."}
