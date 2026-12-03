@@ -21,8 +21,10 @@ export type Work = { residents: number; notes: number; risks: number; docs: numb
 export const MAX_PRICE = 100;
 /** The action plan adds a quarter. */
 export const PLAN_UPLIFT = 1.25;
+/** Turn this up or down to make every audit dearer or cheaper; the per-resident cap still applies. */
+export const RATE = 1.5;
 /** Intense credits before the cap: a resident, every note, risk entry, document and 2,000 words add to it. */
-export const workUnits = (w: Work) => Math.max(1, w.residents) * 3 + w.notes * 0.15 + w.risks * 0.3 + w.docs * 0.5 + w.words / 2000;
+export const workUnits = (w: Work) => RATE * (Math.max(1, w.residents) * 3 + w.notes * 0.15 + w.risks * 0.3 + w.docs * 0.5 + w.words / 2000);
 export const priceCap = (tier: Tier, plan: boolean) => Math.round(MAX_PRICE * TIERS[tier].mult * (plan ? 1 : 1 / PLAN_UPLIFT));
 /** Credits for one audit of this batch (at least 1, never above the cap for each resident). */
 // shortcut: the cap is applied to the batch total (cap × residents), not resident by resident; split it per resident if one huge file in a mixed batch ever matters.
@@ -50,6 +52,7 @@ export const PACKS = {
   SMALL: { credits: 40, amount: 1000, label: "40 credits" },
   MEDIUM: { credits: 120, amount: 2500, label: "120 credits" },
   LARGE: { credits: 400, amount: 7000, label: "400 credits" },
+  XL: { credits: 2000, amount: 30000, label: "2,000 credits" },
 } as const;
 export type Pack = keyof typeof PACKS;
 /** Any number of credits at the single-credit price. Packs are cheaper per credit. */
