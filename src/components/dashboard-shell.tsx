@@ -6,7 +6,37 @@ import { clsx } from "@/lib/clsx";
  * same group should sit next to each other); `also` lists other pages that
  * count as this item, for one menu entry that covers several tabbed pages.
  */
-export type NavItem = { href: string; label: string; badge?: number; group?: string; also?: string[] };
+export type NavItem = { href: string; label: string; badge?: number; group?: string; also?: string[]; icon?: NavIcon };
+
+/** Small line icons for menu links (24px grid, stroked). */
+const ICONS = {
+  home: "M3 11.5 12 4l9 7.5M5.5 10v9.5h13V10",
+  audit: "M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8zM14 3v5h5M9 14l2 2 4-4",
+  advert: "M4 5h16v14H4zM4 9h16M8 13h5",
+  story: "M5 4h14v16l-7-4-7 4z",
+  bed: "M3 18v-8m18 8v-5a3 3 0 0 0-3-3H8v8M3 14h18M6 10a1.5 1.5 0 1 0 0-.01",
+  inbox: "M4 13h4l2 3h4l2-3h4M5 5h14l1 8v6H4v-6z",
+  referral: "M16 4h4v4M20 4l-7 7M10 5H5v14h14v-5",
+  calendar: "M4 6h16v14H4zM4 10h16M8 3v4M16 3v4",
+  share: "M17 8a3 3 0 1 0-3-3M7 15a3 3 0 1 0 0-.01M17 22a3 3 0 1 0 0-.01M9.6 13.5l4.8-7M9.6 16.5l4.8 3",
+  star: "m12 4 2.4 5 5.6.8-4 3.9 1 5.5-5-2.7-5 2.7 1-5.5-4-3.9 5.6-.8z",
+  chat: "M4 5h16v11H9l-5 4z",
+  people: "M9 11a3.5 3.5 0 1 0 0-.01M2.5 20a6.5 6.5 0 0 1 13 0M16 4.5a3.5 3.5 0 0 1 0 6.5M18 14a6 6 0 0 1 3.5 6",
+  tools: "M14.5 6.5a4 4 0 0 0 5 5l-9 9a2.1 2.1 0 0 1-3-3l9-9a4 4 0 0 0-2-2z",
+  card: "M3 6h18v12H3zM3 10h18M7 15h4",
+  sparkle: "M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.5 2.5M15.5 15.5 18 18M6 18l2.5-2.5M15.5 8.5 18 6",
+  megaphone: "M3 10v4h3l7 4V6L6 10zM17 9a4 4 0 0 1 0 6",
+  badge: "M12 3l2.5 2 3.2-.3.8 3.1 2.5 2-1.6 2.8.6 3.2-3.1.9-1.9 2.6-3-1.4-3 1.4-1.9-2.6-3.1-.9.6-3.2L2.9 9.8l2.5-2 .8-3.1 3.2.3zM9 12l2 2 4-4",
+  shield: "M12 3 4 6v6c0 4.5 3.4 8 8 9 4.6-1 8-4.5 8-9V6zM9 12l2 2 4-4",
+  bolt: "M13 3 5 14h6l-1 7 8-11h-6z",
+  chart: "M4 20V4M4 20h16M8 16v-4M12 16V8M16 16v-6",
+  gift: "M4 10h16v10H4zM3 7h18v3H3zM12 7v13M12 7c-2-3-5-3-5-1s3 1 5 1c2 0 5 1 5-1s-3-2-5 1",
+  settings: "M12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6zM19 12l2-1-1-3-2.2.3-1.5-1.5L16.6 4l-3-1-1 2h-1.2l-1-2-3 1 .3 2.2L6.2 7.7 4 7.4l-1 3 2 1v1.2l-2 1 1 3 2.2-.3 1.5 1.5-.3 2.2 3 1 1-2h1.2l1 2 3-1-.3-2.2 1.5-1.5 2.2.3 1-3-2-1z",
+} as const;
+export type NavIcon = keyof typeof ICONS;
+const NavGlyph = ({ name }: { name: NavIcon }) => (
+  <svg aria-hidden="true" viewBox="0 0 24 24" className="h-[18px] w-[18px] shrink-0" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round"><path d={ICONS[name]} /></svg>
+);
 
 type NavGroup = { name?: string; items: NavItem[] };
 
@@ -54,7 +84,10 @@ export function DashboardShell({
             current ? "bg-ink text-white" : "text-ink-soft hover:bg-paper-sunk hover:text-ink",
           )}
         >
-          {item.label}
+          <span className="flex min-w-0 items-center gap-2.5">
+            {item.icon && <NavGlyph name={item.icon} />}
+            <span className="truncate">{item.label}</span>
+          </span>
           {item.badge ? (
             <span
               className={clsx(
