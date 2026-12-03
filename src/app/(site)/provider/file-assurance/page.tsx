@@ -4,16 +4,15 @@ import { requireFileAssurance } from "@/lib/file-assurance/access";
 import type { RunResult } from "@/lib/file-assurance/run";
 import { DashboardShell, DataTable, StatCard } from "@/components/dashboard-shell";
 import { FormError, FormSuccess, SubmitButton } from "@/components/ui";
-import { buyCreditsAction, checkInboxNowAction, enableAiReadingAction } from "@/server/actions/file-assurance";
+import { checkInboxNowAction, enableAiReadingAction } from "@/server/actions/file-assurance";
 import { aiEnabled } from "@/lib/file-assurance/ai";
 import { AuditMachine } from "@/components/file-assurance-machine";
 import { londonDay } from "@/lib/file-assurance/execute";
-import { PACKS } from "@/lib/file-assurance/credits";
 import { AI_NOTE, FaTabs, Pill } from "@/components/file-assurance-ui";
 import { shortDate } from "@/lib/format";
 import { faNav } from "./nav";
 
-export const metadata = { title: "File Assurance", robots: { index: false } };
+export const metadata = { title: "File Audit", robots: { index: false } };
 export const dynamic = "force-dynamic";
 
 export default async function FileAssurancePage({ searchParams }: { searchParams: Promise<{ deleted?: string; inbox?: string; ai?: string; credits?: string }> }) {
@@ -29,9 +28,9 @@ export default async function FileAssurancePage({ searchParams }: { searchParams
   const peak = Math.max(1, ...trend.map((r) => r.major + r.high + r.medium + r.ok));
 
   return (
-    <DashboardShell title="File Assurance" subtitle="Check support records before they go to the council or managing agent. Only your organisation can see this." nav={nav} active="/provider/file-assurance">
+    <DashboardShell title="File Audit" subtitle="Check support records before they go to the council or managing agent. Only your organisation can see this." nav={nav} active="/provider/file-assurance">
       <FaTabs role={fa.role} active="/provider/file-assurance" />
-      {query.deleted && <div className="mb-5"><FormSuccess message="All File Assurance data for your organisation has been deleted." /></div>}
+      {query.deleted && <div className="mb-5"><FormSuccess message="All File Audit data for your organisation has been deleted." /></div>}
       {query.credits === "complete" && <div className="mb-5"><FormSuccess message="Credits added. They'll show on the machine's meter (Stripe can take a few seconds)." /></div>}
       {query.credits === "failed" && <div className="mb-5"><FormError message="Payments aren't available right now. Try again later." /></div>}
       {query.ai === "on" && <div className="mb-5"><FormSuccess message="In-depth AI analysis is on. Upload the files again to get it for each resident." /></div>}
@@ -63,14 +62,9 @@ export default async function FileAssurancePage({ searchParams }: { searchParams
       <div className="mt-6 space-y-4">
           <AuditMachine balance={wallet.balance} freeLeft={!wallet.freeUsed} aiReady={aiEnabled() && settings.aiReading} unlimited={fa.siteAdmin} />
           {!fa.siteAdmin && (
-            <section className="card p-4">
-              <h2 className="text-[15px] font-semibold">Top up credits</h2>
-              <p className="mt-1 text-[13px] text-ink-soft">Oversight 1, Mild 3, Intense 6 credits a resident, action plan +2. One Oversight a day is free. Credits don&apos;t expire.</p>
-              <div className="mt-3 flex flex-wrap gap-2">
-                {Object.entries(PACKS).map(([k, p]) => (
-                  <form key={k} action={buyCreditsAction}><input type="hidden" name="pack" value={k} /><SubmitButton className="btn-secondary">{p.label} · £{p.amount / 100}</SubmitButton></form>
-                ))}
-              </div>
+            <section className="card flex flex-wrap items-center justify-between gap-3 p-4">
+              <p className="text-[14px]"><strong>{wallet.balance} credits.</strong> <span className="text-ink-soft">Oversight 1, Mild 3, Intense 6 a resident, action plan +2. One Oversight a day is free.</span></p>
+              <a href="/provider/file-assurance/credits" className="btn-primary">Buy credits</a>
             </section>
           )}
       </div>
