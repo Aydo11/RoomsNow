@@ -217,6 +217,8 @@ test("a run groups files by resident, stores initials only and lists unreadable 
   assert.equal(result.residents.length, 1);
   assert.equal(result.residents[0].initials, "JS");
   assert.equal(result.residents[0].worker, "Amy Lee");
+  assert.equal(result.work?.residents, 1);
+  assert.ok(result.work!.notes > 0 && result.work!.words > 0, "the batch is weighed for pricing");
   assert.equal(result.files.find((f) => f.name.endsWith(".jpg"))?.status, "NOT_CHECKED");
   const stored = JSON.stringify(result);
   assert.doesNotMatch(stored, /John|Smith/);
@@ -319,17 +321,22 @@ test("cloud refresh tokens are encrypted and tamper-evident", () => {
   assert.throws(() => openToken([iv, tag, body.slice(0, -2) + (body.endsWith("A") ? "B" : "A")].join(".")));
 });
 
-test("credits: quotes per resident, free daily Oversight, unlock prices and old runs", async () => {
-  const { quote, freeEligible, unlockQuote, accessOf } = await import("../src/lib/file-assurance/credits");
-  assert.equal(quote("OVERSIGHT", false, 4), 4);
-  assert.equal(quote("MILD", true, 4), 12);
-  assert.equal(quote("INTENSE", false, 0), 6);
+test("credits: priced by workload with a cap, free daily audits, unlock prices and old runs", async () => {
+  const { price, EXAMPLES, MAX_PRICE, freeEligible, unlockQuote, accessOf } = await import("../src/lib/file-assurance/credits");
+  const twoYears = EXAMPLES[2].work;
+  assert.deepEqual([price("OVERSIGHT", false, twoYears), price("MILD", false, twoYears), price("INTENSE", false, twoYears), price("INTENSE", true, twoYears)], [6, 18, 43, 54]);
+  const huge = { residents: 40, notes: 5000, risks: 800, docs: 400, words: 2_000_000 };
+  assert.equal(price("INTENSE", true, huge), MAX_PRICE);
+  assert.equal(price("INTENSE", false, huge), 80);
+  assert.equal(price("OVERSIGHT", false, { residents: 0, notes: 0, risks: 0, docs: 0, words: 0 }), 1);
   assert.ok(freeEligible(false, 3));
   assert.ok(!freeEligible(true, 1) && !freeEligible(false, 4));
+  // Older runs only know their resident count.
   const locked = { tier: "INTENSE" as const, plan: true, locked: true, cost: 48 };
-  assert.equal(unlockQuote(locked, false, 4), 4);
-  assert.equal(unlockQuote(locked, true, 4), 8);
+  assert.equal(unlockQuote(locked, false, 4), 2);
+  assert.equal(unlockQuote({ ...locked, work: twoYears }, true, 1), price("OVERSIGHT", true, twoYears));
   assert.equal(unlockQuote({ tier: "MILD", plan: true, locked: false, cost: 0 }, true, 4), 0);
+  assert.equal(unlockQuote({ tier: "MILD", plan: false, locked: false, cost: 0 }, true, 4), 1);
   assert.deepEqual(accessOf({}), { tier: "INTENSE", plan: true, locked: false, cost: 0 });
 });
 
@@ -344,4 +351,15 @@ test("zip uploads unpack into their files, keeping folder names and dropping clu
 test("public sample reports build from fictional data", async () => {
   const { SAMPLE_PDFS } = await import("../src/lib/file-assurance/sample");
   for (const make of Object.values(SAMPLE_PDFS)) assert.equal(make().subarray(0, 5).toString(), "%PDF-");
+});
+
+test("a quote is sealed to the company and the exact files", async () => {
+  const { batchHash, sealQuote, openQuote } = await import("../src/lib/file-assurance/quote");
+  const files = [{ name: "a.csv", data: Buffer.from("x") }, { name: "b.csv", data: Buffer.from("y") }];
+  const work = { residents: 1, notes: 2, risks: 0, docs: 0, words: 10 };
+  const token = sealQuote("company-a", batchHash(files), work);
+  assert.deepEqual(openQuote(token, "company-a", batchHash([...files].reverse())), work);
+  assert.equal(openQuote(token, "company-b", batchHash(files)), null);
+  assert.equal(openQuote(token, "company-a", batchHash([files[0]])), null);
+  assert.equal(openQuote("junk", "company-a", batchHash(files)), null);
 });
