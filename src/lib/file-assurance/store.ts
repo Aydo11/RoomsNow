@@ -11,7 +11,7 @@ import type { Field } from "./records";
  * import db for these tables directly (tests/file-assurance-isolation.test.ts).
  */
 
-type Db = Pick<PrismaClient, "faRun" | "faAction" | "faSettings" | "faAudit" | "faConnection" | "$transaction" | "$executeRaw">;
+type Db = Pick<PrismaClient, "faRun" | "faAction" | "faSettings" | "faAudit" | "faConnection" | "faCreditTx" | "$transaction" | "$executeRaw">;
 
 export type FaSettingsValue = {
   thresholds: Thresholds;
@@ -71,6 +71,51 @@ export function faStore(db: Db, companyId: string) {
     },
     removeConnection(provider: string) {
       return db.faConnection.deleteMany({ where: { ...scope, provider } });
+    },
+
+    /** Credit balance (sum of the ledger) and whether today's free audit is used. */
+    async credits(day: string) {
+      const [sum, free] = await Promise.all([
+        db.faCreditTx.aggregate({ where: scope, _sum: { delta: true } }),
+        db.faCreditTx.findFirst({ where: { ...scope, ref: `free:${companyId}:${day}` }, select: { id: true } }),
+      ]);
+      return { balance: sum._sum.delta ?? 0, freeUsed: Boolean(free) };
+    },
+    /** Claims today's free audit. False if it's already been used. */
+    async useFree(day: string, runId?: string) {
+      try {
+        await db.faCreditTx.create({ data: { companyId, delta: 0, reason: "free_daily", ref: `free:${companyId}:${day}`, runId } });
+        return true;
+      } catch (error) {
+        if ((error as { code?: string }).code === "P2002") return false;
+        throw error;
+      }
+    },
+    /** Takes credits if the balance covers them. Serialised per company so two audits can't overspend. */
+    spend(cost: number, reason: string, runId?: string) {
+      return db.$transaction(async (tx) => {
+        await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${`fa-credits:${companyId}`}))`;
+        const sum = await tx.faCreditTx.aggregate({ where: scope, _sum: { delta: true } });
+        if ((sum._sum.delta ?? 0) < cost) return false;
+        await tx.faCreditTx.create({ data: { companyId, delta: -cost, reason, runId } });
+        return true;
+      });
+    },
+    /** Adds credits. With a ref (a Stripe checkout) it only ever happens once. */
+    async grant(amount: number, reason: string, ref?: string, runId?: string) {
+      try {
+        await db.faCreditTx.create({ data: { companyId, delta: amount, reason, ref, runId } });
+        return true;
+      } catch (error) {
+        if ((error as { code?: string }).code === "P2002") return false;
+        throw error;
+      }
+    },
+    creditHistory(take = 20) {
+      return db.faCreditTx.findMany({ where: scope, orderBy: { createdAt: "desc" }, take });
+    },
+    setRunResult(id: string, result: unknown, counts?: { major: number; high: number; medium: number; ok: number }) {
+      return db.faRun.updateMany({ where: { id, ...scope }, data: { result: result as Prisma.InputJsonValue, ...counts } });
     },
 
     listRuns(take = 30) {
@@ -138,7 +183,7 @@ export function faStore(db: Db, companyId: string) {
       return ids.length;
     },
 
-    /** Removes everything this provider has in File Assurance, including the audit trail. */
+    /** Removes everything this provider has in File Assurance, including the audit trail. Credits stay: they are payment records with no resident data. */
     async deleteAll() {
       await db.$transaction(async (tx) => {
         await tx.$executeRaw`SELECT set_config('roomsnow.fa_purge', 'on', true)`;
