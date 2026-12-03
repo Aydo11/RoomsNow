@@ -1986,3 +1986,4 @@ details[open] > .fa-worker .fa-chevron { transform: rotate(90deg); }
 a.fa-meter { text-decoration: none; transition: border-color .2s, transform .2s; } a.fa-meter:hover { border-color: var(--m-amber); transform: translateY(-1px); }
 a.fa-meter:focus-visible { outline: 2px solid var(--m-amber); outline-offset: 2px; }
 .fa-meter__buy { font-size: 12px; font-weight: 700; color: var(--m-amber); }
+.fa-free-tag { width: fit-content; margin-top: 2px; border-radius: 99px; padding: 0 6px; font-size: 10.5px; font-weight: 800; letter-spacing: .03em; background: #1f4a33; color: var(--m-glow); }
