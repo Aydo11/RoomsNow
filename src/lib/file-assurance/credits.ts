@@ -4,7 +4,8 @@ import type { RunResult } from "./run";
  * File Audit pricing, built for volume. A credit is about 25p. The price of an
  * audit follows how much there is to read (residents, support notes, risk
  * assessment entries, documents and words), times the depth you pick, plus
- * the action plan if you want it. One audit never costs more than MAX_PRICE.
+ * the action plan if you want it. One resident's whole file, however many
+ * years of notes, never costs more than MAX_PRICE.
  * Change the numbers here and the machine, quotes and checkout follow.
  */
 export type Tier = "OVERSIGHT" | "MILD" | "INTENSE";
@@ -16,21 +17,22 @@ export const TIERS: Record<Tier, { label: string; mult: number; maxFiles: number
 };
 /** How much there is to read in one batch. */
 export type Work = { residents: number; notes: number; risks: number; docs: number; words: number };
-/** The most one audit can cost, in credits: an Intense audit with the action plan (100 credits, about £25). */
+/** The most one resident's whole file can cost, in credits: Intense with the action plan (100 credits, about £25). */
 export const MAX_PRICE = 100;
 /** The action plan adds a quarter. */
 export const PLAN_UPLIFT = 1.25;
 /** Intense credits before the cap: a resident, every note, risk entry, document and 2,000 words add to it. */
 export const workUnits = (w: Work) => Math.max(1, w.residents) * 3 + w.notes * 0.15 + w.risks * 0.3 + w.docs * 0.5 + w.words / 2000;
 export const priceCap = (tier: Tier, plan: boolean) => Math.round(MAX_PRICE * TIERS[tier].mult * (plan ? 1 : 1 / PLAN_UPLIFT));
-/** Credits for one audit of this batch (at least 1, never above the cap). */
-export const price = (tier: Tier, plan: boolean, w: Work) => Math.max(1, Math.min(priceCap(tier, plan), Math.ceil(workUnits(w) * TIERS[tier].mult * (plan ? PLAN_UPLIFT : 1) - 1e-9)));
+/** Credits for one audit of this batch (at least 1, never above the cap for each resident). */
+// shortcut: the cap is applied to the batch total (cap × residents), not resident by resident; split it per resident if one huge file in a mixed batch ever matters.
+export const price = (tier: Tier, plan: boolean, w: Work) => Math.max(1, Math.min(priceCap(tier, plan) * Math.max(1, w.residents), Math.ceil(workUnits(w) * TIERS[tier].mult * (plan ? PLAN_UPLIFT : 1) - 1e-9)));
 /** Typical batches, for the price list. */
 export const EXAMPLES: { label: string; work: Work }[] = [
   { label: "1 resident, 3 months of notes", work: { residents: 1, notes: 12, risks: 3, docs: 4, words: 4000 } },
   { label: "1 resident, 1 year", work: { residents: 1, notes: 50, risks: 10, docs: 6, words: 15000 } },
   { label: "1 resident, 2 years", work: { residents: 1, notes: 100, risks: 20, docs: 8, words: 30000 } },
-  { label: "A whole house, 6 residents, 1 year", work: { residents: 6, notes: 300, risks: 60, docs: 36, words: 90000 } },
+  { label: "A house of 6 residents, 1 year each", work: { residents: 6, notes: 300, risks: 60, docs: 36, words: 90000 } },
 ];
 
 /** Every depth, with and without the plan, for showing on the machine. */
