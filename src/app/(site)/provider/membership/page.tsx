@@ -159,7 +159,7 @@ export default async function MembershipPage({ searchParams }: { searchParams: P
             <p className="mt-1 text-[14px] leading-relaxed text-ink-soft">Drop support notes, STAR and risk assessments into the audit machine and get findings, AI reviews and action plans before records go to the council. Packs from {Object.values(PACKS).map((p) => `${p.credits} for £${p.amount / 100}`).join(", ")}, or buy any amount.</p>
           </div>
           <div className="flex shrink-0 flex-wrap gap-2">
-            <Link href="/provider/file-assurance/credits" className="btn-primary">Buy credits</Link>
+            <Link href="/provider/file-assurance/credits" className="btn-primary buy-btn">Buy credits</Link>
             <Link href="/provider/file-assurance" className="btn-secondary">Open File Audit</Link>
           </div>
         </div>
