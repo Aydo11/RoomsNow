@@ -3,7 +3,9 @@ import { fileAssuranceForApi } from "@/lib/file-assurance/access";
 import { MAX_BATCH_BYTES } from "@/lib/file-assurance/extract";
 import { type InputFile } from "@/lib/file-assurance/run";
 import { parseDate } from "@/lib/file-assurance/records";
-import { executeRun } from "@/lib/file-assurance/execute";
+import { executeRun, londonDay } from "@/lib/file-assurance/execute";
+import { isTier } from "@/lib/file-assurance/credits";
+import { aiEnabled } from "@/lib/file-assurance/ai";
 import { rateLimit } from "@/lib/rate-limit";
 
 export const runtime = "nodejs";
@@ -37,6 +39,11 @@ export async function POST(request: Request) {
   const total = uploads.reduce((n, f) => n + f.size, 0);
   if (total > MAX_BATCH_BYTES) return NextResponse.json({ error: "That batch is over 200MB. Upload fewer files at a time." }, { status: 413 });
 
+  const tier = String(form.get("tier") ?? "OVERSIGHT");
+  if (!isTier(tier)) return NextResponse.json({ error: "Pick Oversight, Mild or Intense." }, { status: 400 });
+  if (tier !== "OVERSIGHT" && !aiEnabled()) return NextResponse.json({ error: "Mild and Intense audits need AI, which isn't switched on for RoomsNow yet. Use Oversight for now." }, { status: 400 });
+  if (tier !== "OVERSIGHT" && !(await fa.store.settings()).aiReading) return NextResponse.json({ error: "Mild and Intense audits send redacted notes to Claude. An owner needs to turn on AI reading in Settings first." }, { status: 400 });
+
   let modified: Record<string, number> = {};
   try { modified = JSON.parse(String(form.get("modified") ?? "{}")); } catch { /* optional */ }
   const files: InputFile[] = await Promise.all(uploads.map(async (f) => ({ name: f.name.slice(0, 200), data: Buffer.from(await f.arrayBuffer()), lastModified: modified[f.name] ?? (f.lastModified || undefined) })));
@@ -50,8 +57,13 @@ export async function POST(request: Request) {
       claimEnd: parseDate(String(form.get("claimEnd") ?? "")),
       requestedBy: String(form.get("requestedBy") ?? "").trim().slice(0, 80),
       dueBy: parseDate(String(form.get("dueBy") ?? "")),
+      tier,
+      plan: form.get("plan") === "1",
+      unlimited: fa.siteAdmin,
     });
-    return NextResponse.json({ id: run.id });
+    const access = (run.result as { access?: { locked: boolean; cost: number; free?: boolean } }).access;
+    const wallet = await fa.store.credits(londonDay());
+    return NextResponse.json({ id: run.id, locked: access?.locked ?? false, cost: access?.cost ?? 0, free: access?.free ?? false, residents: run.major + run.high + run.medium + run.ok, counts: { major: run.major, high: run.high, medium: run.medium, ok: run.ok }, ...wallet });
   } catch (error) {
     console.error("[file-assurance] run failed", error instanceof Error ? error.message : "unknown");
     return NextResponse.json({ error: /scanner/i.test(String(error)) ? "The virus scanner isn't responding, so nothing was checked. Try again in a few minutes." : "The check couldn't finish. Try again with fewer files." }, { status: 503 });
