@@ -7,7 +7,7 @@ export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
 /**
- * Builds a File Assurance PDF on demand and streams it to the provider. The
+ * Builds a File Audit PDF on demand and streams it to the provider. The
  * PDF isn't stored anywhere on RoomsNow. Workers can only download their own
  * action plan.
  */
@@ -27,7 +27,7 @@ export async function GET(request: Request, { params }: { params: Promise<{ id: 
   const settings = await fa.store.settings();
 
   let pdf: Buffer | null = null;
-  let fileName = "File Assurance.pdf";
+  let fileName = "File Audit.pdf";
   if (kind === "worker") {
     const worker = url.searchParams.get("worker") ?? "";
     if (fa.role === "WORKER" && settings.workerUsers[worker] !== fa.user.id) return new Response("Not found", { status: 404 });
@@ -44,7 +44,7 @@ export async function GET(request: Request, { params }: { params: Promise<{ id: 
   } else {
     const prev = await fa.store.previousRun(run.createdAt);
     pdf = managerSummaryPdf(result, { company: fa.companyName, date, aiSummary: run.aiSummary, changes: prev ? compareRuns(prev.result as unknown as RunResult, result) : undefined });
-    fileName = `File Assurance summary ${date.toISOString().slice(0, 10)}.pdf`;
+    fileName = `File Audit summary ${date.toISOString().slice(0, 10)}.pdf`;
   }
   if (!pdf) return new Response("Not found", { status: 404 });
   await fa.store.audit(fa.user.id, "report.exported", { runId: id, kind, worker: url.searchParams.get("worker"), ref: url.searchParams.get("ref") });
