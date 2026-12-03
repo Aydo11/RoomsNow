@@ -4,6 +4,7 @@ import { londonDay } from "@/lib/file-assurance/execute";
 import { DashboardShell } from "@/components/dashboard-shell";
 import { FormError, FormSuccess, SubmitButton } from "@/components/ui";
 import { FaTabs } from "@/components/file-assurance-ui";
+import { SuccessCelebration } from "@/components/success-celebration";
 import { buyCreditsAction } from "@/server/actions/file-assurance";
 import { shortDate } from "@/lib/format";
 import { faNav } from "../nav";
@@ -23,7 +24,7 @@ export default async function CreditsPage({ searchParams }: { searchParams: Prom
   return (
     <DashboardShell title="Audit credits" subtitle="Buy as many as you need. Credits don't expire." nav={nav} active="/provider/file-assurance">
       <FaTabs role={fa.role} active="/provider/file-assurance/credits" />
-      {q.credits === "complete" && <div className="mb-5"><FormSuccess message="Payment received. Your credits will appear below in a few seconds (refresh if not)." /></div>}
+      {q.credits === "complete" && <><SuccessCelebration kind="credits-purchase" clearQueryParam="credits" /><div className="mb-5"><FormSuccess message="Payment received. Your credits will appear below in a few seconds (refresh if not)." /></div></>}
       {q.credits === "failed" && <div className="mb-5"><FormError message="Payments aren't available right now. Try again later." /></div>}
       {q.credits === "invalid" && <div className="mb-5"><FormError message={`Choose a pack, or between ${CUSTOM.min} and ${CUSTOM.max} credits.`} /></div>}
 
@@ -47,13 +48,13 @@ export default async function CreditsPage({ searchParams }: { searchParams: Prom
           <h2 className="mt-8 text-[20px]">Packs</h2>
           <div className="mt-3 grid gap-3 sm:grid-cols-3">
             {Object.entries(PACKS).map(([k, p], i) => (
-              <form key={k} action={buyCreditsAction} className={`card flex flex-col gap-2 p-5 ${i === 1 ? "border-pine" : ""}`}>
+              <form key={k} action={buyCreditsAction} className={`card buy-pack flex flex-col gap-2 p-5 ${i === 1 ? "border-pine" : ""}`} style={{ animationDelay: `${i * 80}ms` }}>
                 <input type="hidden" name="pack" value={k} />
                 {i === 1 && <span className="w-fit rounded-pill bg-pine-light px-2.5 py-0.5 text-[12px] font-bold text-pine-dark">Most popular</span>}
                 <span className="text-[24px] font-bold">{p.credits} credits</span>
                 <span className="text-[15px]">{pounds(p.amount)} <span className="text-[13px] text-ink-soft">· {pounds(Math.round(p.amount / p.credits))} a credit</span></span>
                 <span className="text-[13px] text-ink-soft">About {Math.floor(p.credits / (TIERS.INTENSE.perResident + PLAN_PER_RESIDENT))} Intense or {Math.floor(p.credits / TIERS.MILD.perResident)} Mild resident audits</span>
-                <SubmitButton className="mt-auto">Buy {p.credits} credits</SubmitButton>
+                <SubmitButton className="btn-primary buy-btn mt-auto" pendingLabel="Opening checkout…">Buy {p.credits} credits</SubmitButton>
               </form>
             ))}
           </div>
@@ -64,7 +65,7 @@ export default async function CreditsPage({ searchParams }: { searchParams: Prom
               <input id="buy-credits" name="credits" type="number" min={CUSTOM.min} max={CUSTOM.max} step={1} defaultValue={30} required className="field w-40" />
             </div>
             <p className="pb-2 text-[14px] text-ink-soft">{pounds(CUSTOM.pencePerCredit)} a credit, from {CUSTOM.min} to {CUSTOM.max}. Packs work out cheaper.</p>
-            <SubmitButton>Buy credits</SubmitButton>
+            <SubmitButton className="btn-primary buy-btn" pendingLabel="Opening checkout…">Buy credits</SubmitButton>
           </form>
         </>
       )}
