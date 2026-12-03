@@ -3,6 +3,8 @@ import { db } from "@/lib/db";
 import { requireCompany } from "@/lib/rbac";
 import { boostAllowance, planLimits } from "@/lib/billing";
 import { DashboardShell, MetricBar, StatCard } from "@/components/dashboard-shell";
+import { faStore } from "@/lib/file-assurance/store";
+import { londonDay } from "@/lib/file-assurance/execute";
 import { RoomStrip, StatusPill } from "@/components/badges";
 import { VerificationBanner } from "@/components/verification-banner";
 import { providerNav } from "./nav";
@@ -163,6 +165,39 @@ export default async function ProviderDashboard() {
         </Link>
       }
     >
+      {await (async () => {
+        // File Audit, one click away: credits, open actions and quick tabs.
+        const fa = faStore(db, companyId);
+        const [wallet, open, last] = await Promise.all([fa.credits(londonDay()), fa.listActions({ status: "OPEN" }), fa.listRuns(1)]);
+        const overdue = open.filter((a) => a.dueAt < new Date()).length;
+        const tabs = [
+          { href: "/provider/file-assurance", label: "Run an audit" },
+          { href: "/provider/file-assurance/actions", label: `Actions${open.length ? ` (${open.length})` : ""}` },
+          { href: "/provider/file-assurance/files", label: "Files" },
+          { href: "/provider/file-assurance/credits", label: "Buy credits" },
+        ];
+        return (
+          <section className="card mb-5 overflow-hidden border-ink/15" aria-labelledby="file-audit-heading">
+            <div className="flex flex-wrap items-center gap-4 bg-[#23303f] p-4 text-white sm:p-5">
+              <span aria-hidden="true" className="grid h-11 w-11 shrink-0 place-items-center rounded-card bg-[#ffc857] text-[#1d2633]">
+                <svg viewBox="0 0 24 24" className="h-6 w-6" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z" /><path d="M14 3v5h5M9 14l2 2 4-4" /></svg>
+              </span>
+              <div className="min-w-0 flex-1">
+                <h2 id="file-audit-heading" className="text-[18px] font-semibold text-white">File Audit</h2>
+                <p className="text-[13.5px] text-[#c5d1dd]">
+                  {wallet.balance} credits · {wallet.freeUsed ? "free audit used today" : "1 free audit today"}
+                  {last[0] ? ` · last audit ${last[0].createdAt.toLocaleDateString("en-GB", { day: "numeric", month: "short" })}` : " · no audits yet"}
+                  {overdue ? ` · ${overdue} overdue action${overdue === 1 ? "" : "s"}` : ""}
+                </p>
+              </div>
+              <Link href="/provider/file-assurance" className="shrink-0 rounded-pill bg-[#ffc857] px-4 py-2 text-[14px] font-bold text-[#1d2633] hover:brightness-105">Open the audit machine</Link>
+            </div>
+            <nav aria-label="File Audit" className="flex flex-wrap gap-2 p-3">
+              {tabs.map((t) => <Link key={t.href} href={t.href} className="rounded-pill bg-paper-sunk px-3.5 py-1.5 text-[14px] font-semibold text-ink-soft hover:bg-pine hover:text-white">{t.label}</Link>)}
+            </nav>
+          </section>
+        );
+      })()}
       {await (async () => {
         const [messages, waitingRequests, waitingReferrals, health] = await Promise.all([
           peopleWaitingFor(companyId),
