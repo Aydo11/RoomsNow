@@ -14,12 +14,12 @@ export const TIERS: Record<Tier, { label: string; perResident: number; maxFiles:
   INTENSE: { label: "Intense audit", perResident: 6, maxFiles: 40, blurb: "Rule checks plus Claude's full manager-style review: support given, note quality, risk by risk, Housing Benefit evidence." },
 };
 export const PLAN_PER_RESIDENT = 1;
-/** Free audits each London day, per depth: small batches only and without the action plan. */
+/** The free daily pick (one depth per London day): small batches only and without the action plan. */
 export const FREE_DAILY: Record<Tier, number> = { OVERSIGHT: 2, MILD: 2, INTENSE: 1 };
 export const FREE_MAX_FILES = 3;
 export const freeText = (left: Record<Tier, number>) => {
   const parts = (Object.keys(FREE_DAILY) as Tier[]).filter((t) => left[t] > 0).map((t) => `${left[t]} ${TIERS[t].label.replace(" audit", "")}`);
-  return parts.length ? `Free today: ${parts.join(" · ")} (up to ${FREE_MAX_FILES} files)` : "Free audits used today";
+  return parts.length ? `Free today: ${parts.join(" or ")} (up to ${FREE_MAX_FILES} files)` : "Free audits used today";
 };
 export const isTier = (v: unknown): v is Tier => v === "OVERSIGHT" || v === "MILD" || v === "INTENSE";
 
