@@ -5,6 +5,7 @@ import type { FaRole } from "@/lib/file-assurance/access";
 const TABS: { href: string; label: string; min: FaRole }[] = [
   { href: "/provider/file-assurance", label: "Overview", min: "MANAGER" },
   { href: "/provider/file-assurance/actions", label: "Actions", min: "WORKER" },
+  { href: "/provider/file-assurance/guide", label: "How to use", min: "WORKER" },
   { href: "/provider/file-assurance/files", label: "Files", min: "MANAGER" },
   { href: "/provider/file-assurance/credits", label: "Credits", min: "MANAGER" },
   { href: "/provider/file-assurance/settings", label: "Settings", min: "ADMIN" },
@@ -39,3 +40,20 @@ export function Pill({ value }: { value: string }) {
 }
 
 export const AI_NOTE = "Checks are automatic and for manager review. They flag things to look into; they don't decide anything, and nothing in your records is changed.";
+
+/** What happens to uploaded records, in plain words. Keep it true to execute.ts and the DPIA. */
+export function FaPrivacyNote({ compact = false }: { compact?: boolean }) {
+  return (
+    <section aria-label="Your data" className={clsx("rounded-card border border-line bg-paper-sunk/60 text-[13.5px] leading-relaxed text-ink-soft", compact ? "p-3" : "p-4")}>
+      <p className="font-semibold text-ink">Your files are not stored, and your records are never shared.</p>
+      <ul className="mt-1.5 list-disc space-y-1 pl-5">
+        <li>Files are virus-scanned, read in memory and deleted as soon as the check finishes. They are never saved to disk or storage.</li>
+        <li>RoomsNow keeps only the results: initials, dates, findings and your reports. Only people in your organisation with File Audit access can see them.</li>
+        <li>We never sell, publish or share your records with councils, other providers or anyone else. You decide what you send.</li>
+        {!compact && <li>For Mild and Intense, names are removed before the text goes to our AI supplier, Anthropic, which processes it for us and doesn&apos;t use it to train its models.</li>}
+        {!compact && <li>You can delete all results at any time in Settings. Otherwise they&apos;re deleted automatically after your retention period.</li>}
+      </ul>
+      <p className="mt-2 text-[12.5px]">File Audit flags things for a manager to look into. It isn&apos;t legal or compliance advice and doesn&apos;t make decisions. Automatic checks and AI can be wrong, so check every finding against the original records before you act on it or send anything.</p>
+    </section>
+  );
+}
