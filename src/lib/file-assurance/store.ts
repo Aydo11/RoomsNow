@@ -84,7 +84,7 @@ export function faStore(db: Db, companyId: string) {
     },
     /**
      * Credit balance (sum of the ledger) and today's free audits left. The free
-     * allowance is one pick a day (1 Intense, 2 Mild or 2 Oversight): once a free
+     * allowance is one pick a day (2 Mild or 2 Oversight; Intense is never free): once a free
      * audit is used, only more of that depth are free.
      */
     async credits(day: string) {
