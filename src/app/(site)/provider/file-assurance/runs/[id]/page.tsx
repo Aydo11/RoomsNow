@@ -68,6 +68,7 @@ export default async function RunPage({ params, searchParams }: { params: Promis
         <p className="mt-1 text-[13.5px] text-ink-soft">PDFs are made when you download them and aren&apos;t stored by RoomsNow. Connect Google Drive or OneDrive in Settings to save them there in one go.</p>
         <div className="mt-3 flex flex-wrap gap-2">
           <a className="btn-primary" href={pdf("kind=summary")}>Manager summary (PDF)</a>
+          {access.plan && <a className="btn-secondary" href={`/provider/file-assurance/actions?run=${id}`}>Actions by worker</a>}
           {access.plan && workers.map((w) => <a key={w} className="btn-secondary" href={pdf(`kind=worker&worker=${encodeURIComponent(w)}`)}>{result.residents.some((r) => r.worker === w && r.rating === "MAJOR") ? "MAJOR · " : ""}Action plan: {w}</a>)}
         </div>
         <form action={emailWorkersAction} className="mt-3 flex flex-wrap items-center gap-3">
