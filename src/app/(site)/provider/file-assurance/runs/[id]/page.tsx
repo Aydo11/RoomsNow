@@ -205,7 +205,7 @@ export default async function RunPage({ params, searchParams }: { params: Promis
             <p className="text-[12.5px] text-ink-faint">Sign off only once you&apos;ve reviewed every finding. Nothing should be sent before this.</p>
           </form>
         )}
-        <Link href="/provider/file-assurance" className="mt-4 inline-block text-[14px] font-semibold text-pine-dark underline">Back to File Assurance</Link>
+        <Link href="/provider/file-assurance" className="mt-4 inline-block text-[14px] font-semibold text-pine-dark underline">Back to File Audit</Link>
       </section>
     </DashboardShell>
   );
