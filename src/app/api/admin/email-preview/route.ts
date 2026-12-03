@@ -10,7 +10,7 @@ const schema = z.discriminatedUnion("type", [
   z.object({ type: z.literal("seeker"), senderName: text(80), note: text(2000) }),
   z.object({
     type: z.literal("provider"),
-    kind: z.enum(["PROMO", "NEWS", "CUSTOM", "WEBSITES"]).default("NEWS"),
+    kind: z.enum(["PROMO", "NEWS", "CUSTOM", "WEBSITES", "AUDIT"]).default("NEWS"),
     senderName: text(80),
     subject: text(150),
     body: text(5000),
@@ -42,7 +42,7 @@ export async function POST(request: Request) {
     const cta = data.ctaUrl.trim();
     const ctaUrl = cta ? (/^https?:\/\//.test(cta) ? cta : `${appUrl}${cta.startsWith("/") ? "" : "/"}${cta}`) : `${appUrl}/dashboard`;
     html = data.kind === "WEBSITES" ? renderProWebsitesEmail({ senderName: sender, intro: data.body.trim() || "Your intro will appear here.", ctaLabel: data.ctaLabel.trim() || "View in RoomsNow", ctaUrl }) : renderProviderMailshotEmail({
-      kind: data.kind as "PROMO" | "NEWS" | "CUSTOM",
+      kind: data.kind as "PROMO" | "NEWS" | "CUSTOM" | "AUDIT",
       senderName: sender,
       heading: data.subject.trim() || "Your subject line",
       bodyText: data.body.trim() || "Your message will appear here.",
