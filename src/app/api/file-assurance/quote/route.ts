@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { fileAssuranceForApi } from "@/lib/file-assurance/access";
 import { MAX_BATCH_BYTES } from "@/lib/file-assurance/extract";
-import { runAudit, type InputFile } from "@/lib/file-assurance/run";
+import { runAudit, type InputFile, type Roster } from "@/lib/file-assurance/run";
 import { londonNow } from "@/lib/file-assurance/records";
 import { clamavEnabled, clamScan } from "@/lib/file-assurance/safety";
 import { unzipUploads } from "@/lib/file-assurance/zip";
@@ -15,7 +15,8 @@ export const dynamic = "force-dynamic";
 /**
  * Weighs a batch before it is audited: counts residents, support notes, risk
  * assessment entries, documents and words, and returns the price of every
- * depth. Files are read in memory and dropped; only the counts go back.
+ * depth, plus who it found (names go back to the uploader only, never stored).
+ * Files are read in memory and dropped.
  */
 export async function POST(request: Request) {
   const fa = await fileAssuranceForApi("MANAGER");
@@ -48,7 +49,8 @@ export async function POST(request: Request) {
     }
   }
   const settings = await fa.store.settings();
-  const { work } = runAudit(fa.companyId, files, { thresholds: settings.thresholds, columns: settings.columns, now: londonNow() });
+  let roster: Roster = { residents: [], unplaced: [] };
+  const { work } = runAudit(fa.companyId, files, { thresholds: settings.thresholds, columns: settings.columns, now: londonNow(), onRoster: (r) => (roster = r) });
   files.length = 0;
-  return NextResponse.json({ files: uploads.length, work, prices: priceTable(work!), token: sealQuote(fa.companyId, hash, work!) });
+  return NextResponse.json({ files: uploads.length, work, prices: priceTable(work!), roster, token: sealQuote(fa.companyId, hash, work!) });
 }
