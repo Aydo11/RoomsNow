@@ -4,6 +4,7 @@ import { MAX_BATCH_BYTES } from "@/lib/file-assurance/extract";
 import { type InputFile } from "@/lib/file-assurance/run";
 import { parseDate } from "@/lib/file-assurance/records";
 import { executeRun, londonDay } from "@/lib/file-assurance/execute";
+import { unzipUploads } from "@/lib/file-assurance/zip";
 import { isTier } from "@/lib/file-assurance/credits";
 import { aiEnabled } from "@/lib/file-assurance/ai";
 import { rateLimit } from "@/lib/rate-limit";
@@ -46,7 +47,12 @@ export async function POST(request: Request) {
 
   let modified: Record<string, number> = {};
   try { modified = JSON.parse(String(form.get("modified") ?? "{}")); } catch { /* optional */ }
-  const files: InputFile[] = await Promise.all(uploads.map(async (f) => ({ name: f.name.slice(0, 200), data: Buffer.from(await f.arrayBuffer()), lastModified: modified[f.name] ?? (f.lastModified || undefined) })));
+  let files: InputFile[] = await Promise.all(uploads.map(async (f) => ({ name: f.name.slice(0, 200), data: Buffer.from(await f.arrayBuffer()), lastModified: modified[f.name] ?? (f.lastModified || undefined) })));
+  try {
+    files = unzipUploads(files);
+  } catch (error) {
+    return NextResponse.json({ error: error instanceof Error ? error.message : "That zip couldn't be opened." }, { status: 400 });
+  }
 
   try {
     const { run } = await executeRun(fa.store, {
