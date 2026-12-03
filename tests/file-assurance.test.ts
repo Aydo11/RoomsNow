@@ -340,3 +340,8 @@ test("zip uploads unpack into their files, keeping folder names and dropping clu
   assert.deepEqual(out.map((f) => f.name), ["Jane Doe - support log.csv", "star.csv"]);
   assert.throws(() => unzipUploads([{ name: "bad.zip", data: Buffer.from("not a zip at all, honestly") }]), /couldn't be opened/);
 });
+
+test("public sample reports build from fictional data", async () => {
+  const { SAMPLE_PDFS } = await import("../src/lib/file-assurance/sample");
+  for (const make of Object.values(SAMPLE_PDFS)) assert.equal(make().subarray(0, 5).toString(), "%PDF-");
+});
