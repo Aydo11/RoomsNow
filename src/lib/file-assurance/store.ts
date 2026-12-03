@@ -1,6 +1,7 @@
 import { createHash } from "crypto";
 import type { Prisma, PrismaClient } from "@prisma/client";
 import { DEFAULT_THRESHOLDS, type Thresholds } from "./checks";
+import { FREE_DAILY, type Tier } from "./credits";
 import type { Field } from "./records";
 
 /**
@@ -73,23 +74,31 @@ export function faStore(db: Db, companyId: string) {
       return db.faConnection.deleteMany({ where: { ...scope, provider } });
     },
 
-    /** Credit balance (sum of the ledger) and whether today's free audit is used. */
+    /** Credit balance (sum of the ledger) and today's free audits left per depth. */
     async credits(day: string) {
-      const [sum, free] = await Promise.all([
+      const prefix = `free:${companyId}:${day}:`;
+      const [sum, used] = await Promise.all([
         db.faCreditTx.aggregate({ where: scope, _sum: { delta: true } }),
-        db.faCreditTx.findFirst({ where: { ...scope, ref: `free:${companyId}:${day}` }, select: { id: true } }),
+        db.faCreditTx.findMany({ where: { ...scope, ref: { startsWith: prefix } }, select: { ref: true } }),
       ]);
-      return { balance: sum._sum.delta ?? 0, freeUsed: Boolean(free) };
-    },
-    /** Claims today's free audit. False if it's already been used. */
-    async useFree(day: string, runId?: string) {
-      try {
-        await db.faCreditTx.create({ data: { companyId, delta: 0, reason: "free_daily", ref: `free:${companyId}:${day}`, runId } });
-        return true;
-      } catch (error) {
-        if ((error as { code?: string }).code === "P2002") return false;
-        throw error;
+      const freeLeft = { ...FREE_DAILY };
+      for (const { ref } of used) {
+        const tier = ref?.startsWith(prefix) ? (ref.slice(prefix.length).split(":")[0] as Tier) : null;
+        if (tier && tier in freeLeft) freeLeft[tier] = Math.max(0, freeLeft[tier] - 1);
       }
+      return { balance: sum._sum.delta ?? 0, freeLeft, freeUsed: Object.values(freeLeft).every((n) => n === 0) };
+    },
+    /** Claims one of today's free audits for this depth. False once they're all used. */
+    async useFree(day: string, tier: Tier, runId?: string) {
+      for (let n = 1; n <= FREE_DAILY[tier]; n += 1) {
+        try {
+          await db.faCreditTx.create({ data: { companyId, delta: 0, reason: `free_daily:${tier.toLowerCase()}`, ref: `free:${companyId}:${day}:${tier}:${n}`, runId } });
+          return true;
+        } catch (error) {
+          if ((error as { code?: string }).code !== "P2002") throw error;
+        }
+      }
+      return false;
     },
     /** Takes credits if the balance covers them. Serialised per company so two audits can't overspend. */
     spend(cost: number, reason: string, runId?: string) {
