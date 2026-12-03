@@ -4,7 +4,7 @@ import { DEFAULT_THRESHOLDS, type Thresholds } from "./checks";
 import type { Field } from "./records";
 
 /**
- * The only way File Assurance code touches the database. Every method is
+ * The only way File Audit code touches the database. Every method is
  * bound to one company when the store is created, and every query includes
  * that companyId, so one provider can never read, list, change or delete
  * another's runs, actions, settings or audit trail. Pages and actions never
@@ -30,7 +30,7 @@ export const auditHash = (prevHash: string, e: { companyId: string; actorId: str
 export const ADMIN_WORKSPACE = "roomsnow-admin";
 
 export function faStore(db: Db, companyId: string) {
-  if (!companyId) throw new Error("File Assurance store needs a company.");
+  if (!companyId) throw new Error("File Audit store needs a company.");
   const scope = { companyId };
 
   const store = {
@@ -187,7 +187,7 @@ export function faStore(db: Db, companyId: string) {
       return ids.length;
     },
 
-    /** Removes everything this provider has in File Assurance, including the audit trail. Credits stay: they are payment records with no resident data. */
+    /** Removes everything this provider has in File Audit, including the audit trail. Credits stay: they are payment records with no resident data. */
     async deleteAll() {
       await db.$transaction(async (tx) => {
         await tx.$executeRaw`SELECT set_config('roomsnow.fa_purge', 'on', true)`;
