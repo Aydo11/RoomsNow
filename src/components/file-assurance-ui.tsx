@@ -53,6 +53,7 @@ export function FaPrivacyNote({ compact = false }: { compact?: boolean }) {
         {!compact && <li>For Mild and Intense, names are removed before the text goes to our AI supplier, Anthropic, which processes it for us and doesn&apos;t use it to train its models.</li>}
         {!compact && <li>You can delete all results at any time in Settings. Otherwise they&apos;re deleted automatically after your retention period.</li>}
       </ul>
+      <p className="mt-2 text-[12.5px]">For the fullest check, upload each resident&apos;s support notes together with their risk assessment (STAR), support plan and needs assessment. Notes uploaded on their own are still checked, but risks and reviews can&apos;t be compared with what the notes say.</p>
       <p className="mt-2 text-[12.5px]">File Audit flags things for a manager to look into. It isn&apos;t legal or compliance advice and doesn&apos;t make decisions. Automatic checks and AI can be wrong, so check every finding against the original records before you act on it or send anything.</p>
     </section>
   );
