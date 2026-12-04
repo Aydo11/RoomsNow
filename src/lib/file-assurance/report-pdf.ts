@@ -296,6 +296,8 @@ export function managerSummaryPdf(run: RunResult, o: { company: string; date: Da
   title(doc, `File check: ${r.length} resident${r.length === 1 ? "" : "s"}`, ctxLine(run, o.date));
 
   const overview = o.overview ?? readOverview(o.aiSummary);
+  const tier = run.access?.tier;
+  if (tier && tier !== "OVERSIGHT" && !r.some((x) => x.ai)) callout(doc, "Claude's review didn't run", `This was a ${tier === "INTENSE" ? "Intense" : "Mild"} audit, but the AI review couldn't be completed, so this report has the automatic rule checks only. The AI part of the price was refunded as credits. Run the check again to get the full review.`, AMBER);
   const auto = `${count("MAJOR")} of ${r.length} files are MAJOR, ${count("HIGH")} HIGH, ${count("MEDIUM")} MEDIUM and ${count("OK")} OK. ${
     count("MAJOR") ? "MAJOR files must not be sent anywhere until they've been looked into. " : ""
   }Recommendation: don't present anything written late as made at the time. Before confirming to anyone, add a short dated manager note to each affected file explaining when it was completed and why.`;
