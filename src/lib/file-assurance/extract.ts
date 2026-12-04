@@ -126,37 +126,109 @@ export function xlsxSheets(buf: Buffer): { name: string; rows: string[][] }[] {
 
 /**
  * Text from a PDF's content streams (Flate or uncompressed, Tj/TJ operators).
- * Good enough for PDFs exported from Word or a case system; scanned PDFs
- * return nothing and are reported as "Not checked".
+ * Fonts with a ToUnicode map (Word's "Save as PDF" uses these, with 2-byte
+ * glyph codes) are decoded through it. Scanned PDFs return nothing and go to OCR.
  */
 export function pdfText(buf: Buffer): string {
   const src = buf.toString("latin1");
-  const out: string[] = [];
-  const re = /stream\r?\n/g;
-  let m: RegExpExecArray | null;
-  while ((m = re.exec(src))) {
-    const start = m.index + m[0].length;
-    const end = src.indexOf("endstream", start);
-    if (end < 0) break;
-    const dict = src.slice(Math.max(0, m.index - 300), m.index);
-    if (/\/Subtype\s*\/Image/.test(dict)) continue;
-    let body = buf.subarray(start, end);
-    if (/FlateDecode/.test(dict)) {
-      try { body = inflateSync(body); } catch { continue; }
-    }
-    const s = body.toString("latin1");
-    if (!/T[Jj]/.test(s)) continue;
-    for (const line of s.split(/\n/)) {
-      const parts: string[] = [];
-      for (const t of line.matchAll(/\(((?:\\.|[^\\)])*)\)\s*Tj|\[((?:\\.|[^\]])*)\]\s*TJ/g)) {
-        const raw = t[1] ?? (t[2].match(/\(((?:\\.|[^\\)])*)\)/g) ?? []).map((x) => x.slice(1, -1)).join("");
-        parts.push(raw.replace(/\\([()\\])/g, "$1").replace(/\\n/g, "\n").replace(/\\(\d{3})/g, (_, o) => String.fromCharCode(parseInt(o, 8))));
-      }
-      if (parts.length) out.push(parts.join(""));
-      else if (/\bT\*|\bTd|\bTD|\bET\b/.test(line)) out.push("\n");
+  const objects = new Map<string, { dict: string; start: number; end: number }>();
+  for (const m of src.matchAll(/(\d+) \d+ obj\b([\s\S]*?)endobj/g)) {
+    const body = m[2];
+    const s = body.search(/stream\r?\n/);
+    const offset = m.index! + m[0].indexOf(body);
+    if (s < 0) objects.set(m[1], { dict: body, start: -1, end: -1 });
+    else {
+      const head = body.slice(s).match(/^stream\r?\n/)![0];
+      objects.set(m[1], { dict: body.slice(0, s), start: offset + s + head.length, end: offset + body.indexOf("endstream", s) });
     }
   }
-  return out.join(" ").replace(/ *\n */g, "\n").replace(/\n{3,}/g, "\n\n").trim();
+  const streamOf = (o: { dict: string; start: number; end: number }) => {
+    if (o.start < 0) return null;
+    const raw = buf.subarray(o.start, o.end);
+    if (!/FlateDecode/.test(o.dict)) return raw;
+    try { return inflateSync(raw); } catch { try { return inflateSync(raw.subarray(0, raw.length - 2)); } catch { return null; } }
+  };
+
+  // Fonts: resource name → { two-byte codes?, glyph code → text }.
+  type Font = { wide: boolean; map: Map<number, string> | null };
+  const fontByObj = new Map<string, Font>();
+  for (const [num, o] of objects) {
+    if (!/\/Type\s*\/Font\b/.test(o.dict) || /\/Subtype\s*\/CIDFont/.test(o.dict)) continue;
+    const tu = o.dict.match(/\/ToUnicode\s+(\d+) \d+ R/)?.[1];
+    const cm = tu && objects.get(tu) ? streamOf(objects.get(tu)!) : null;
+    fontByObj.set(num, { wide: /\/Subtype\s*\/Type0/.test(o.dict), map: cm ? toUnicodeMap(cm.toString("latin1")) : null });
+  }
+  const fonts = new Map<string, Font>();
+  const addFontDict = (d: string) => { for (const f of d.matchAll(/\/([^\s/<>\[\]()]+)\s+(\d+) \d+ R/g)) if (fontByObj.has(f[2])) fonts.set(f[1], fontByObj.get(f[2])!); };
+  for (const m of src.matchAll(/\/Font\s*(<<[\s\S]*?>>|(\d+) \d+ R)/g)) addFontDict(m[2] ? objects.get(m[2])?.dict ?? "" : m[1]);
+
+  const decode = (bytes: number[], font: Font | undefined) => {
+    if (!font?.map) return String.fromCharCode(...bytes);
+    let out = "";
+    for (let i = 0; i < bytes.length; i += font.wide ? 2 : 1) {
+      const code = font.wide ? (bytes[i] << 8) | (bytes[i + 1] ?? 0) : bytes[i];
+      out += font.map.get(code) ?? "";
+    }
+    return out;
+  };
+  const literal = (s: string) => {
+    const out: number[] = [];
+    for (let i = 0; i < s.length; i++) {
+      const c = s[i];
+      if (c !== "\\") { out.push(c.charCodeAt(0) & 255); continue; }
+      const n = s[++i];
+      if (/[0-7]/.test(n)) { let o = n; while (o.length < 3 && /[0-7]/.test(s[i + 1] ?? "")) o += s[++i]; out.push(parseInt(o, 8) & 255); }
+      else out.push(({ n: 10, r: 13, t: 9, b: 8, f: 12 } as Record<string, number>)[n] ?? n.charCodeAt(0));
+    }
+    return out;
+  };
+  const hex = (h: string) => { const t = h.replace(/[^0-9a-f]/gi, ""); const out: number[] = []; for (let i = 0; i < t.length; i += 2) out.push(parseInt(t.slice(i, i + 2).padEnd(2, "0"), 16)); return out; };
+  const str = (tok: string, font: Font | undefined) => decode(tok.startsWith("<") ? hex(tok.slice(1, -1)) : literal(tok.slice(1, -1)), font);
+
+  const out: string[] = [];
+  const OPS = /\/([^\s/<>\[\]()]+)\s+[-\d.]+\s+Tf|(\((?:\\.|[^\\)])*\)|<[0-9A-Fa-f\s]*>)\s*(?:Tj|'|")|\[((?:\\.|\((?:\\.|[^\\)])*\)|[^\]])*)\]\s*TJ|[-\d.]+\s+([-\d.]+)\s+T[dD]\b|[-\d.]+\s+[-\d.]+\s+[-\d.]+\s+[-\d.]+\s+[-\d.]+\s+([-\d.]+)\s+Tm\b|\b(T\*|ET)\b/g;
+  for (const [, o] of objects) {
+    if (o.start < 0 || /\/Subtype\s*\/(Image|Form)|\/Type\s*\/(XRef|ObjStm|Metadata)|\/Length1|\/FontFile/.test(o.dict) || /\/ToUnicode/.test(o.dict)) continue;
+    const body = streamOf(o);
+    if (!body) continue;
+    const s = body.toString("latin1");
+    if (!/T[Jj]/.test(s) || /begincmap/.test(s)) continue;
+    let font: Font | undefined;
+    let line = "";
+    let y: number | null = null;
+    const flush = () => { if (line.trim()) out.push(line); line = ""; };
+    for (const m of s.matchAll(OPS)) {
+      if (m[1]) font = fonts.get(m[1]);
+      else if (m[2]) line += str(m[2], font);
+      else if (m[3] !== undefined) {
+        for (const part of m[3].matchAll(/\((?:\\.|[^\\)])*\)|<[0-9A-Fa-f\s]*>|(-?[\d.]+)/g)) {
+          if (part[1] !== undefined) { if (Number(part[1]) < -200 && !line.endsWith(" ")) line += " "; }
+          else line += str(part[0], font);
+        }
+      } else if (m[4] !== undefined) { if (Number(m[4]) !== 0) flush(); }
+      else if (m[5] !== undefined) { const ny = Number(m[5]); if (y !== null && Math.abs(ny - y) > 1) flush(); y = ny; }
+      else if (m[6] === "T*") flush();
+    }
+    flush();
+    out.push("");
+  }
+  return out.join("\n").replace(/[ \t]+\n/g, "\n").replace(/\n{3,}/g, "\n\n").trim();
+}
+
+/** A ToUnicode CMap: glyph code → text (bfchar and bfrange). */
+function toUnicodeMap(cm: string) {
+  const map = new Map<number, string>();
+  const u16 = (h: string) => { const t = h.replace(/[^0-9a-f]/gi, ""); let r = ""; for (let i = 0; i + 4 <= t.length; i += 4) r += String.fromCharCode(parseInt(t.slice(i, i + 4), 16)); return r; };
+  for (const block of cm.matchAll(/beginbfchar([\s\S]*?)endbfchar/g)) for (const p of block[1].matchAll(/<([0-9a-f]+)>\s*<([0-9a-f]+)>/gi)) map.set(parseInt(p[1], 16), u16(p[2]));
+  for (const block of cm.matchAll(/beginbfrange([\s\S]*?)endbfrange/g)) {
+    for (const p of block[1].matchAll(/<([0-9a-f]+)>\s*<([0-9a-f]+)>\s*(<([0-9a-f]+)>|\[([^\]]*)\])/gi)) {
+      const lo = parseInt(p[1], 16), hi = parseInt(p[2], 16);
+      if (hi - lo > 65535) continue;
+      if (p[4]) { const base = parseInt(p[4], 16); for (let c = lo; c <= hi; c++) map.set(c, String.fromCharCode(base + (c - lo))); }
+      else [...p[5].matchAll(/<([0-9a-f]+)>/gi)].forEach((d, i) => map.set(lo + i, u16(d[1])));
+    }
+  }
+  return map;
 }
 
 /** Reads one file. Unreadable or unsupported files come back as "skip" with the reason. */
