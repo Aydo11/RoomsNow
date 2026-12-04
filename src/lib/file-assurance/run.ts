@@ -2,7 +2,7 @@ import { createHash } from "crypto";
 import type { AiReview } from "./ai";
 import type { Access, Work } from "./credits";
 import { extract, fileMeta } from "./extract";
-import { DOC_TYPE_LABEL, initials, readDoc, readTable, residentFromFileName, residentKey, ukDate, type Doc, type DocType, type Field, type StarEntry, type SupportLog } from "./records";
+import { DOC_TYPE_LABEL, initials, narrativeLogs, readDoc, readTable, residentFromFileName, residentKey, ukDate, type Doc, type DocType, type Field, type StarEntry, type SupportLog } from "./records";
 import { checkResident, rate, RATING_ORDER, type Finding, type Rating, type Thresholds } from "./checks";
 
 /**
@@ -101,14 +101,20 @@ export function runAudit(
       continue;
     }
     const doc = readDoc(f.name, ex.text);
+    // A document of dated sessions is support notes, whatever forms it mentions.
+    const notes = narrativeLogs(ex.text, f.name);
+    if (notes.length) doc.type = "SESSION_NOTE";
     if (opts.docTypes?.[meta.sha256]) doc.type = opts.docTypes[meta.sha256];
-    const label = DOC_TYPE_LABEL[doc.type];
+    const label = notes.length ? `Support notes (${notes.length} sessions)` : DOC_TYPE_LABEL[doc.type];
+    // Parsed notes are counted and read as notes, not again as a document.
+    const asDoc = notes.length ? undefined : doc;
     if (doc.resident) {
       const b = bucket(doc.resident);
-      b.docs.push(doc);
+      if (asDoc) b.docs.push(asDoc);
+      b.logs.push(...notes);
       b.files.add(f.name);
       fileResults.push({ ...base, docType: label, residentName: doc.resident });
-    } else orphans.push({ file: { ...base, docType: label }, doc });
+    } else orphans.push({ file: { ...base, docType: label }, doc: asDoc, logs: notes });
   }
 
   // Files that don't name anyone: a resident's name in the file or folder name, then the folder
