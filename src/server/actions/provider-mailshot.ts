@@ -6,7 +6,7 @@ import { db } from "@/lib/db";
 import { requireAdmin } from "@/lib/rbac";
 import { rateLimit, refundRateLimit } from "@/lib/rate-limit";
 import { mailshotRecipientEmails } from "@/lib/audit";
-import { renderProWebsitesEmail, renderProWebsitesText, renderProviderMailshotEmail, renderProviderMailshotText } from "@/lib/email-template";
+import { renderFileAuditEmail, renderFileAuditText, renderProWebsitesEmail, renderProWebsitesText, renderProviderMailshotEmail, renderProviderMailshotText } from "@/lib/email-template";
 import { prepareMarketingBroadcast, sendPreparedMarketingBroadcast } from "@/lib/resend-marketing";
 import type { FormState } from "@/lib/validation";
 
@@ -152,7 +152,8 @@ export async function sendProviderMailshot(_previous: FormState, form: FormData)
   if (!limit.ok) return { ok: false, errors: { form: "Please wait before preparing another provider campaign." } };
 
   const websites = kind === "WEBSITES";
-  const text = websites ? renderProWebsitesText({ senderName, intro: body, ctaLabel: finalCtaLabel, ctaUrl: finalCtaUrl }) : renderProviderMailshotText({
+  const audit = kind === "AUDIT";
+  const text = audit ? renderFileAuditText({ senderName, intro: body, ctaLabel: finalCtaLabel, ctaUrl: finalCtaUrl }) : websites ? renderProWebsitesText({ senderName, intro: body, ctaLabel: finalCtaLabel, ctaUrl: finalCtaUrl }) : renderProviderMailshotText({
     senderName,
     bodyText: body,
     promoCode: kind === "PROMO" ? promoCode || undefined : undefined,
@@ -160,7 +161,7 @@ export async function sendProviderMailshot(_previous: FormState, form: FormData)
     ctaLabel: finalCtaLabel,
     ctaUrl: finalCtaUrl,
   });
-  const html = websites ? renderProWebsitesEmail({ senderName, intro: body, ctaLabel: finalCtaLabel, ctaUrl: finalCtaUrl }) : renderProviderMailshotEmail({
+  const html = audit ? renderFileAuditEmail({ senderName, intro: body, ctaLabel: finalCtaLabel, ctaUrl: finalCtaUrl }) : websites ? renderProWebsitesEmail({ senderName, intro: body, ctaLabel: finalCtaLabel, ctaUrl: finalCtaUrl }) : renderProviderMailshotEmail({
     kind,
     senderName,
     heading: subject,
