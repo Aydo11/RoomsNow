@@ -424,3 +424,12 @@ test("typed notes: low mood with no follow-up, dates out of order and no worker 
   assert.ok(codes.includes("worker_not_named"), codes.join());
   assert.doesNotMatch(JSON.stringify(r), /Jane Doe/);
 });
+
+test("no risk assessment in the upload is a note, not a HIGH rating", () => {
+  const text = "05/10/2026\nMet the resident to go through her budget and plan food shopping for the week ahead together.\n12/10/2026\nMet the resident and helped her change her bedding and tidy her room. Signed: A Worker";
+  const r = runAudit("company-a", [{ name: "Jane Doe notes.txt", data: Buffer.from(text) }], { thresholds: DEFAULT_THRESHOLDS, now });
+  const f = r.residents[0].findings;
+  assert.equal(f.find((x) => x.code === "star_missing")?.sev, "NOTE");
+  assert.equal(f[f.length - 1].code, "star_missing", "notes about the upload come last");
+  assert.equal(rate([f.find((x) => x.code === "star_missing")!]), "OK", "a note alone never lowers the rating");
+});
