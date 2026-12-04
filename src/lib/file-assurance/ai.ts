@@ -116,13 +116,13 @@ export const aiEnabled = () => Boolean(process.env.ANTHROPIC_API_KEY);
 
 async function askClaude(user: string, system: string, maxTokens: number): Promise<string | null> {
   const controller = new AbortController();
-  const timeout = setTimeout(() => controller.abort(), 180_000);
+  const timeout = setTimeout(() => controller.abort(), 300_000);
   try {
     const res = await fetch("https://api.anthropic.com/v1/messages", {
       method: "POST",
       headers: { "content-type": "application/json", "x-api-key": process.env.ANTHROPIC_API_KEY!, "anthropic-version": "2023-06-01" },
-      // Same default model as the advert writer, which is known to work; override with FA_AI_MODEL.
-      body: JSON.stringify({ model: process.env.FA_AI_MODEL || "claude-sonnet-4-5", max_tokens: maxTokens, system, messages: [{ role: "user", content: user }] }),
+      // Sonnet 5.5 rejects temperature/top_p/top_k with a 400, so none are sent. Override with FA_AI_MODEL.
+      body: JSON.stringify({ model: process.env.FA_AI_MODEL || "claude-sonnet-5-5", max_tokens: maxTokens, system, messages: [{ role: "user", content: user }] }),
       signal: controller.signal,
     });
     if (!res.ok) {
@@ -152,7 +152,7 @@ export async function aiReview(material: Map<string, AiMaterial>, residents: Res
     Array.from({ length: 5 }, async () => {
       for (let next = queue.shift(); next; next = queue.shift()) {
         const r = residents.find((x) => x.ref === next![0]);
-        const reply = depth === "MILD" ? await askClaude(aiPrompt(next[1], r?.worker, r?.findings, 25_000) + MILD_NOTE, AI_SYSTEM, 3000) : await askClaude(aiPrompt(next[1], r?.worker, r?.findings), AI_SYSTEM, 8000);
+        const reply = depth === "MILD" ? await askClaude(aiPrompt(next[1], r?.worker, r?.findings, 25_000) + MILD_NOTE, AI_SYSTEM, 8000) : await askClaude(aiPrompt(next[1], r?.worker, r?.findings), AI_SYSTEM, 16000);
         if (reply) out.set(next[0], parseAiReply(reply));
       }
     }),
@@ -192,7 +192,7 @@ export function parseOverview(reply: string): AiOverview | null {
 /** The management summary of a whole check, stored as JSON text on the run. */
 export async function aiBreakdown(r: RunResult) {
   if (!aiEnabled() || !r.residents.length) return null;
-  const reply = await askClaude(overviewPrompt(r), OVERVIEW_SYSTEM, 3000);
+  const reply = await askClaude(overviewPrompt(r), OVERVIEW_SYSTEM, 6000);
   const o = reply ? parseOverview(reply) : null;
   return o ? JSON.stringify(o) : null;
 }
