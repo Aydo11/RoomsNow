@@ -7,7 +7,8 @@ import { hasCredentials, snippet } from "./redact";
  * file it came from. Thresholds come from the provider's settings.
  */
 
-export type Severity = "CRITICAL" | "HIGH" | "MEDIUM";
+/** NOTE is advice about the upload itself (e.g. a document wasn't included); it never changes the rating. */
+export type Severity = "CRITICAL" | "HIGH" | "MEDIUM" | "NOTE";
 export type Rating = "MAJOR" | "HIGH" | "MEDIUM" | "OK";
 export type Finding = { sev: Severity; code: string; title: string; detail: string; evidence?: string; file?: string };
 
@@ -141,7 +142,7 @@ export function checkResident(r: ResidentInput, ctx: RunContext, t: Thresholds =
 
   /* ---------- High ---------- */
   const starDates = [...r.star.map((s) => s.updatedAt), ...riskDocs.map((d) => d.date)].filter(Boolean) as Date[];
-  if (!r.star.length && !riskDocs.length) add({ sev: "HIGH", code: "star_missing", title: "No STAR or risk assessment", detail: "No risk assessment was found for this resident." });
+  if (!r.star.length && !riskDocs.length) add({ sev: "NOTE", code: "star_missing", title: "Risk assessment not in this upload", detail: "No risk assessment or STAR was uploaded for this resident, so the notes were checked on their own. Upload the risk assessment with the notes to check risks, scores and reviews against what the notes say. If there isn't one, complete one." });
   else if (moveIn && starDates.length) {
     const first = new Date(Math.min(...starDates.map((d) => d.getTime())));
     const firstByArea = new Map<string, Date>();
@@ -289,10 +290,12 @@ export function checkResident(r: ResidentInput, ctx: RunContext, t: Thresholds =
     const need = field(d.fields, FIELD_LABELS.primaryNeed);
     if (need !== null && !need.trim()) add({ sev: "MEDIUM", code: "no_primary_need", title: "Primary support need left blank", detail: `${d.file} leaves the primary support need empty.`, file: d.file });
   }
-  return out;
+  // Advice about the upload goes last, after the real findings.
+  return [...out.filter((f) => f.sev !== "NOTE"), ...out.filter((f) => f.sev === "NOTE")];
 }
 
-export function rate(findings: Finding[]): Rating {
+export function rate(all: Finding[]): Rating {
+  const findings = all.filter((f) => f.sev !== "NOTE");
   if (findings.some((f) => f.sev === "CRITICAL")) return "MAJOR";
   if (findings.some((f) => f.sev === "HIGH")) return "HIGH";
   return findings.length ? "MEDIUM" : "OK";
