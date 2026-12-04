@@ -1,9 +1,10 @@
 import { NextResponse } from "next/server";
 import { fileAssuranceForApi } from "@/lib/file-assurance/access";
-import { MAX_BATCH_BYTES } from "@/lib/file-assurance/extract";
+import { MAX_BATCH_BYTES, needsOcr } from "@/lib/file-assurance/extract";
 import { runAudit, type InputFile, type Roster } from "@/lib/file-assurance/run";
 import { londonNow } from "@/lib/file-assurance/records";
 import { clamavEnabled, clamScan } from "@/lib/file-assurance/safety";
+import { ocrBudget, ocrText } from "@/lib/file-assurance/ocr";
 import { unzipUploads } from "@/lib/file-assurance/zip";
 import { priceTable } from "@/lib/file-assurance/credits";
 import { batchHash, sealQuote } from "@/lib/file-assurance/quote";
@@ -47,6 +48,13 @@ export async function POST(request: Request) {
     } catch {
       return NextResponse.json({ error: "The virus scanner isn't responding. Try again in a few minutes." }, { status: 503 });
     }
+  }
+  // Read scans now too, so the price and the resident list match what the run will see.
+  const budget = ocrBudget();
+  for (const f of files) {
+    if (f.blocked || !needsOcr(f.name, f.data)) continue;
+    const text = await ocrText(f.name, f.data, budget).catch(() => "");
+    if (text.replace(/\s/g, "").length >= 40) f.text = text;
   }
   const settings = await fa.store.settings();
   let roster: Roster = { residents: [], unplaced: [] };
