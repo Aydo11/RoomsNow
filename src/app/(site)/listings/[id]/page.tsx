@@ -313,7 +313,14 @@ export default async function ListingPage({
           </section>
           {(() => {
             const area = neighbourhoodGuides.find((g) => matchesNeighbourhood(g, listing.property));
-            return area ? <Link href={`/areas/birmingham/${area.slug}`} className="mt-4 inline-block text-[15px] font-semibold text-pine-dark underline">More rooms in {area.name} →</Link> : null;
+            // Point Birmingham adverts at the Birmingham hub pages so they rank instead of competing with them.
+            const inBirmingham = listing.property.city.trim().toLowerCase() === "birmingham";
+            return area || inBirmingham ? (
+              <div className="mt-4 flex flex-wrap gap-x-5 gap-y-2 text-[15px] font-semibold text-pine-dark">
+                {area ? <Link href={`/areas/birmingham/${area.slug}`} className="underline">More rooms in {area.name} →</Link> : null}
+                {inBirmingham ? <Link href={listing.accommodationType === "SHARED_ACCOMMODATION" ? "/hmo-rooms-birmingham" : "/supported-accommodation-birmingham"} className="underline">{listing.accommodationType === "SHARED_ACCOMMODATION" ? "HMO rooms in Birmingham" : "Supported accommodation in Birmingham"} →</Link> : null}
+              </div>
+            ) : null;
           })()}
 
           <section className="mt-8">
