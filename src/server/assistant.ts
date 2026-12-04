@@ -2,7 +2,7 @@ import "server-only";
 import { db } from "@/lib/db";
 import type { AdvertFacts, ChatMessage, SearchContext } from "@/lib/assistant/engine";
 
-const DEFAULT_MODEL = "claude-haiku-4-5";
+const DEFAULT_MODEL = "claude-haiku-5-5";
 const CONTEXT_TTL_MS = 10 * 60_000;
 let cachedContext: { at: number; value: SearchContext } | null = null;
 
@@ -98,7 +98,6 @@ export async function askAssistantModel(system: string, messages: ChatMessage[])
       body: JSON.stringify({
         model: process.env.ASSISTANT_MODEL || DEFAULT_MODEL,
         max_tokens: 500,
-        temperature: 0.2,
         system,
         messages: turns.map((message) => ({ role: message.role, content: message.content })),
       }),
