@@ -10,7 +10,7 @@ import type { FaStore, FaSettingsValue } from "./store";
 import { accessOf, FREE_MAX_FILES, freeEligible, price, unlockQuote, type Access, type Tier, type Work } from "./credits";
 
 const DAY = 86_400_000;
-const DUE_DAYS = { CRITICAL: 1, HIGH: 3, MEDIUM: 7 } as const;
+const DUE_DAYS = { CRITICAL: 1, HIGH: 3, MEDIUM: 7, NOTE: 7 } as const;
 export const londonDay = () => londonNow().toISOString().slice(0, 10);
 
 /** The action plan: one action per finding, due by severity. Only made when the plan is paid for. */
