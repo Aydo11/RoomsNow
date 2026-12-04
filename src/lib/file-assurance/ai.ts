@@ -121,11 +121,14 @@ async function askClaude(user: string, system: string, maxTokens: number): Promi
     const res = await fetch("https://api.anthropic.com/v1/messages", {
       method: "POST",
       headers: { "content-type": "application/json", "x-api-key": process.env.ANTHROPIC_API_KEY!, "anthropic-version": "2023-06-01" },
-      body: JSON.stringify({ model: process.env.FA_AI_MODEL || "claude-sonnet-5-5", max_tokens: maxTokens, temperature: 0, system, messages: [{ role: "user", content: user }] }),
+      // Same default model as the advert writer, which is known to work; override with FA_AI_MODEL.
+      body: JSON.stringify({ model: process.env.FA_AI_MODEL || "claude-sonnet-4-5", max_tokens: maxTokens, system, messages: [{ role: "user", content: user }] }),
       signal: controller.signal,
     });
     if (!res.ok) {
-      console.error("[file-assurance] AI reading", res.status);
+      // Anthropic's error message says what was wrong with the request; it never echoes the notes.
+      const err = (await res.json().catch(() => null)) as { error?: { type?: string; message?: string } } | null;
+      console.error("[file-assurance] AI reading", res.status, err?.error?.type ?? "", (err?.error?.message ?? "").slice(0, 300));
       return null;
     }
     const data = (await res.json()) as { content?: { type: string; text?: string }[] };
