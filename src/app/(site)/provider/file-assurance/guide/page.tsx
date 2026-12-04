@@ -50,7 +50,7 @@ const STEPS: Step[] = [
   {
     title: "Pull the lever",
     body: [
-      "The machine scans for viruses, reads the files, runs the checks and, for Mild and Intense, has Claude read the notes. A big Intense batch can take a few minutes; keep the page open.",
+      "The machine scans for viruses, reads the files, runs the checks and, for Mild and Intense, reads the notes in depth. The screen shows what it's doing and a timer. In-depth checks take 1 to 4 minutes; keep the page open.",
       "If you don't have enough credits, the check is saved as locked: you still see how many files are MAJOR, HIGH, MEDIUM and OK, and you can unlock it or buy credits.",
     ],
   },
