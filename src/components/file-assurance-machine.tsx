@@ -34,7 +34,7 @@ export function AuditMachine({ balance: startBalance, freeLeft, aiReady, unlimit
   const [plan, setPlan] = useState(false);
   const [over, setOver] = useState(false);
   const [phase, setPhase] = useState<Phase>("idle");
-  const [step, setStep] = useState(0);
+  const [elapsed, setElapsed] = useState(0);
   const [error, setError] = useState<string | null>(null);
   const [done, setDone] = useState<Done | null>(null);
   const [balance, setBalance] = useState(startBalance);
@@ -65,15 +65,32 @@ export function AuditMachine({ balance: startBalance, freeLeft, aiReady, unlimit
   }, [files, total]);
   // Zips count as one here; the server counts what is inside them.
   const free = !unlimited && !plan && freeLeft[tier] > 0 && files.length <= FREE_MAX_FILES;
-  const steps = ["Scanning for viruses", "Reading scans", "Checking dates, logins and STAR", ...(tier === "OVERSIGHT" ? [] : ["Claude is reading the notes"]), ...(plan ? ["Writing the action plan"] : []), "Printing your report"];
+  const deep = tier !== "OVERSIGHT";
+  const steps = ["Scanning for viruses", "Reading scans", "Checking dates, logins and STAR", ...(deep ? ["Reading the notes in depth"] : []), ...(plan ? ["Writing the action plan"] : []), "Putting the report together"];
+  // The run is one request, so the screen keeps a running commentary and a clock while it waits,
+  // looping through the in-depth stages so a long Intense check never looks frozen.
+  const ticker = [
+    "Scanning for viruses", "Reading the files", "Matching files to residents",
+    ...(deep
+      ? ["Reading each support note", "Checking the support given against needs", "Comparing risks with what the notes say", "Checking follow-up after disclosures", "Looking at the quality of each note", "Weighing up each finding", ...(plan ? ["Drafting actions for each worker", "Writing each resident's plan"] : []), "Writing the summary"]
+      : ["Checking session dates", "Checking logins and who wrote what", "Checking risk assessments and reviews", "Looking for gaps in support"]),
+    "Putting the report together",
+  ];
+  const tick = Math.floor(elapsed / (deep ? 4 : 1.4));
+  const loopFrom = 3;
+  const message = tick < ticker.length ? ticker[tick] : ticker[loopFrom + ((tick - ticker.length) % (ticker.length - loopFrom))];
+  const step = Math.min(Math.floor(elapsed / (deep ? 4 : 1.4)), steps.length - 1);
+  // Creeps towards 95% on a curve sized to the depth, then waits for the result.
+  const expected = tier === "INTENSE" ? 120 : tier === "MILD" ? 50 : 10;
+  const progress = phase === "done" ? 100 : phase === "working" ? Math.round(95 * (1 - Math.exp(-elapsed / expected))) : 0;
+  const clock = `${Math.floor(elapsed / 60)}:${String(elapsed % 60).padStart(2, "0")}`;
 
-  // The request is one call, so the lamps walk through the stages while it runs and wait on the last.
   useEffect(() => {
     if (phase !== "working") return;
-    setStep(0);
-    const t = setInterval(() => setStep((s) => Math.min(s + 1, steps.length - 1)), tier === "OVERSIGHT" ? 1400 : 4000);
+    setElapsed(0);
+    const t = setInterval(() => setElapsed((s) => s + 1), 1000);
     return () => clearInterval(t);
-  }, [phase, tier, steps.length]);
+  }, [phase]);
 
   const add = (list: FileList | null) => {
     if (!list || phase === "working") return;
@@ -190,12 +207,12 @@ export function AuditMachine({ balance: startBalance, freeLeft, aiReady, unlimit
         <svg className="fa-gear fa-gear--b" viewBox="0 0 100 100" aria-hidden><path d={GEAR} /><circle cx="50" cy="50" r="12" /></svg>
         <div className="fa-screen" role="status">
           <span className="fa-screen__scan" aria-hidden />
-          {working ? <>&gt; <span key={step} className="fa-type" style={{ ["--n" as string]: steps[step].length }}>{steps[step]}</span><span className="fa-caret" aria-hidden>_</span></>
+          {working ? <>&gt; <span key={message + tick} className="fa-type" style={{ ["--n" as string]: message.length }}>{message}</span><span className="fa-caret" aria-hidden>_</span><br /><span className="fa-screen__clock">&gt; {clock} {deep ? "· in-depth checks take 1 to 4 minutes, keep this page open" : "· nearly there"}</span></>
             : phase === "done" && done ? <>&gt; Done. {done.residents} resident{done.residents === 1 ? "" : "s"} checked{done.locked ? " · LOCKED" : done.free ? " · free audit" : done.cost ? ` · ${done.cost} credits` : ""}</>
             : files.length ? <>&gt; {weighing ? "Weighing" : "Ready"}. {TIERS[tier].label}{plan ? " + action plan" : ""} · {free ? "free today" : priceText}{quote && <><br />&gt; {quote.work.residents} resident{quote.work.residents === 1 ? "" : "s"} · {k(quote.work.notes)} notes · {k(quote.work.risks)} risk entries · {k(quote.work.docs)} docs · {k(quote.work.words)} words</>}</>
             : <>&gt; Waiting for files<span className="fa-caret" aria-hidden>_</span><br />&gt; Set: {TIERS[tier].label}{plan ? " + action plan" : ""} · {free ? "free today" : `priced by your files, max ${priceCap(tier, plan)} credits a resident`}</>}
         </div>
-        <div className="fa-progress" aria-hidden><span style={{ width: `${phase === "done" ? 100 : working ? Math.round(((step + 0.5) / steps.length) * 100) : 0}%` }} /></div>
+        <div className="fa-progress" aria-hidden><span style={{ width: `${progress}%` }} /></div>
         <ol className="fa-lamps">
           {steps.map((s, i) => <li key={s} className={clsx(working && i < step && "is-done", working && i === step && "is-on", phase === "done" && "is-done")}><i aria-hidden />{s}</li>)}
         </ol>
