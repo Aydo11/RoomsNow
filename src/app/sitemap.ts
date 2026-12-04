@@ -16,6 +16,8 @@ const staticPages: Array<[string, MetadataRoute.Sitemap[number]["changeFrequency
   ["/adult-social-care-accommodation", "weekly", 0.8],
   ["/hmo-rooms-birmingham", "daily", 0.8],
   ["/supported-accommodation-birmingham", "daily", 0.8],
+  ["/temporary-accommodation-birmingham", "daily", 0.8],
+  ["/emergency-accommodation-birmingham", "daily", 0.8],
   ["/supported-accommodation-manchester", "daily", 0.8],
   ["/transitional-accommodation-london", "daily", 0.8],
   ["/accommodation-for-care-leavers", "weekly", 0.8],
