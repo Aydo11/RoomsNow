@@ -22,7 +22,7 @@ const RED = hex("#B42318"), AMBER = hex("#B54708"), BLUE = hex("#1666AA"), GREEN
 const SEV: Record<string, RGB> = { CRITICAL: RED, Critical: RED, HIGH: AMBER, High: AMBER, MEDIUM: BLUE, Medium: BLUE };
 const RATING_COLOUR: Record<string, RGB> = { MAJOR: RED, HIGH: AMBER, MEDIUM: BLUE, OK: GREEN };
 const STATUS_COLOUR: Record<string, RGB> = { OK: GREEN, Issues: AMBER, Unreliable: RED, Missing: RED, "N/A": GREY };
-const SEV_LABEL: Record<string, string> = { CRITICAL: "Critical", HIGH: "High", MEDIUM: "Medium" };
+const SEV_LABEL: Record<string, string> = { CRITICAL: "Critical", HIGH: "High", MEDIUM: "Medium", NOTE: "Note" };
 
 export const TODAYS_RULES = [
   "Do not change or delete any existing entry, and do not change any dates. Systems record when every entry was created, and the council or managing agent can see it.",
@@ -173,7 +173,7 @@ const ACTIONS: Record<string, string> = {
   claim_gap: "Find out whether support happened in the gap. Add LATE ENTRY notes only for contact that really took place.",
   ai_link: "Ask the worker how the note was written. Notes must describe real contact.",
   credentials: "Remove the login details, change the password and log a data breach.",
-  star_missing: "Complete a risk assessment / STAR this week.",
+  star_missing: "Upload the risk assessment / STAR with the notes next time. If there isn't one, complete one this week.",
   star_late: "Record in a manager note why the risk assessment was late.",
   star_overdue: "Review the risk assessment now and set the next review date.",
   star_blank: "Score every area of the STAR.",
