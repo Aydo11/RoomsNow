@@ -251,15 +251,20 @@ export const supportedAccommodationBirminghamContent: LandingPageContent = {
     { question: "Can a Birmingham support worker submit a referral?", answer: "Where the provider accepts professional referrals, an authorised referrer can send the requested client information through RoomsNow." },
     { question: "Is all supported accommodation CQC registered?", answer: "No. CQC registration depends on whether the provider carries on a regulated activity. Accommodation and general support alone are not automatically regulated by CQC." },
     { question: "Who decides whether a Birmingham placement is suitable?", answer: "The provider and relevant professionals remain responsible for assessment, funding, safeguarding and the final placement decision." },
+    { question: "Can I refer myself to supported accommodation in Birmingham?", answer: "Some Birmingham providers accept self-referrals; others only take referrals from a support worker, probation, the council or another professional. Each advert shows the referral routes it accepts." },
+    { question: "Is supported accommodation in Birmingham paid by Housing Benefit?", answer: "Many supported and exempt accommodation services in Birmingham are funded through Housing Benefit, sometimes with a personal service charge. Ask the provider what you would pay and check your entitlement with the council." },
+    { question: "What is exempt accommodation in Birmingham?", answer: "Exempt accommodation is supported housing where the landlord provides care, support or supervision, so Housing Benefit can cover higher rents. Birmingham City Council publishes guidance and standards for it." },
   ],
   primaryCta: { label: "Search Birmingham vacancies", href: "/search?where=Birmingham" },
   secondaryCta: { label: "Make a professional referral", href: "/accommodation-referrals" },
   relatedLinks: [
     { label: "HMO rooms in Birmingham", href: "/hmo-rooms-birmingham" },
     { label: "Mental-health supported accommodation", href: "/mental-health-supported-accommodation" },
+    { label: "Temporary accommodation in Birmingham", href: "/temporary-accommodation-birmingham" },
+    { label: "Emergency and homeless accommodation in Birmingham", href: "/emergency-accommodation-birmingham" },
     { label: "Accommodation for care leavers", href: "/accommodation-for-care-leavers" },
   ],
-  resources: [CQC_RESOURCE],
+  resources: [CQC_RESOURCE, { label: "Birmingham City Council: supported exempt accommodation", href: "https://www.birmingham.gov.uk/info/20006/housing/2333/supported_exempt_accommodation" }],
 };
 
 export const supportedAccommodationManchesterContent: LandingPageContent = {
@@ -362,12 +367,17 @@ export const mentalHealthAccommodationContent: LandingPageContent = {
   faqs: [
     { question: "Can I filter RoomsNow for mental-health support?", answer: "Yes. The search link opens listings tagged by providers for mental-health support; you can then refine the location and other requirements." },
     { question: "Are all mental-health supported housing services CQC registered?", answer: "No. Registration depends on the activities delivered. Confirm the service model and check the CQC register where regulated activity should be provided." },
-    { question: "Does RoomsNow provide crisis support?", answer: "No. RoomsNow is an accommodation marketplace and referral workflow, not a crisis or clinical service." },
+    { question: "Does RoomsNow provide crisis support?", answer: "No. RoomsNow is an accommodation marketplace and referral workflow, not a crisis or clinical service. In a mental-health crisis call NHS 111 (option 2) or 999 in an emergency." },
+    { question: "What is mental health supported housing?", answer: "Housing where the provider offers support alongside the tenancy, such as help with daily living, benefits, appointments and staying well. Support hours range from a few hours a week to staff on site around the clock." },
+    { question: "Who can refer someone to mental health supported accommodation?", answer: "Usually a care coordinator, community mental health team, hospital discharge team, support worker or the council. Some providers also accept self-referrals; each advert shows its routes." },
+    { question: "Is there mental health supported accommodation in Birmingham?", answer: "Yes. RoomsNow lists Birmingham providers offering mental-health support; this page shows the rooms available now." },
   ],
   primaryCta: { label: "Search mental-health accommodation", href: "/search?support=mental-health" },
   secondaryCta: { label: "Create a professional account", href: "/register?type=REFERRER" },
   relatedLinks: [
     { label: "Supported accommodation", href: "/supported-accommodation" },
+    { label: "Supported accommodation in Birmingham", href: "/supported-accommodation-birmingham" },
+    { label: "Mental health accommodation in Birmingham", href: "/supported-housing/birmingham/mental-health" },
     { label: "Adult social care accommodation", href: "/adult-social-care-accommodation" },
   ],
   resources: [CQC_RESOURCE],
@@ -397,5 +407,70 @@ export const prisonLeaversAccommodationContent: LandingPageContent = {
   relatedLinks: [
     { label: "Transitional accommodation in London", href: "/transitional-accommodation-london" },
     { label: "Supported accommodation", href: "/supported-accommodation" },
+  ],
+};
+
+export const temporaryAccommodationBirminghamContent: LandingPageContent = {
+  path: "/temporary-accommodation-birmingham",
+  eyebrow: "BIRMINGHAM TEMPORARY ACCOMMODATION",
+  title: "Temporary accommodation in Birmingham",
+  introduction: "Rooms available now in Birmingham for people who need somewhere to live quickly: shared rooms, HMOs and supported accommodation, many accepting Housing Benefit, from providers you can contact directly.",
+  highlights: [
+    { heading: "Available now", body: "Every room shown is marked available by the provider today, with the area, weekly cost and who it suits." },
+    { heading: "Housing Benefit friendly", body: "See which adverts accept Housing Benefit or Universal Credit housing costs before you enquire." },
+    { heading: "Contact providers directly", body: "Message or WhatsApp the provider from the advert; there's no agent fee to use RoomsNow." },
+  ],
+  sections: [
+    { heading: "Council temporary accommodation and private rooms", paragraphs: ["If you are homeless or at risk, Birmingham City Council may have a duty to help and can place households in temporary accommodation. Contact the council first; it can also tell you what help you are entitled to.", "Many people also find a room themselves, often faster. Private shared rooms, HMOs and supported accommodation can be a stable next step while you wait for longer-term housing, and many accept Housing Benefit."] },
+    { heading: "How to move in quickly", paragraphs: ["Have ID, proof of income or benefits and any referral or support worker details ready. Ask the provider what the weekly amount covers, whether bills are included, any deposit, and the earliest move-in date.", "If you have a support worker, probation officer or housing officer, they can send a referral through RoomsNow to providers who accept professional referrals."] },
+  ],
+  faqs: [
+    { question: "How do I get temporary accommodation in Birmingham?", answer: "If you are homeless or about to be, contact Birmingham City Council's homelessness service on 0121 303 7410 (option 3). You can also search rooms available now on RoomsNow and contact providers directly." },
+    { question: "Can I get a room in Birmingham with Housing Benefit?", answer: "Yes. Many Birmingham adverts on RoomsNow accept Housing Benefit or the housing element of Universal Credit. Each advert shows whether it does." },
+    { question: "How quickly can I move into a room?", answer: "Some providers can offer a viewing and move-in within days once your ID, income and any referral details are confirmed. Ask the provider for their earliest move-in date." },
+    { question: "Is temporary accommodation the same as supported accommodation?", answer: "No. Council temporary accommodation is housing the council arranges while it deals with a homelessness application. Supported accommodation is housing with support from the provider, which you may be referred to or apply for directly." },
+  ],
+  primaryCta: { label: "See rooms available now", href: "/search?where=Birmingham&hb=1" },
+  secondaryCta: { label: "Make a referral", href: "/accommodation-referrals" },
+  relatedLinks: [
+    { label: "Emergency and homeless accommodation in Birmingham", href: "/emergency-accommodation-birmingham" },
+    { label: "HMO rooms in Birmingham", href: "/hmo-rooms-birmingham" },
+    { label: "Supported accommodation in Birmingham", href: "/supported-accommodation-birmingham" },
+    { label: "Housing Benefit calculator", href: "/housing-benefit-calculator" },
+  ],
+  resources: [{ label: "Birmingham City Council: homelessness services", href: "https://www.birmingham.gov.uk/info/20207/homelessness/1191/homelessness_services" }],
+};
+
+export const emergencyAccommodationBirminghamContent: LandingPageContent = {
+  path: "/emergency-accommodation-birmingham",
+  eyebrow: "HOMELESS IN BIRMINGHAM",
+  title: "Emergency and homeless accommodation in Birmingham",
+  introduction: "If you are homeless or about to lose your home in Birmingham, start with the council and the numbers below. Then see rooms and supported accommodation that providers have available now, including services for people who have been homeless.",
+  highlights: [
+    { heading: "Help tonight", body: "The council, St Basils and StreetLink contacts are at the top of this page." },
+    { heading: "Rooms available now", body: "Live rooms from Birmingham providers, including supported accommodation for people leaving homelessness." },
+    { heading: "Referrals welcome", body: "Support workers and outreach teams can send referrals to providers who accept them." },
+  ],
+  sections: [
+    { heading: "Hostels and supported accommodation", paragraphs: ["Birmingham's hostels and emergency beds are usually accessed through the council or outreach teams rather than booked directly. Supported accommodation is the step after: a room with a provider offering support, often funded through Housing Benefit.", "The rooms on this page come from providers advertising on RoomsNow. They are not emergency beds, so check the move-in date and referral route with the provider."] },
+    { heading: "If you are sleeping rough", paragraphs: ["Tell StreetLink where you are so an outreach team can find you and connect you with local services. If you are under 25, St Basils Youth Hub is the main route into housing in Birmingham.", "A support worker can help you apply for Housing Benefit or Universal Credit housing costs and send referrals to providers."] },
+  ],
+  faqs: [
+    { question: "Who do I call if I'm homeless in Birmingham?", answer: "Birmingham City Council's homelessness service on 0121 303 7410 (option 3), Monday to Friday 9am to 5pm. Outside office hours, the council's emergency duty team is on 0121 675 4806. If you are 24 or under with no children, call St Basils Youth Hub on 0300 303 0099." },
+    { question: "Are there homeless hostels in Birmingham?", answer: "Yes. Hostel and emergency places are usually arranged through the council or outreach services. RoomsNow shows supported accommodation and rooms providers have available now, which can be the next step after a hostel." },
+    { question: "Can I refer myself to supported accommodation?", answer: "Some providers accept self-referrals; others need a referral from a support worker, outreach team, probation or the council. Each advert shows the routes it accepts." },
+    { question: "Can I pay for a room with Housing Benefit if I've been homeless?", answer: "Many Birmingham providers on RoomsNow accept Housing Benefit or Universal Credit housing costs. A support worker or the council can help you claim." },
+  ],
+  primaryCta: { label: "See rooms available now", href: "/search?where=Birmingham&support=homelessness" },
+  secondaryCta: { label: "Refer someone", href: "/accommodation-referrals" },
+  relatedLinks: [
+    { label: "Temporary accommodation in Birmingham", href: "/temporary-accommodation-birmingham" },
+    { label: "Accommodation for homeless people in Birmingham", href: "/supported-housing/birmingham/homeless" },
+    { label: "Supported accommodation in Birmingham", href: "/supported-accommodation-birmingham" },
+    { label: "HMO rooms in Birmingham", href: "/hmo-rooms-birmingham" },
+  ],
+  resources: [
+    { label: "Birmingham City Council: homelessness services", href: "https://www.birmingham.gov.uk/info/20207/homelessness/1191/homelessness_services" },
+    { label: "StreetLink: report someone sleeping rough", href: "https://thestreetlink.org.uk" },
   ],
 };
