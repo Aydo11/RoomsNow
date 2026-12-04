@@ -55,6 +55,34 @@ export function parseDate(raw: string | null | undefined): Date | null {
   return new Date(Date.UTC(y, mo, d, h, mi));
 }
 
+/** A line that is only a date, e.g. "21/09/26", "Date: 5 October 2026", "Mon 12/10/2026". */
+const DATE_LINE = /^\s*(?:(?:session\s+)?date\s*[:-]?\s*)?(?:(?:mon|tue|wed|thu|fri|sat|sun)[a-z]*,?\s+)?(\d{1,2})(?:st|nd|rd|th)?([/.\- ](?:\d{1,2}|[A-Za-z]{3,9})[/.\- ,]+\d{2,4})\s*[:\-\u2013]?\s*$/i;
+const PHONE_ONLY = /\b(phone|telephone|phoned|called|video call|text message|whatsapp)\b/i;
+const MET = /\b(met|meet|visit|visited|face to face|in person|in her room|in his room|at the property)\b/i;
+
+/**
+ * Support notes written as a document: each session starts with a line that's
+ * just its date, then what happened. Returns nothing unless there are at least
+ * two dated sessions. There's no "created" date in a document, so late-entry
+ * checks don't apply to these.
+ */
+export function narrativeLogs(text: string, file: string): SupportLog[] {
+  const out: SupportLog[] = [];
+  let cur: SupportLog | null = null;
+  for (const line of text.split("\n")) {
+    const m = line.match(DATE_LINE);
+    const at = m ? parseDate(`${m[1]}${m[2]}`) : null;
+    if (at) {
+      if (cur) out.push(cur);
+      cur = { sessionAt: at, createdAt: null, type: "Support", mode: "", createdBy: "", assignedTo: null, details: "", file };
+    } else if (cur && line.trim()) cur.details += `${cur.details ? "\n" : ""}${line.trim()}`;
+  }
+  if (cur) out.push(cur);
+  const logs = out.filter((l) => l.details.length >= 20);
+  for (const l of logs) if (PHONE_ONLY.test(l.details) && !MET.test(l.details)) l.mode = "Telephone";
+  return logs.length >= 2 ? logs : [];
+}
+
 /** Now, as London wall-clock time in the same convention as parsed dates. */
 export function londonNow(now = new Date()) {
   const p = Object.fromEntries(
