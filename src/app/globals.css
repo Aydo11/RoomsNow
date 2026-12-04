@@ -1896,6 +1896,7 @@ html[data-theme="dark"] .benefits-strip-sub { color: #8fd9b6; }
 .fa-filelist { display: grid; gap: 2px; max-height: 140px; overflow: auto; font-size: 13px; background: #121b25; border-radius: 10px; padding: 6px 10px; }
 .fa-filelist li { display: grid; grid-template-columns: 1fr auto auto; gap: 10px; align-items: center; color: var(--m-soft); }
 .fa-filelist button { color: var(--m-soft); padding: 0 4px; } .fa-filelist button:hover { color: var(--m-text); }
+.fa-screen__clock { font-size: 0.82em; opacity: 0.75; }
 .fa-roster { display: grid; gap: 6px; margin-top: 10px; }
 .fa-roster__head { font-size: 13px; font-weight: 700; color: var(--m-amber); }
 .fa-roster__warn { border-radius: 10px; background: #4a3a1a; color: #ffe2a8; padding: 8px 12px; font-size: 13px; }
