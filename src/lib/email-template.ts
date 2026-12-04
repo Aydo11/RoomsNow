@@ -632,6 +632,149 @@ export function renderProWebsitesEmail(params: { senderName: string; intro: stri
   });
 }
 
+const ART_URL = `${/^https:\/\//.test(APP_URL) ? APP_URL : "https://www.roomsnow.co.uk"}/email-art`;
+const artIcon = (name: string) => `<img src="${ART_URL}/icon-${name}.png" width="44" height="44" alt="" style="display:block; border:0; width:44px; height:44px;" />`;
+
+/** A full-width picture row (PNG, with a text fallback if images are blocked). */
+function mkPicture(src: string, alt: string, href?: string) {
+  const img = `<img src="${src}" width="520" alt="${alt}" style="display:block; width:100%; max-width:520px; height:auto; border:0; border-radius:12px; font-family:${MKT.sans}; font-size:14px; color:${COLORS.inkSoft};" />`;
+  return href ? `<a href="${href}" style="text-decoration:none;">${img}</a>` : img;
+}
+
+/** One row per sample PDF, with a document icon. */
+function mkLinkList(items: { label: string; note: string; url: string }[]) {
+  return `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">${items
+    .map(
+      (item, i) => `<tr><td style="padding-top:${i ? 10 : 0}px;">
+                  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="border:1px solid ${MKT.surfaceLine}; border-radius:12px;">
+                    <tr>
+                      <td width="56" valign="middle" style="padding:12px 0 12px 14px;"><a href="${item.url}">${artIcon("file")}</a></td>
+                      <td valign="middle" style="padding:12px 14px;">
+                        <a href="${item.url}" style="font-size:15px; font-weight:bold; color:${COLORS.pineDark}; text-decoration:none;">${item.label} &rarr;</a>
+                        <p style="margin:3px 0 0; font-size:13px; line-height:19px; color:${COLORS.inkSoft};">${item.note}</p>
+                      </td>
+                    </tr>
+                  </table>
+                </td></tr>`,
+    )
+    .join("")}</table>`;
+}
+
+const FILE_AUDIT_SAMPLES = (base: string) => [
+  { label: "Manager summary", note: "Every resident rated MAJOR, HIGH, MEDIUM or OK, with the issues that repeat across files.", url: `${base}/samples/file-audit-sample-summary.pdf` },
+  { label: "Resident action plan", note: "Document check, findings, a risk-by-risk review and dated actions for one resident.", url: `${base}/samples/file-audit-sample-resident-plan.pdf` },
+  { label: "Support worker action plan", note: "Each worker's residents and tasks, with tick boxes and a deadline.", url: `${base}/samples/file-audit-sample-worker-plan.pdf` },
+];
+
+/**
+ * File Audit campaign for registered providers: picture, what it checks
+ * (with icons), how it works, sample reports, the free daily checks, privacy.
+ * `intro` is the admin's own opening paragraph(s).
+ */
+export function renderFileAuditEmail(params: { senderName: string; intro: string; ctaLabel: string; ctaUrl: string }) {
+  const sender = escapeHtml(params.senderName);
+  const base = /^https:\/\//.test(APP_URL) ? APP_URL : "https://www.roomsnow.co.uk";
+  const rows = [
+    mkRow(mkPicture(`${ART_URL}/file-audit-hero.png`, "A sample File Audit report: four residents rated MAJOR, HIGH, MEDIUM and OK", params.ctaUrl), 30),
+    mkRow(
+      `<p style="margin:0; font-size:16px; line-height:26px; color:${COLORS.ink};">Hi {{{FIRST_NAME|there}}},</p>
+                <div style="margin-top:14px;">${paragraphsHtml(params.intro, COLORS.inkSoft)}</div>`,
+      28,
+    ),
+    mkRow(mkSectionHeading("What it checks", "What a reviewer would pick up"), 30),
+    mkRow(
+      mkFeatureGrid([
+        { icon: artIcon("clock"), title: "Late and batch-written notes", text: "Notes typed up after the session, after a records request, or several in one sitting." },
+        { icon: artIcon("shield"), title: "Risk assessments", text: "Missing, late or overdue reviews, and risks in the notes that the risk assessment doesn't reflect." },
+        { icon: artIcon("heart"), title: "Disclosures followed up", text: "Low mood, self-neglect or safeguarding concerns with no referral or risk update." },
+        { icon: artIcon("calendar"), title: "Gaps in support", text: "Weeks with no sessions, no face-to-face contact, or dates that don't add up." },
+        { icon: artIcon("user"), title: "Who gave the support", text: "Shared logins, blank workers and notes that don't say who delivered the session." },
+        { icon: artIcon("list"), title: "An action plan to fix it", text: "A dated next step for every finding, a plan per resident and one per support worker." },
+      ]),
+      16,
+    ),
+    mkRow(mkSectionHeading("How it works", "Three steps, a few minutes"), 34),
+    mkRow(
+      mkSteps([
+        { title: "Drop the files in", text: "Support notes, risk assessments, support plans and licences: PDF, Word, Excel, scans or one zip of a whole house." },
+        { title: "See the price, then run", text: "The machine lists the residents it found and shows the exact price in credits before you start." },
+        { title: "Get the reports and actions", text: "A manager summary, a plan per resident and per worker, and tasks you can tick off." },
+      ]),
+      16,
+    ),
+    mkRow(mkSectionHeading("See for yourself", "Sample reports"), 34),
+    mkRow(mkLinkList(FILE_AUDIT_SAMPLES(base)), 16),
+    mkRow(mkParagraph("Made-up residents and staff, in the real report format.", true), 10),
+    mkRow(
+      mkOfferPanel({
+        figure: "Free",
+        figureLabel: "every day",
+        title: "Try it today at no cost",
+        text: "Each day you can run 2 Mild or 2 Oversight checks free, up to 3 files each. After that you pay for what&apos;s in your files, and one resident&apos;s whole file never costs more than &pound;25.",
+      }),
+      30,
+    ),
+    `<tr>
+              <td class="mk-px" align="center" style="padding:30px 40px 0;">
+                ${mkButton(escapeHtml(params.ctaLabel), params.ctaUrl)}
+              </td>
+            </tr>`,
+    mkRow(
+      mkTintNote(`<table role="presentation" cellpadding="0" cellspacing="0" border="0"><tr><td valign="top" width="56" style="padding-right:12px;">${artIcon("lock")}</td><td valign="top"><strong>Your files are never stored or shared.</strong> They&apos;re virus-scanned, read and deleted as soon as the check finishes. Names are removed before any AI review, and only your organisation sees the results. File Audit flags things for a manager to look into; it isn&apos;t legal advice.</td></tr></table>`),
+      26,
+    ),
+    mkRow(`<p style="margin:0; font-size:15px; line-height:22px; color:${COLORS.ink};">Kind regards,<br /><strong>${sender}</strong></p>`, 30),
+    `<tr><td style="padding:34px 0 0; font-size:0; line-height:0;">&nbsp;</td></tr>`,
+  ].join("\n            ");
+
+  return marketingDocument({
+    preheader: "Check support notes, risk assessments and documents before you send them. Free checks every day.",
+    badge: "File Audit",
+    heroEyebrow: "New for providers",
+    heroTitle: "Ready for the next records request?",
+    heroIntro: "File Audit checks your residents&apos; records the way a council or housing association reviewer would, and tells you exactly what to fix.",
+    rows,
+    footerReason: "You are receiving this because your organisation has a RoomsNow provider account.",
+  });
+}
+
+/** Plain-text fallback for renderFileAuditEmail. */
+export function renderFileAuditText(params: { senderName: string; intro: string; ctaLabel: string; ctaUrl: string }) {
+  const base = /^https:\/\//.test(APP_URL) ? APP_URL : "https://www.roomsnow.co.uk";
+  return [
+    "READY FOR THE NEXT RECORDS REQUEST? FILE AUDIT ON ROOMSNOW",
+    "",
+    "Hi {{{FIRST_NAME|there}}},",
+    "",
+    params.intro.trim(),
+    "",
+    "WHAT IT CHECKS",
+    "- Late and batch-written notes",
+    "- Risk assessments: missing, late, overdue, or not matching the notes",
+    "- Disclosures with no referral or risk update",
+    "- Gaps in support and dates that don't add up",
+    "- Who gave the support: shared logins and unnamed workers",
+    "- An action plan: a dated step for every finding, per resident and per worker",
+    "",
+    "HOW IT WORKS",
+    "1. Drop the files in (PDF, Word, Excel, scans or a zip).",
+    "2. See the residents found and the exact price, then run.",
+    "3. Get the reports and the action plans.",
+    "",
+    "SAMPLE REPORTS (made-up residents, real format)",
+    ...FILE_AUDIT_SAMPLES(base).map((x) => `- ${x.label}: ${x.url}`),
+    "",
+    "FREE EVERY DAY: 2 Mild or 2 Oversight checks, up to 3 files each. One resident's whole file never costs more than £25.",
+    "",
+    `${params.ctaLabel}: ${params.ctaUrl}`,
+    "",
+    "Your files are never stored or shared. They're read and deleted as soon as the check finishes, names are removed before any AI review, and only your organisation sees the results.",
+    "",
+    "Kind regards,",
+    params.senderName,
+  ].join("\n");
+}
+
 /** Plain-text fallback for renderProWebsitesEmail. */
 export function renderProWebsitesText(params: { senderName: string; intro: string; ctaLabel: string; ctaUrl: string }) {
   return `DO YOU NEED A PROFESSIONAL WEBSITE? HALF-PRICE WEBSITES FOR ROOMSNOW PROVIDERS
