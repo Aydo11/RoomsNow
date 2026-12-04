@@ -37,12 +37,17 @@ const RESOURCES = [
   { label: "Birmingham City Council: supported exempt accommodation", href: "https://www.birmingham.gov.uk/info/20006/housing/2333/supported_exempt_accommodation" },
 ];
 
-export const metadata: Metadata = pageMetadata({
-  title: "HMO Rooms to Rent in Birmingham",
-  description:
-    "Browse HMO and shared rooms in Birmingham. Compare areas, advertised costs and provider requirements, then enquire directly.",
-  path: PATH,
-});
+export async function generateMetadata(): Promise<Metadata> {
+  const stats = (await loadBirminghamRooms().catch(() => null))?.stats;
+  return pageMetadata({
+    // Live count in the title: searchers click "116 available now" over a generic listing.
+    title: stats?.roomsFree ? `HMO Rooms to Rent in Birmingham – ${stats.roomsFree} Available Now` : "HMO Rooms to Rent in Birmingham",
+    description: stats?.adverts
+      ? `${stats.roomsFree} HMO and shared rooms available in Birmingham from ${stats.providers} providers. ${stats.housingBenefit} adverts accept Housing Benefit. Compare areas and costs, then enquire directly.`
+      : "Browse HMO and shared rooms in Birmingham. Compare areas, advertised costs and provider requirements, then enquire directly.",
+    path: PATH,
+  });
+}
 
 export default async function HmoRoomsBirminghamPage() {
   const data = await loadBirminghamRooms().catch(() => null);
@@ -223,7 +228,7 @@ export default async function HmoRoomsBirminghamPage() {
           <nav aria-label="Related accommodation searches">
             <h2 className="text-[28px]">Related searches</h2>
             <div className="mt-4 flex flex-wrap gap-2">
-              {[...(content.relatedLinks ?? []), { label: "Supported housing by area of Birmingham", href: "/supported-housing/birmingham" }].map((link) => (
+              {[...(content.relatedLinks ?? []), { label: "Supported housing by area of Birmingham", href: "/supported-housing/birmingham" }, { label: "Temporary accommodation in Birmingham", href: "/temporary-accommodation-birmingham" }].map((link) => (
                 <Link key={link.href} href={link.href} className="chip hover:border-pine hover:text-pine-dark">{link.label}</Link>
               ))}
             </div>
