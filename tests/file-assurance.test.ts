@@ -414,3 +414,13 @@ test("a document of dated sessions is read as support notes", async () => {
   assert.equal(r.residents[0].notes, 3);
   assert.match(r.files[0].docType ?? "", /Support notes \(3 sessions\)/);
 });
+
+test("typed notes: low mood with no follow-up, dates out of order and no worker named", () => {
+  const text = "05/10/2026\nMet the resident, she said she is feeling low and struggling to maintain her personal hygiene.\n26/11/2026\nMet the resident and helped her change her bedding and tidy her room.\n02/11/2026\nMet the resident to go through her budget and plan food shopping.";
+  const r = runAudit("company-a", [{ name: "Jane Doe notes.txt", data: Buffer.from(text) }], { thresholds: DEFAULT_THRESHOLDS, now });
+  const codes = r.residents[0].findings.map((f) => f.code);
+  assert.ok(codes.includes("disclosure_no_action"), codes.join());
+  assert.ok(codes.includes("dates_out_of_order"), codes.join());
+  assert.ok(codes.includes("worker_not_named"), codes.join());
+  assert.doesNotMatch(JSON.stringify(r), /Jane Doe/);
+});
