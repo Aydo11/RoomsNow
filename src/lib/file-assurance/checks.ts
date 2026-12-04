@@ -46,8 +46,10 @@ export type ResidentInput = {
 export type RunContext = { now: Date; requestDate?: Date | null; claimStart?: Date | null; claimEnd?: Date | null; fileModified: Record<string, Date | undefined> };
 
 const AI_LINK = /(chatgpt|chat\.openai\.com|openai\.com|utm_source=chatgpt|gemini\.google|bard\.google|claude\.ai|copilot\.microsoft|perplexity\.ai)/i;
-const DISCLOSURE = /\b(low mood|depress\w*|suicid\w*|self[- ]harm\w*|not eating|no food|hungry|going without|skipp\w* meals|abus\w*|assault\w*|domestic violence|exploit\w*|self[- ]neglect\w*|not washing|hoard\w*|overdos\w*)\b/i;
+const DISCLOSURE = /\b(low mood|feeling low|feels low|depress\w*|anxious|anxiety|panic attacks?|suicid\w*|self[- ]harm\w*|not eating|no food|hungry|going without|skipp\w* meals|abus\w*|assault\w*|domestic violence|exploit\w*|self[- ]neglect\w*|not washing|personal hygiene|struggling to (?:cope|maintain|manage)|hoard\w*|overdos\w*|relapse\w*)\b/i;
 const FOLLOW_UP = /\b(referr\w*|safeguarding|gp|mental health team|crisis|food bank|foodbank|risk assessment updated|updated (the )?risk|star updated|mash)\b/i;
+/** A typed note that says who wrote it: "Signed:", "Worker:", "Written by", "Support worker: Jane". */
+const WORKER_NAMED = /\b(signed\s*(?:by|:)|signature\s*:|worker\s*[:\-]|written by|recorded by|note by|key ?worker\s*[:\-])/i;
 const IN_PERSON = /(face|person|visit|home|office|f2f|on site|onsite)/i;
 const words = (s: string) => s.trim().split(/\s+/).filter(Boolean).length;
 const days = (a: Date, b: Date) => Math.floor((a.getTime() - b.getTime()) / DAY);
@@ -242,6 +244,18 @@ export function checkResident(r: ResidentInput, ctx: RunContext, t: Thresholds =
   if (allLogins.length >= 3) add({ sev: "MEDIUM", code: "many_logins", title: "Several logins on one file", detail: `${allLogins.length} different logins wrote notes on this file: ${list(allLogins, 6)}. Check who the allocated worker is.` });
   const unassigned = logs.filter((l) => l.assignedTo !== null && !l.assignedTo.trim());
   if (unassigned.length) add({ sev: unassigned.length === logs.length ? "HIGH" : "MEDIUM", code: "unassigned", title: unassigned.length === logs.length ? "No worker assigned" : "'Assigned To' left blank", detail: unassigned.length === logs.length ? `'Assigned To' is blank on all ${logs.length} notes. Records must name the worker who provides the support.` : `${unassigned.length} of ${logs.length} notes have no assigned worker.`, file: unassigned[0].file });
+  // Notes typed into a document: no login or "Assigned To", so check the text itself.
+  // r.logs keeps the order they were typed in; logs is sorted by session date.
+  const typed = r.logs.filter((l) => l.sessionAt && !l.createdAt && !l.createdBy && l.assignedTo === null);
+  if (typed.length >= 2) {
+    const byFile = new Map<string, SupportLog[]>();
+    for (const l of typed) byFile.set(l.file, [...(byFile.get(l.file) ?? []), l]);
+    for (const [file, list] of byFile) {
+      const i = list.findIndex((l, k) => k > 0 && l.sessionAt! < list[k - 1].sessionAt!);
+      if (i > 0) add({ sev: "MEDIUM", code: "dates_out_of_order", title: "Session dates out of order", detail: `In ${file}, the session dated ${ukDate(list[i - 1].sessionAt)} comes before ${ukDate(list[i].sessionAt)}. Check whether a date was typed wrongly or an entry was added later, and correct it with a dated manager note.`, file });
+    }
+    if (typed.every((l) => !WORKER_NAMED.test(l.details))) add({ sev: "MEDIUM", code: "worker_not_named", title: "Notes don't say who gave the support", detail: `None of the ${typed.length} typed notes name the worker or are signed off. Each note should show who delivered the session.`, file: typed[0].file });
+  }
   const oneLiners = new Map<string, number>();
   for (const l of logs) {
     const key = l.details.toLowerCase().replace(/[^a-z ]+/g, "").replace(/\s+/g, " ").trim();
