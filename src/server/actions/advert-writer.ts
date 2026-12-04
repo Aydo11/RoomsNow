@@ -16,7 +16,7 @@ export type AdvertWriterResult =
   | ({ ok: true; source: "ai" | "template" } & AdvertCopy)
   | { ok: false; message: string };
 
-const DEFAULT_MODEL = "claude-sonnet-4-5";
+const DEFAULT_MODEL = "claude-sonnet-5-5";
 
 async function askClaude(system: string, user: string): Promise<string | null> {
   const key = process.env.ANTHROPIC_API_KEY;
@@ -34,7 +34,6 @@ async function askClaude(system: string, user: string): Promise<string | null> {
       body: JSON.stringify({
         model: process.env.ADVERT_WRITER_MODEL || DEFAULT_MODEL,
         max_tokens: 1200,
-        temperature: 0.7,
         system,
         messages: [{ role: "user", content: user }],
       }),
