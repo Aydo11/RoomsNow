@@ -398,3 +398,19 @@ test("a lone file is placed by the name in its file name", async () => {
   assert.deepEqual(roster!.residents.map((x) => x.name), ["Naima Bint Islam"]);
   assert.deepEqual(roster!.unplaced, []);
 });
+
+test("a document of dated sessions is read as support notes", async () => {
+  const { narrativeLogs } = await import("../src/lib/file-assurance/records");
+  const text = "21/09/26\nI met with the resident for her support session and completed the Risk Assessment together.\n28/09/2026\nPhoned the resident to check how the week went, she said it was fine and nothing else.\nMon 5 October 2026\nVisited the resident at the property and talked through her budget for the month.";
+  const logs = narrativeLogs(text, "notes.pdf");
+  assert.equal(logs.length, 3);
+  assert.equal(logs[0].sessionAt?.toISOString().slice(0, 10), "2026-09-21");
+  assert.equal(logs[1].mode, "Telephone");
+  assert.equal(logs[2].mode, "");
+  assert.deepEqual(narrativeLogs("Risk assessment\nScore 3", "ra.pdf"), []);
+  let roster: import("../src/lib/file-assurance/run").Roster | undefined;
+  const r = runAudit("company-a", [{ name: "Audit Jane Doe.txt", data: Buffer.from(text) }], { thresholds: DEFAULT_THRESHOLDS, now, onRoster: (x) => (roster = x) });
+  assert.equal(roster!.residents[0].name, "Jane Doe");
+  assert.equal(r.residents[0].notes, 3);
+  assert.match(r.files[0].docType ?? "", /Support notes \(3 sessions\)/);
+});
