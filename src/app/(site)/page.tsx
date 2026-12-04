@@ -54,6 +54,8 @@ const FEATURED_CITIES = [
 const POPULAR_SEARCHES = [
   ["HMO rooms in Birmingham", "/hmo-rooms-birmingham"],
   ["Supported accommodation in Birmingham", "/supported-accommodation-birmingham"],
+  ["Temporary accommodation in Birmingham", "/temporary-accommodation-birmingham"],
+  ["Emergency and homeless accommodation in Birmingham", "/emergency-accommodation-birmingham"],
   ["Supported accommodation in Manchester", "/supported-accommodation-manchester"],
   ["Transitional accommodation in London", "/transitional-accommodation-london"],
   ["Accommodation for care leavers", "/accommodation-for-care-leavers"],
