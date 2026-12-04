@@ -39,6 +39,13 @@ export type Roster = { residents: { name: string; files: number }[]; unplaced: s
 
 /** A folder called "John Smith", not "82 Cherry Orchard Road" or "Room 4". */
 const PLACE_WORDS = /\b(road|rd|street|st|lane|avenue|ave|close|drive|way|house|room|flat|court|place|grove|hill|park|gardens?|terrace|crescent|square|walk|view|mews|row|no|number|files?|notes|docs?|documents|records|support|risk|assessments?|plans?|logs?|archive|old|new|scans?|folder|residents?|tenants?|forms?|letters?|referrals?|intro|pack|licen[cs]es?)\b/i;
+/** Words in file names that aren't part of a person's name. */
+const DOC_WORDS = /\b(audit|audits|review|reviews|weekly|monthly|report|summary|notes?|forms?|assessments?|plans?|checks?|copy|scan(ned)?|final|draft|signed|updated|update|version|v|letters?|agreements?|pack|intro|introduction|referral|needs|star|support|risk|licen[cs]e|tenancy|induction|welcome|exit|warning|missing|person|contact|logs?|files?|documents?|records?|session|sessions|key|work|keywork|evidence|hb|housing|benefit|claim|pdf|docx?|scan)\b/gi;
+/** "Audit Naima Bint Islam .PDF" → "Naima Bint Islam"; null if what's left isn't a name. */
+export function nameFromFile(fileName: string) {
+  const base = (fileName.split(" - ").pop() ?? "").replace(/\.[a-z0-9]+$/i, "").replace(/[_.()[\],-]+/g, " ").replace(/\d+/g, " ").replace(DOC_WORDS, " ").replace(/\s+/g, " ").trim();
+  return looksLikeName(base) ? base : null;
+}
 const looksLikeName = (d: string) => /^[A-Za-z][A-Za-z'-]+( [A-Za-z][A-Za-z'-]+){1,2}$/.test(d.trim()) && !PLACE_WORDS.test(d);
 
 type Bucket = { name: string; logs: SupportLog[]; star: StarEntry[]; docs: Doc[]; files: Set<string> };
@@ -105,7 +112,8 @@ export function runAudit(
   }
 
   // Files that don't name anyone: a resident's name in the file or folder name, then the folder
-  // their other files are in, then a folder that reads like a person's name, then the only resident.
+  // their other files are in, then a folder that reads like a person's name, then the only
+  // resident, then a name left in the file name once words like "audit" or "notes" are removed.
   // Each folder as its full path, deepest last, so "House A - Room 2" and "House B - Room 2" stay apart.
   const folders = (name: string) => name.split(" - ").slice(0, -1).map((_, i, all) => all.slice(0, i + 1).join(" - ").toLowerCase());
   const padded = (t: string) => ` ${residentKey(t)} `;
@@ -123,7 +131,9 @@ export function runAudit(
     // shortcut: a folder that reads like a name is taken as the resident; the list before the run shows it if that's wrong.
     const parent = o.file.name.split(" - ").slice(-2, -1)[0];
     if (parent && !folderOwners.has(dirs[dirs.length - 1]) && looksLikeName(parent)) return bucket(parent);
-    return buckets.size === 1 ? [...buckets.values()][0] : null;
+    if (buckets.size === 1) return [...buckets.values()][0];
+    const fromName = nameFromFile(o.file.name);
+    return fromName ? bucket(fromName) : null;
   };
   const unplaced: string[] = [];
   for (const o of orphans) {
