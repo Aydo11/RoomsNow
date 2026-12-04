@@ -185,6 +185,8 @@ const ACTIONS: Record<string, string> = {
   exit_no_date: "Add the leaving date to the exit form.",
   exit_no_hb: "Record that Housing Benefit was told the resident left.",
   shared_login: "Every worker uses their own login from today.",
+  dates_out_of_order: "Check the date against the diary or rota. Correct it with a dated manager note; don't overwrite the entry.",
+  worker_not_named: "From today, end every note with the worker's name and the date it was written.",
   unassigned: "Fill in 'Assigned To' on new notes.",
   repeated_note: "Write notes that describe what actually happened in each contact.",
   short_notes: "Notes need enough detail: who, what was discussed, what happens next.",
