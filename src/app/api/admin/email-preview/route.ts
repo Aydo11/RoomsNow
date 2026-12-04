@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { requireAdmin } from "@/lib/rbac";
-import { renderPreLaunchInviteEmail, renderProWebsitesEmail, renderProviderMailshotEmail, renderSeekerAboutEmail } from "@/lib/email-template";
+import { renderFileAuditEmail, renderPreLaunchInviteEmail, renderProWebsitesEmail, renderProviderMailshotEmail, renderSeekerAboutEmail } from "@/lib/email-template";
 
 export const dynamic = "force-dynamic";
 
@@ -41,7 +41,7 @@ export async function POST(request: Request) {
   } else if (data.type === "provider") {
     const cta = data.ctaUrl.trim();
     const ctaUrl = cta ? (/^https?:\/\//.test(cta) ? cta : `${appUrl}${cta.startsWith("/") ? "" : "/"}${cta}`) : `${appUrl}/dashboard`;
-    html = data.kind === "WEBSITES" ? renderProWebsitesEmail({ senderName: sender, intro: data.body.trim() || "Your intro will appear here.", ctaLabel: data.ctaLabel.trim() || "View in RoomsNow", ctaUrl }) : renderProviderMailshotEmail({
+    html = data.kind === "AUDIT" ? renderFileAuditEmail({ senderName: sender, intro: data.body.trim() || "Your intro will appear here.", ctaLabel: data.ctaLabel.trim() || "Try File Audit free", ctaUrl }) : data.kind === "WEBSITES" ? renderProWebsitesEmail({ senderName: sender, intro: data.body.trim() || "Your intro will appear here.", ctaLabel: data.ctaLabel.trim() || "View in RoomsNow", ctaUrl }) : renderProviderMailshotEmail({
       kind: data.kind as "PROMO" | "NEWS" | "CUSTOM" | "AUDIT",
       senderName: sender,
       heading: data.subject.trim() || "Your subject line",
