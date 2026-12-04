@@ -174,6 +174,9 @@ export function AuditMachine({ balance: startBalance, freeLeft, aiReady, unlimit
           {quote.roster.unplaced.length > 0 && (
             <p className="fa-roster__warn">{quote.roster.unplaced.length} file{quote.roster.unplaced.length === 1 ? "" : "s"} not matched to anyone, so {quote.roster.unplaced.length === 1 ? "it won't" : "they won't"} be checked: {quote.roster.unplaced.slice(0, 5).map((n) => n.split(" - ").pop()).join(", ")}{quote.roster.unplaced.length > 5 ? "…" : ""}. Put the resident&apos;s name in the file or folder name.</p>
           )}
+          {quote.work.notes > 0 && quote.work.risks === 0 && (
+            <p className="fa-roster__warn">No risk assessment or STAR found in these files. The notes will be checked on their own. Add each resident&apos;s risk assessment to check their risks and reviews against what the notes say.</p>
+          )}
           <p className="fa-roster__sub">Same person twice under different spellings? They&apos;d be checked and charged twice. Rename the files to match, then drop them in again.</p>
         </div>
       )}
