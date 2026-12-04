@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import Link from "next/link";
 import { JsonLd, absoluteUrl } from "@/lib/seo";
 import { HeroStreet, type StreetPill } from "./hero-street";
@@ -17,7 +18,8 @@ export type LandingPageContent = {
 };
 
 /** `street` adds the animated lit-window street under the hero, with its own pop-up labels. */
-export function SeoLandingPage({ content, street }: { content: LandingPageContent; street?: StreetPill[] }) {
+/** `children` render under the hero, before the highlights: live rooms, urgent help. */
+export function SeoLandingPage({ content, street, children }: { content: LandingPageContent; street?: StreetPill[]; children?: ReactNode }) {
   const faqSchema = {
     "@context": "https://schema.org",
     "@type": "FAQPage",
@@ -54,6 +56,7 @@ export function SeoLandingPage({ content, street }: { content: LandingPageConten
       </section>
 
       <div className="shell py-12 sm:py-16">
+        {children ? <div className="mb-14 space-y-10">{children}</div> : null}
         <section className="grid gap-4 md:grid-cols-3" aria-label="Key benefits">
           {content.highlights.map((item) => (
             <article key={item.heading} className="card border-t-4 border-t-pine p-6">
