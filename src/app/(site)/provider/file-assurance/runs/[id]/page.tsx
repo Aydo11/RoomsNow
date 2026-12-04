@@ -55,6 +55,7 @@ export default async function RunPage({ params, searchParams }: { params: Promis
       {query.cloud === "failed" && <div className="mb-5"><FormError message="Saving didn't work. Reconnect your storage in Settings and try again." /></div>}
       {unlockMsg}
       {query.unlock === "unlocked" && <div className="mb-5"><FormSuccess message="Unlocked. Everything for this check is below." /></div>}
+      {access.tier !== "OVERSIGHT" && !result.residents.some((r) => r.ai) && <div className="mb-4"><FormError message={`Claude's review didn't run for this ${access.tier === "INTENSE" ? "Intense" : "Mild"} audit, so you're seeing the automatic rule checks only. The AI part of the price was refunded as credits. Run the check again for the full review.`} /></div>}
       <p className="mb-4 rounded-card bg-pine-light/50 p-3 text-[13.5px] text-pine-dark">{AI_NOTE} <span className="font-semibold">{TIERS[access.tier].label}{access.plan ? " with action plan" : ""}{access.free ? " (today's free audit)" : access.cost ? ` · ${access.cost} credits` : ""}.</span></p>
       {!access.plan && (
         <section className="card mb-5 flex flex-wrap items-center justify-between gap-3 border-pine/40 p-4">
