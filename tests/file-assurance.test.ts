@@ -386,3 +386,15 @@ test("files without a name are placed by file name, folder and the folders' othe
   assert.equal(r.residents.length, 3);
   assert.doesNotMatch(JSON.stringify(r), /John Smith|Mary Jones|Ann Lee/, "names are not stored");
 });
+
+test("a lone file is placed by the name in its file name", async () => {
+  const { nameFromFile } = await import("../src/lib/file-assurance/run");
+  assert.equal(nameFromFile("Audit Naima Bint Islam .PDF"), "Naima Bint Islam");
+  assert.equal(nameFromFile("Houses - John_Smith_risk_assessment_2026.docx"), "John Smith");
+  assert.equal(nameFromFile("Weekly review.pdf"), null);
+  assert.equal(nameFromFile("support plan.docx"), null);
+  let roster: import("../src/lib/file-assurance/run").Roster | undefined;
+  runAudit("company-a", [{ name: "Audit Naima Bint Islam .PDF.txt", data: Buffer.from("Weekly support session notes for the resident") }], { thresholds: DEFAULT_THRESHOLDS, now, onRoster: (x) => (roster = x) });
+  assert.deepEqual(roster!.residents.map((x) => x.name), ["Naima Bint Islam"]);
+  assert.deepEqual(roster!.unplaced, []);
+});
