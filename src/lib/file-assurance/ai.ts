@@ -25,7 +25,7 @@ export type AiReview = {
   findings: { severity: "Critical" | "High" | "Medium"; text: string }[];
   /** verdict = what the notes show for that risk; link = whether the support matches it. */
   /** now / target: where the file shows the resident on the 1–10 journey scale, and a realistic target by the 3-month review. */
-  riskReview: { area: string; score: string; verdict: string; link?: RiskLink; now?: number; target?: number }[];
+  riskReview: { area: string; score: string; verdict: string; link?: RiskLink; now?: number; target?: number; next?: string; proof?: string }[];
   working: string[];
   actions: { action: string; owner: string; by: string }[];
   conversations: { with: string; why: string; questions: string[]; record: string }[];
@@ -60,7 +60,7 @@ Reply with JSON only, no other text:
  "findings": [{"severity": "Critical|High|Medium", "text": "one specific finding with the evidence"}],
  "scores": {"assessed": 0-4, "personCentred": 0-4, "delivered": 0-4, "outcomes": 0-4, "honest": 0-4},
  "autoRed": "empty, or the serious issue that makes this file RED whatever the score: no contact for weeks, notes made after the records were requested, notes pre-filled before the session, AI-written notes, or another person's records in the file",
- "riskReview": [{"area": "risk area as named on the risk assessment", "score": "its score, e.g. 7", "verdict": "what the notes actually show for this risk: sessions, dates, referrals, results (1-2 sentences)", "link": "Linked (support matches the risk and shows a result) | Partly (talked about, no result) | GAP (no support for that risk)", "now": "1-10 on the journey scale, where the notes show the resident now", "target": "1-10, a realistic target by the 3-month review"}],
+ "riskReview": [{"area": "risk area as named on the risk assessment", "score": "its score, e.g. 7", "verdict": "what the notes actually show for this risk: sessions, dates, referrals, results (1-2 sentences)", "link": "Linked (support matches the risk and shows a result) | Partly (talked about, no result) | GAP (no support for that risk)", "now": "1-10 on the journey scale, where the notes show the resident now", "target": "1-10, a realistic target by the 3-month review", "next": "the next outcome step for this risk, concrete and done with the resident, e.g. 'Pension Credit claim made together' or 'referral to the local drug and alcohol service made' (not 'discuss' or 'signpost')", "proof": "what to save in the file to prove it, e.g. 'claim reference' or 'referral confirmation'"}],
  "records": "1-3 sentences on how the records were made: created dates against session dates, batches typed in one sitting with dates and times, blank or pre-filled notes, signatures",
  "conclusion": "1-2 sentences: the overall judgement a council reviewer would reach, and the biggest gap",
  "working": ["specific things that are good, e.g. weekly in-person contact on topics relevant to the goals"],
@@ -123,7 +123,7 @@ export function parseAiReply(reply: string): { review: AiReview | null; findings
     headline: str(p.headline, 900),
     documents: arr(p.documents, 12, (d) => (str(d.doc) ? { doc: str(d.doc, 80), status: STATUSES.includes(d.status as AiDocStatus) ? (d.status as AiDocStatus) : "Issues", found: str(d.found, 700) } : null)),
     findings: arr(p.findings, 12, (f) => (str(f.text) ? { severity: (["Critical", "High", "Medium"].includes(String(f.severity)) ? f.severity : "Medium") as AiReview["findings"][number]["severity"], text: str(f.text, 900) } : null)),
-    riskReview: arr(p.riskReview, 12, (r) => (str(r.area) ? { area: str(r.area, 60), score: str(r.score, 80), verdict: str(r.verdict, 500), ...(LINKS.includes(r.link as RiskLink) && { link: r.link as RiskLink }), ...journey(r) } : null)),
+    riskReview: arr(p.riskReview, 12, (r) => (str(r.area) ? { area: str(r.area, 60), score: str(r.score, 80), verdict: str(r.verdict, 500), ...(LINKS.includes(r.link as RiskLink) && { link: r.link as RiskLink }), ...journey(r), ...(str(r.next) && { next: str(r.next, 200) }), ...(str(r.proof) && { proof: str(r.proof, 120) }) } : null)),
     working: arr(p.working, 8, (w) => str(w.text ?? w, 400) || null),
     actions: arr(p.actions, 12, (a) => (str(a.action) ? { action: str(a.action, 400), owner: str(a.owner, 60) || "Manager", by: str(a.by, 40) || "Within 5 days" } : null)),
     conversations: arr(p.conversations, 3, (c) => (str(c.with) ? { with: str(c.with, 80), why: str(c.why, 200), questions: arr(c.questions, 8, (q) => str(q.text ?? q, 300) || null), record: str(c.record, 200) } : null)),

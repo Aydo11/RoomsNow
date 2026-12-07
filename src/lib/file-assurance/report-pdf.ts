@@ -3,7 +3,7 @@ import { C, bullets } from "../pro-pack-pdf";
 import { DOC_CHECK_TYPES, type ResidentResult, type RunResult } from "./run";
 import { DOC_TYPE_LABEL } from "./records";
 import type { Finding } from "./checks";
-import { readOverview, type AiOverview, type AiReview } from "./ai";
+import { readOverview, type AiOverview, type AiReview, type RiskLink } from "./ai";
 import { AREAS, RAG_RULE, scoreOf, workerScore, RAG_ORDER, type Rag, type Score } from "./score";
 
 /**
@@ -459,12 +459,41 @@ function scoringKey(doc: PdfDoc) {
 
 const JOURNEY = "**The journey scale used in each outcomes plan** (1–10, based on the Outcomes Star): **1–2** stuck, not accepting help · **3–4** accepting help · **5–6** believing things can change, taking part · **7–8** learning to do it themselves · **9–10** self-reliant.";
 const NOTE_ORDER = "**Write every note in this order:** 1. Need (which risk and score) · 2. What we did (activity) · 3. What came out of it (output, with the proof saved) · 4. What changed for the resident (outcome, in their words and in numbers) · 5. Next step and date.";
-const FLOW: { title: string; body: string; fill: RGB; edge: RGB; ink: RGB }[] = [
-  { title: "1. NEED", body: "Money scored 7: £57 a week, behind on service charge", fill: hex("#EEF2F7"), edge: hex("#9AAAC0"), ink: C.ink },
-  { title: "2. ACTIVITY", body: "Session: income check, Pension Credit claim made together", fill: hex("#EEF2F7"), edge: hex("#9AAAC0"), ink: C.ink },
-  { title: "3. OUTPUT", body: "Claim reference saved in the file (proof it happened)", fill: hex("#FFF4D9"), edge: hex("#E0A33A"), ink: C.ink },
-  { title: "4. OUTCOME", body: "Income up £X a week, arrears cleared, risk re-scored from 7 to 4", fill: hex("#E3F2E6"), edge: hex("#3C8C56"), ink: hex("#2E7D4A") },
+const FLOW_STYLE: { title: string; fill: RGB; edge: RGB; ink: RGB }[] = [
+  { title: "1. NEED", fill: hex("#EEF2F7"), edge: hex("#9AAAC0"), ink: C.ink },
+  { title: "2. ACTIVITY", fill: hex("#EEF2F7"), edge: hex("#9AAAC0"), ink: C.ink },
+  { title: "3. OUTPUT", fill: hex("#FFF4D9"), edge: hex("#E0A33A"), ink: C.ink },
+  { title: "4. OUTCOME", fill: hex("#E3F2E6"), edge: hex("#3C8C56"), ink: hex("#2E7D4A") },
 ];
+const FLOW_EXAMPLE = ["Money scored 7: £57 a week, behind on service charge", "Session: income check, Pension Credit claim made together", "Claim reference saved in the file (proof it happened)", "Income up £X a week, arrears cleared, risk re-scored from 7 to 4"];
+
+/** A concrete next outcome step and the proof to keep, by risk area, for when Claude didn't give one. First match wins. */
+const STEP_LIBRARY: [RegExp, string, string][] = [
+  [/self.?harm|suicid|risk to self/i, "Safety plan written with the resident and shared with their GP", "the signed safety plan"],
+  [/money|debt|arrears|benefit|income|budget|financ/i, "Income check done and any missing benefit claimed together; a written budget agreed", "the claim reference and signed budget"],
+  [/mental|mood|anxiety|depress|wellbeing/i, "GP appointment booked or a talking therapies referral made together", "the appointment letter or referral confirmation"],
+  [/substance|drug|alcohol|cannabis|drink|gambl/i, "Referral to the local drug and alcohol service made together", "the referral confirmation and first appointment date"],
+  [/physical|health|gp|medic|dental/i, "Registered with a GP, or the overdue appointment booked together", "the surgery name and appointment date"],
+  [/hous|tenan|move|accommodation|homeless/i, "Housing register application made or updated together", "the application reference and band"],
+  [/employ|work|training|education|skills|volunteer/i, "Referral to an employment or training service made together", "the referral confirmation or course start date"],
+  [/offend|probation|crime|police|court/i, "Probation contact agreed and appointments recorded", "the probation officer's name and next appointment"],
+  [/social|isolat|family|relationship|community|loneli/i, "One community group or activity chosen and attended together", "the group name and date attended"],
+  [/self.?care|daily living|cook|clean|hygiene|living skills/i, "Weekly living-skills session with a checklist the resident signs", "the signed checklist"],
+];
+
+type Outcome = { area: string; score: string; verdict: string; link: RiskLink; now: number; target: number; next: string; proof: string; by: string };
+const LINK_ORDER: Record<RiskLink, number> = { GAP: 0, Partly: 1, Linked: 2 };
+const riskNum = (s: string) => parseInt(s, 10) || 0;
+/** Each risk as an outcome to reach: where they are, the target, the next concrete step, the proof and a date. Gaps and the highest scores first. */
+export function outcomeSteps(r: ResidentResult): Outcome[] {
+  return (r.ai?.riskReview ?? []).map((x) => {
+    const link = x.link ?? "Partly";
+    const lib = STEP_LIBRARY.find(([re]) => re.test(x.area));
+    const next = x.next || (link === "Linked" ? "Keep going and record the result, with the resident's own words, at the next review" : lib?.[1] ?? `Agree one concrete step on ${x.area.toLowerCase()} with the resident (a referral, application or registration) and do it together`);
+    return { area: x.area, score: x.score, verdict: x.verdict, link, ...stepsFor(x), next, proof: x.proof || lib?.[2] || "the reference, letter or screenshot", by: link === "GAP" ? "Within 3 days" : link === "Partly" ? "Within 5 days" : "Within 10 days" };
+  }).sort((a, b) => LINK_ORDER[a.link] - LINK_ORDER[b.link] || riskNum(b.score) - riskNum(a.score));
+}
+const outcomeText = (o: Outcome) => `**${o.area}${o.score ? ` (${o.score})` : ""}:** ${o.next.replace(/\.$/, "")}. Save ${o.proof.replace(/\.$/, "")}.`;
 
 /** What "outcome-based" means: the need → activity → output → outcome chain, with the journey scale and note order. */
 function outcomeBased(doc: PdfDoc, requester: string, residents: ResidentResult[]) {
@@ -472,12 +501,23 @@ function outcomeBased(doc: PdfDoc, requester: string, residents: ResidentResult[
   heading(doc, "What \"outcome-based\" means");
   doc.y -= 4;
   para(doc, `${requester} are not checking that a session took place. They are checking that the resident's life **changed** because of the support. Every note should finish with a result you can prove.`, { size: 9.5, after: 8 });
-  const gap = 14, w = (doc.width - gap * 3) / 4, h = 50, x0 = doc.margin.side, top = doc.y;
-  FLOW.forEach((f, i) => {
+  // Built from the highest open risk in these files, so the example is this team's own; the fixed example otherwise.
+  const pick = residents.flatMap((r) => outcomeSteps(r).filter((o) => o.link !== "Linked").map((o) => ({ r, o }))).sort((a, b) => LINK_ORDER[a.o.link] - LINK_ORDER[b.o.link] || riskNum(b.o.score) - riskNum(a.o.score))[0];
+  const bodies = pick
+    ? [`${pick.o.area}${pick.o.score ? ` scored ${pick.o.score}` : ""}: ${sentence(pick.o.verdict)}`, `Session: ${pick.o.next}`, `${pick.o.proof.replace(/^the /, "").replace(/^./, (c) => c.toUpperCase())} saved in the file (proof it happened)`, `Moves from ${pick.o.now} to ${pick.o.target} on the journey scale; risk re-scored lower at the review`]
+    : FLOW_EXAMPLE;
+  if (pick) para(doc, `**Example from this audit – ${pick.r.initials}, ${pick.o.area}:**`, { size: 8.5, after: 3 });
+  const gap = 14, w = (doc.width - gap * 3) / 4, x0 = doc.margin.side, top = doc.y;
+  const lines = bodies.map((b) => {
+    const ls = wrap(clean(b), w - 12, 7.5);
+    return ls.length > 5 ? [...ls.slice(0, 4), `${ls[4].replace(/\s*\S*$/, "")}…`] : ls;
+  });
+  const h = 26 + Math.max(...lines.map((l) => l.length)) * 9.5;
+  FLOW_STYLE.forEach((f, i) => {
     const x = x0 + i * (w + gap);
     doc.rect(x, top - h, w, h, f.fill, f.edge);
     centre(doc, f.title, x, w, top - 12, 8, f.ink, true);
-    wrap(clean(f.body), w - 14, 7.5).slice(0, 3).forEach((l, j) => centre(doc, l, x, w, top - 24 - j * 9.5, 7.5, C.ink));
+    lines[i].forEach((l, j) => centre(doc, l, x, w, top - 24 - j * 9.5, 7.5, C.ink));
     if (i < 3) {
       const ax = x + w + 2, ay = top - h / 2;
       doc.line(ax, ay, ax + gap - 4, ay, GREY, 0.8);
@@ -513,31 +553,33 @@ function stepsFor(x: AiReview["riskReview"][number]) {
   return { now, target };
 }
 
-/** Each risk on a 1–10 track: red dot now, green dot target. */
-function outcomesPlan(doc: PdfDoc, r: ResidentResult) {
-  const risks = (r.ai?.riskReview ?? []).slice(0, 8);
-  if (!risks.length) return;
-  heading(doc, "Outcomes plan – journey scale (1–10)");
-  const x0 = doc.margin.side, label = 165, tx = x0 + label + 10, tw = doc.width - label - 70;
+/** Each risk on a 1–10 track (red dot now, green dot target), with the next outcome step, the proof to keep and a date. */
+function outcomesPlan(doc: PdfDoc, r: ResidentResult, date: Date) {
+  const steps = outcomeSteps(r).slice(0, 8);
+  if (!steps.length) return;
+  heading(doc, `Outcomes plan – where ${r.initials} is now, the target and the next step`);
+  const x0 = doc.margin.side, label = 150, tx = x0 + label + 10, tw = doc.width - label - 60;
   const at = (n: number) => tx + ((n - 1) / 9) * tw;
-  doc.ensure(24);
+  doc.ensure(30);
   doc.y -= 10;
   for (let n = 1; n <= 10; n++) centre(doc, String(n), at(n) - 8, 16, doc.y, 7, C.faint);
-  for (const x of risks) {
-    const { now, target } = stepsFor(x);
-    const lines = wrap(clean(`${x.area}${x.score ? ` (${x.score})` : ""}`), label, 8.5).slice(0, 2);
-    doc.ensure(24);
-    doc.y -= 10 + lines.length * 10;
-    const cy = doc.y + lines.length * 5 - 1;
-    lines.forEach((l, i) => doc.text(l, x0, doc.y + (lines.length - 1 - i) * 10, 8.5, C.ink, !i));
+  for (const o of steps) {
+    const lines = wrap(clean(`${o.area}${o.score ? ` (${o.score})` : ""}`), label, 8.5).slice(0, 2);
+    const note = richWrap(`**Next:** ${o.next.replace(/\.$/, "")} · **Save:** ${o.proof} · **By ${byWhen(o.by, date)}**`, tw + 50, 7.5);
+    doc.ensure(22 + note.length * 9.5);
+    doc.y -= 14;
+    const cy = doc.y + 3;
+    lines.forEach((l, i) => doc.text(l, x0, doc.y - i * 10, 8.5, C.ink, !i));
     doc.line(tx, cy, tx + tw, cy, C.mist, 2.5);
     for (let n = 1; n <= 10; n++) doc.line(at(n), cy - 2.5, at(n), cy + 2.5, C.mist, 0.6);
-    if (target > now) doc.line(at(now), cy, at(target), cy, hex("#9FD4B4"), 2.5);
-    doc.circle(at(target), cy, 4, GREEN);
-    doc.circle(at(now), cy, 4, RED);
-    doc.text(`${now} to ${target}`, tx + tw + 12, cy - 3, 8.5, C.soft, true);
+    if (o.target > o.now) doc.line(at(o.now), cy, at(o.target), cy, hex("#9FD4B4"), 2.5);
+    doc.circle(at(o.target), cy, 4, GREEN);
+    doc.circle(at(o.now), cy, 4, RED);
+    doc.text(`${o.now} to ${o.target}`, tx + tw + 10, cy - 3, 8.5, C.soft, true);
+    note.forEach((l, j) => drawRich(doc, l, tx, doc.y - 11 - j * 9.5, 7.5, o.link === "Linked" ? C.soft : C.ink));
+    doc.y -= Math.max(lines.length * 10, 6 + note.length * 9.5) + 2;
   }
-  doc.y -= 8;
+  doc.y -= 6;
 }
 
 function linkKey(doc: PdfDoc) {
@@ -604,13 +646,13 @@ function residentBlock(doc: PdfDoc, r: ResidentResult, o: { date: Date; actionsT
   if (s.estimated) para(doc, "Scores estimated from the automatic checks. An AI read (Mild or Intense audit) scores every area from the notes themselves.", { size: 8, color: C.faint });
 
   const risks = r.ai?.riskReview ?? [];
+  outcomesPlan(doc, r, o.date);
   if (risks.length) {
     heading(doc, "Risk assessment vs support delivered");
     table(doc, [{ label: "Risk (score)", w: 140 }, { label: "What the notes show", w: doc.width - 200 }, { label: "Link", w: 60 }], risks.map((x) => {
       const link = x.link ?? "Partly";
       return [`${x.area}${x.score ? ` (${x.score})` : ""}`, x.verdict, { text: link, bold: true, colour: LINK_STYLE[link][0], fill: LINK_STYLE[link][1] }];
     }));
-    outcomesPlan(doc, r);
   } else {
     heading(doc, "What we found");
     findingsTable(doc, findingRows(r));
@@ -622,7 +664,8 @@ function residentBlock(doc: PdfDoc, r: ResidentResult, o: { date: Date; actionsT
   // The worker pack lists every action once, in date order, at the end.
   if (o.worker) return s;
   heading(doc, o.actionsTitle ?? "Actions");
-  const list = actions(r);
+  // Outcome actions first: what must change for the resident, then the record fixes.
+  const list = [...outcomeSteps(r).filter((x) => x.link !== "Linked").map((x) => ({ action: outcomeText(x), owner: r.worker, by: x.by })), ...actions(r)];
   if (!list.length) para(doc, "No actions. Keep to the weekly routine.", { size: 9.5, color: C.soft });
   else table(doc, [{ label: "Action", w: doc.width - 200 }, { label: "Who", w: 90 }, { label: "By", w: 110 }], list.map((a) => [a.action, a.owner, byWhen(a.by, o.date)]));
   return s;
@@ -862,9 +905,17 @@ export function workerPlanPdf(run: RunResult, worker: string, o: { company: stri
   }
 
   doc.y -= 4;
+  const tag = (r: ResidentResult) => (mine.length > 1 ? `**${r.initials}** – ` : "");
+  const goals = mine.flatMap((r) => outcomeSteps(r).filter((x) => x.link !== "Linked").map((x) => ({ x, r })));
+  goals.sort((a, b) => dueDays(a.x.by) - dueDays(b.x.by) || riskNum(b.x.score) - riskNum(a.x.score));
+  if (goals.length) {
+    heading(doc, "Outcome actions – what must change for each resident (do these first)");
+    table(doc, [{ label: "Action", w: doc.width - 96 }, { label: "By", w: 96 }], goals.map(({ x, r }) => [`${tag(r)}${outcomeText(x)}`, { text: byWhen(x.by, o.date), bold: true }]));
+    heading(doc, "Record fixes");
+  }
   const all = mine.flatMap((r) => actions(r).filter((a) => !/manager|another|different|other worker/i.test(a.owner)).map((a) => ({ ...a, r })));
   all.sort((a, b) => dueDays(a.by) - dueDays(b.by));
-  const rows = all.length ? all.map((a) => [`${mine.length > 1 ? `**${a.r.initials}** – ` : ""}${a.action}`, byWhen(a.by, o.date)]) : [["Read each resident's recent notes and check each one says what support was given and what changed.", answers]];
+  const rows = all.length ? all.map((a) => [`${tag(a.r)}${a.action}`, byWhen(a.by, o.date)]) : [["Read each resident's recent notes and check each one says what support was given and what changed.", answers]];
   table(doc, [{ label: "Action", w: doc.width - 96 }, { label: "By", w: 96 }], rows);
   doc.y -= 8;
   para(doc, GOOD_NOTE, { size: 9.5, italic: true, after: 10 });
