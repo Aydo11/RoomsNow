@@ -5,7 +5,7 @@ import { ocrBudget, ocrText } from "@/lib/file-assurance/ocr";
 import { clamavEnabled, clamScan } from "@/lib/file-assurance/safety";
 import { aiEnabled, askClaude } from "@/lib/file-assurance/ai";
 import { londonDay } from "@/lib/file-assurance/execute";
-import { ROADMAP_PRICE, writeRoadmap, type RoadmapInput } from "@/lib/file-assurance/roadmap";
+import { roadmapPrice, writeRoadmap, type RoadmapInput } from "@/lib/file-assurance/roadmap";
 import { rateLimit } from "@/lib/rate-limit";
 
 export const runtime = "nodejs";
@@ -88,7 +88,7 @@ export async function POST(request: Request) {
   if (!input.plan.trim() && !input.risk.trim()) return NextResponse.json({ error: "Upload or paste the support plan or the risk assessment.", notes }, { status: 400 });
 
   const update = Boolean(input.previous.trim());
-  const cost = ROADMAP_PRICE[update ? "UPDATE" : "NEW"];
+  const cost = roadmapPrice(input.weeks, update);
   if (!fa.siteAdmin && (await fa.store.credits(londonDay())).balance < cost) return NextResponse.json({ error: `This needs ${cost} credits. Top up in File Audit → Credits.`, notes }, { status: 402 });
 
   const written = await writeRoadmap(input, askClaude);

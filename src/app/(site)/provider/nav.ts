@@ -1,5 +1,6 @@
 import { db } from "@/lib/db";
 import type { NavItem } from "@/components/dashboard-shell";
+import { toolNavItems } from "./tools/nav-items";
 
 export async function providerNav(companyId: string): Promise<NavItem[]> {
   const [requests, referrals, sharedClients, viewingsToConfirm, reviewsToAnswer] = await Promise.all([
@@ -17,11 +18,8 @@ export async function providerNav(companyId: string): Promise<NavItem[]> {
   const W = "Network", L = "Listings", E = "Enquiries", G = "Grow", C = "Compliance", A = "Account";
   return [
     { href: "/provider", label: "Dashboard", icon: "home" },
-    { href: "/provider/tools", label: "Tools & audit", icon: "tools" },
-    { href: "/provider/file-assurance", label: "File Audit", icon: "audit" },
-    { href: "/provider/tools/roadmap", label: "Support Roadmap", icon: "calendar" },
-    { href: "/provider/tools/forms", label: "Form Filler", icon: "sparkle" },
     { href: "/messages", label: "Messages", icon: "chat" },
+    ...toolNavItems("Tools & audit"),
     { group: L, href: "/provider/adverts", label: "My adverts", icon: "advert" },
     { group: L, href: "/provider/rooms", label: "Rooms", icon: "bed" },
     { group: L, href: "/provider/stories", label: "Stories", icon: "story" },

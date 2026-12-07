@@ -1,130 +1,92 @@
 import Link from "next/link";
 import { requireFileAssurance } from "@/lib/file-assurance/access";
 import { DashboardShell } from "@/components/dashboard-shell";
-import { ToolTabs } from "@/components/tool-tabs";
+import { CATEGORY_TONE, ToolGlyph, ToolTabs } from "@/components/tool-tabs";
 import { londonDay } from "@/lib/file-assurance/execute";
 import { freeText } from "@/lib/file-assurance/credits";
-import { ROADMAP_PRICE } from "@/lib/file-assurance/roadmap";
-import { FORM_FILL_PRICE } from "@/lib/file-assurance/form-fill";
-import { DOC_TOOLS } from "@/lib/file-assurance/doc-tools";
+import { TOOLS, TOOL_CATEGORIES, toolsIn } from "@/lib/file-assurance/tool-catalog";
 import { TOOL_GUIDES } from "@/lib/tool-guides";
 import { ToolDemo } from "@/components/tool-intro";
 import { faNav } from "../file-assurance/nav";
 
-const DOC_ICON: Record<string, React.ReactNode> = {
-  referral: <path d="M9 11l2 2 4-4M4 4h16v12H8l-4 4z" />,
-  evidence: <path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6zM9 12l2 2 4-4" />,
-  incident: <path d="M12 3l9 16H3zM12 10v4M12 17h.01" />,
-  "move-on": <path d="M3 11l9-7 9 7M5 10v10h5v-6h4v6h5V10M17 4l3 3" />,
-  policies: <path d="M5 4h11l3 3v13H5zM9 9h6M9 13h6M9 17h3" />,
-};
+/** The guide and demo for a catalogue entry: File Audit, or the last part of the tool's address. */
+const guideFor = (href: string) => TOOL_GUIDES[href === "/provider/file-assurance" ? "file-audit" : href.split("/").at(-1)!];
 
 export const metadata = { title: "Tools & audit", robots: { index: false } };
 export const dynamic = "force-dynamic";
+
+const STEPS = [
+  { n: "1", title: "Pick a tool", text: "Choose the job: check, write or plan." },
+  { n: "2", title: "Drop in the documents", text: "Virus-scanned, read in memory, then deleted." },
+  { n: "3", title: "Check and use it", text: "Copy, print or download the result." },
+];
 
 /** Tools & audit: the machines a provider's team uses on their records, in one place. */
 export default async function ToolsPage() {
   const fa = await requireFileAssurance("WORKER", "/provider/tools");
   const [nav, wallet] = await Promise.all([faNav(fa), fa.store.credits(londonDay())]);
   const manager = fa.role !== "WORKER";
-  const credits = fa.siteAdmin ? "Admin: not charged" : `${wallet.balance} credits · ${freeText(wallet.freeLeft)}`;
-  const tools = [
-    {
-      name: "File Audit",
-      tag: "Audit machine",
-      blurb: "Check support notes, risk assessments and support plans the way a council or Housing Benefit reviewer would. Get a rating for every resident and an action plan for each worker.",
-      price: "2 free checks a day, then priced by your files",
-      key: "file-audit",
-      href: "/provider/file-assurance",
-      guide: "/provider/file-assurance/guide",
-      cta: "Open the audit machine",
-      icon: <path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8zM14 3v5h5M9 14l2 2 4-4" />,
-    },
-    {
-      name: "Support Roadmap",
-      tag: "Roadmap machine",
-      blurb: "Turn a resident's risk assessment and support plan into weekly session guides: what to do, what to say, what to watch for, and a session note that passes File Audit.",
-      price: `${ROADMAP_PRICE.NEW} credits a roadmap, ${ROADMAP_PRICE.UPDATE} to update`,
-      key: "roadmap",
-      href: "/provider/tools/roadmap",
-      cta: "Open the roadmap machine",
-      icon: <path d="M4 20c4-1 4-6 8-7s4-6 8-7M4 20h3M17 6h3M9 13h.01M15 9h.01" />,
-    },
-    {
-      name: "Form Filler",
-      tag: "Form machine",
-      blurb: "Upload one of your own blank Word forms (needs assessment, risk assessment, licence, warning letter) and the resident's documents. Get the same form back filled in, ready to check and sign.",
-      price: `${FORM_FILL_PRICE} credits a form`,
-      key: "forms",
-      href: "/provider/tools/forms",
-      cta: "Open the form filler",
-      icon: <path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8zM14 3v5h5M9 13h6M9 17h4" />,
-    },
-    ...DOC_TOOLS.map((t) => ({
-      name: t.name,
-      tag: t.tag,
-      blurb: t.blurb,
-      price: `${t.price} credits a ${t.slug === "policies" ? "check" : t.slug === "incident" ? "report" : "resident"}`,
-      key: t.slug,
-      href: `/provider/tools/${t.slug}`,
-      cta: `Open the ${t.tag.toLowerCase()}`,
-      icon: DOC_ICON[t.slug],
-    })),
-  ];
-  const whose = fa.kind === "team" ? ` Using ${fa.companyName}'s credits.` : "";
   return (
-    <DashboardShell title="Tools & audit" subtitle={`Tools for your team's records. Nothing about residents is kept. ${credits}.${whose}`} nav={nav} active="/provider/tools">
+    <DashboardShell title="Tools & audit" subtitle={`${TOOLS.length} tools for your team's records. Nothing about residents is kept.`} nav={nav} active="/provider/tools">
       <ToolTabs active="/provider/tools" />
-      <ol className="tool-rise mb-5 grid gap-3 sm:grid-cols-3" aria-label="How every tool works">
-        {[
-          ["📄", "Upload", "Drop in your own documents and forms. Scans are read too."],
-          ["🔒", "AI reads, safely", "Names and addresses are taken out first. Nothing about residents is kept."],
-          ["✅", "Check and use", "Edit the result, then download, copy or print it."],
-        ].map(([icon, title, text], i) => (
-          <li key={title} className="flex items-start gap-3 rounded-card border border-line bg-paper-card p-4">
-            <span aria-hidden="true" className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-pine-light text-[19px]">{icon}</span>
-            <span>
-              <span className="block text-[14.5px] font-semibold text-ink">{i + 1}. {title}</span>
-              <span className="block text-[13px] text-ink-soft">{text}</span>
-            </span>
-          </li>
-        ))}
-      </ol>
-      <div className="grid gap-5 md:grid-cols-2">
-        {tools.map((t, i) => (
-          <section key={t.name} style={{ animationDelay: `${i * 60}ms` }} className="tool-rise card flex flex-col overflow-hidden border-ink/15">
-            <div className="flex items-center gap-3 bg-[#23303f] p-4 text-white">
-              <span aria-hidden="true" className="grid h-11 w-11 shrink-0 place-items-center rounded-card bg-[#ffc857] text-[#1d2633]">
-                <svg viewBox="0 0 24 24" className="h-6 w-6" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">{t.icon}</svg>
-              </span>
-              <div>
-                <p className="text-[11.5px] font-bold uppercase tracking-[0.08em] text-[#7cf2a5]">{t.tag}</p>
-                <h2 className="text-[19px] font-semibold text-white">{t.name}</h2>
-              </div>
-            </div>
-            <div className="flex flex-1 flex-col gap-3 p-4">
-              <ToolDemo demo={TOOL_GUIDES[t.key].demo} compact />
-              <p className="text-[14.5px] text-ink-soft">{t.blurb}</p>
-              <p className="flex flex-wrap gap-2 text-[12.5px] font-semibold">
-                <span className="rounded-pill bg-[#ffc857]/25 px-2.5 py-0.5 text-ink">◎ {t.price}</span>
-                <span className="rounded-pill bg-pine-light px-2.5 py-0.5 text-pine-dark">⏱ {TOOL_GUIDES[t.key].time}</span>
-              </p>
-              <div className="mt-auto flex flex-wrap items-center gap-3">
-                <Link href={t.href} className="btn-primary w-fit">{t.cta}</Link>
-                <Link href={"guide" in t && t.guide ? t.guide : `${t.href}#guide`} className="text-[14px] font-semibold text-pine-dark hover:underline">📘 Guide</Link>
-              </div>
-            </div>
-          </section>
-        ))}
-      </div>
-      {manager ? (
-        <p className="mt-5 text-[13.5px] text-ink-soft">
-          All tools use your File Audit credits. <Link href="/provider/file-assurance/credits" className="font-semibold text-pine-dark hover:underline">Buy credits</Link>
-          {fa.kind === "provider" && <> · <Link href="/provider/settings#team" className="font-semibold text-pine-dark hover:underline">Invite support workers</Link> to use them on your credits</>}
-        </p>
-      ) : (
-        <p className="mt-5 text-[13.5px] text-ink-soft">All tools use {fa.companyName}&apos;s credits. Ask a manager to top up if they run out.</p>
-      )}
+
+      <section aria-label="Credits" className="relative overflow-hidden rounded-card bg-[#1b2a44] p-5 text-white shadow-float sm:p-6">
+        <span aria-hidden="true" className="pointer-events-none absolute -right-14 -top-20 h-44 w-44 rounded-full border-[18px] border-[#8fd0ff]/15" />
+        <div className="relative flex flex-wrap items-end justify-between gap-4">
+          <div>
+            <p className="text-[11.5px] font-bold uppercase tracking-[0.08em] text-[#8fd0ff]">{fa.kind === "team" ? `${fa.companyName}'s credits` : "Your credits"}</p>
+            <p className="mt-1 font-display text-[34px] leading-none sm:text-[40px]">{fa.siteAdmin ? "Unlimited" : wallet.balance}</p>
+            <p className="mt-2 text-[13.5px] text-white/75">{fa.siteAdmin ? "Admin: not charged" : freeText(wallet.freeLeft)} · every tool uses the same credits</p>
+          </div>
+          <div className="flex flex-wrap gap-2">
+            {manager && !fa.siteAdmin && <Link href="/provider/file-assurance/credits" className="btn-primary buy-btn">Buy credits</Link>}
+            {manager && fa.kind === "provider" && <Link href="/provider/settings#team" className="inline-flex min-h-11 items-center rounded-pill border border-white/30 px-4 text-[14px] font-semibold text-white hover:bg-white/10">Invite support workers</Link>}
+            {!manager && <p className="max-w-[32ch] text-[13px] text-white/75">Ask a manager at {fa.companyName} to top up if they run out.</p>}
+          </div>
+        </div>
+        <ol className="relative mt-5 grid gap-3 border-t border-white/15 pt-4 sm:grid-cols-3">
+          {STEPS.map((s) => (
+            <li key={s.n} className="flex gap-3">
+              <span aria-hidden="true" className="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-white/15 text-[13px] font-bold">{s.n}</span>
+              <span className="text-[13.5px] leading-snug"><strong className="block">{s.title}</strong><span className="text-white/70">{s.text}</span></span>
+            </li>
+          ))}
+        </ol>
+      </section>
+
+      {TOOL_CATEGORIES.map((c) => (
+        <section key={c.id} aria-labelledby={`cat-${c.id}`} className="mt-9">
+          <div className="mb-3 flex items-center gap-2.5">
+            <span aria-hidden="true" className={`h-3 w-3 rounded-full ${CATEGORY_TONE[c.id].tile.split(" ")[0]}`} />
+            <h2 id={`cat-${c.id}`} className="text-[20px] leading-tight">{c.name}</h2>
+          </div>
+          <p className="-mt-1 mb-4 text-[14px] text-ink-soft">{c.blurb}</p>
+          <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+            {toolsIn(c.id).map((t) => (
+              <Link key={t.href} href={t.href} className="card interactive-card group flex flex-col p-5 focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-pine">
+                <span className="flex items-center gap-3">
+                  <span aria-hidden="true" className={`grid h-11 w-11 shrink-0 place-items-center rounded-[12px] ${CATEGORY_TONE[c.id].tile}`}>
+                    <ToolGlyph d={t.icon} className="h-6 w-6" />
+                  </span>
+                  <span className="min-w-0">
+                    <span className="block text-[11.5px] font-bold uppercase tracking-[0.08em] text-ink-faint">{t.tag}</span>
+                    <span className="block text-[18px] font-semibold leading-tight text-ink group-hover:text-pine-dark">{t.name}</span>
+                  </span>
+                </span>
+                <span className="mt-4 block"><ToolDemo demo={guideFor(t.href).demo} compact /></span>
+                <span className="mt-3 text-[14px] leading-relaxed text-ink-soft">{t.blurb}</span>
+                <span className="mt-auto flex flex-wrap items-center justify-between gap-2 pt-4">
+                  <span className="flex flex-wrap gap-1.5">
+                    <span className="rounded-pill bg-paper-sunk px-2.5 py-1 text-[12px] font-semibold text-ink-soft">{t.price}</span>
+                    <span className="rounded-pill bg-pine-light px-2.5 py-1 text-[12px] font-semibold text-pine-dark">⏱ {guideFor(t.href).time}</span>
+                  </span>
+                  <span className="text-[14px] font-semibold text-pine-dark">Open <span aria-hidden="true" className="inline-block transition-transform group-hover:translate-x-0.5">→</span></span>
+                </span>
+              </Link>
+            ))}
+          </div>
+        </section>
+      ))}
     </DashboardShell>
   );
 }
