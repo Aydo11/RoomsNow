@@ -1,6 +1,8 @@
 import { requireFileAssurance } from "@/lib/file-assurance/access";
 import { DashboardShell } from "@/components/dashboard-shell";
 import { ToolTabs } from "@/components/tool-tabs";
+import { ToolIntro } from "@/components/tool-intro";
+import { TOOL_GUIDES } from "@/lib/tool-guides";
 import { SupportRoadmap } from "@/components/support-roadmap";
 import { aiEnabled } from "@/lib/file-assurance/ai";
 import { londonDay } from "@/lib/file-assurance/execute";
@@ -16,6 +18,7 @@ export default async function SupportRoadmapPage() {
   return (
     <DashboardShell title="Support Roadmap" subtitle="Turn a resident's risk assessment and support plan into practical weekly sessions: what to do, what to say and what to watch for." nav={nav} active="/provider/tools/roadmap">
       <ToolTabs active="/provider/tools/roadmap" />
+      <ToolIntro guide={TOOL_GUIDES["roadmap"]} price={`${ROADMAP_PRICE.NEW} credits a roadmap, ${ROADMAP_PRICE.UPDATE} to update`} />
       {!aiEnabled() && <p className="mb-5 rounded-card border border-line p-3 text-[13.5px] text-ink-soft">Support Roadmap isn&apos;t available yet: an Anthropic API key needs adding to the server.</p>}
       <section className="mb-5 rounded-card border border-line bg-paper-sunk/60 p-4 text-[13.5px] leading-relaxed text-ink-soft">
         <p className="font-semibold text-ink">Nothing about the resident is saved.</p>

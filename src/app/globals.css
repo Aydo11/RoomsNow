@@ -2078,3 +2078,34 @@ a.fa-meter:focus-visible { outline: 2px solid var(--m-amber); outline-offset: 2p
 .fa-dial__options label.is-on { box-shadow: 0 0 0 1px var(--m-amber), 0 6px 16px -8px rgb(255 200 87 / 60%); }
 .fa-lever:active:not(:disabled) { transform: scale(.97); }
 @media (prefers-reduced-motion: reduce) { .fa-machine, .fa-machine * { animation: none !important; } .fa-type { width: auto; } }
+
+/* Tool demos (src/components/tool-intro.tsx): one 9s loop, each part appears at its stage. */
+@keyframes td-1 { 0%, 4% { opacity: 0; transform: translateX(-14px); } 9%, 90% { opacity: 1; transform: none; } 100% { opacity: 0; } }
+@keyframes td-2 { 0%, 10% { opacity: 0; transform: translateX(-14px); } 15%, 90% { opacity: 1; transform: none; } 100% { opacity: 0; } }
+@keyframes td-3 { 0%, 16% { opacity: 0; transform: translateX(-14px); } 21%, 90% { opacity: 1; transform: none; } 100% { opacity: 0; } }
+@keyframes td-4 { 0%, 46% { opacity: 0; transform: translateY(8px); } 51%, 90% { opacity: 1; transform: none; } 100% { opacity: 0; } }
+@keyframes td-5 { 0%, 54% { opacity: 0; transform: translateY(8px); } 59%, 90% { opacity: 1; transform: none; } 100% { opacity: 0; } }
+@keyframes td-6 { 0%, 62% { opacity: 0; transform: translateY(8px); } 67%, 90% { opacity: 1; transform: none; } 100% { opacity: 0; } }
+@keyframes td-7 { 0%, 72% { opacity: 0; transform: scale(0.6); } 77% { opacity: 1; transform: scale(1.12); } 80%, 90% { opacity: 1; transform: none; } 100% { opacity: 0; } }
+@keyframes td-scan { 0%, 22% { width: 0; } 46% { width: 100%; } 90% { width: 100%; } 100% { width: 0; } }
+@keyframes td-spin { 0%, 22% { transform: rotate(0); } 46%, 100% { transform: rotate(360deg); } }
+@keyframes td-glow { 0%, 22%, 50%, 100% { box-shadow: 0 0 0 0 rgb(var(--rn-pine) / 0); } 34% { box-shadow: 0 0 0 10px rgb(var(--rn-pine) / 0.18); } }
+@keyframes td-fly { 0%, 22% { opacity: 0; transform: translateX(0); } 26% { opacity: 1; } 42% { opacity: 0; transform: translateX(70px); } 100% { opacity: 0; } }
+@keyframes tool-rise { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
+.td-1 { animation: td-1 9s ease-out infinite; }
+.td-2 { animation: td-2 9s ease-out infinite; }
+.td-3 { animation: td-3 9s ease-out infinite; }
+.td-4 { animation: td-4 9s ease-out infinite; }
+.td-5 { animation: td-5 9s ease-out infinite; }
+.td-6 { animation: td-6 9s ease-out infinite; }
+.td-7 { animation: td-7 9s cubic-bezier(0.16, 1, 0.3, 1) infinite; }
+.td-scan { animation: td-scan 9s ease-in-out infinite; }
+.td-spin { animation: td-spin 9s ease-in-out infinite; }
+.td-glow { animation: td-glow 9s ease-out infinite; }
+.td-fly { animation: td-fly 9s ease-in infinite; }
+.tool-rise { animation: tool-rise 0.5s cubic-bezier(0.16, 1, 0.3, 1) both; }
+@media (prefers-reduced-motion: reduce) {
+  .td-1, .td-2, .td-3, .td-4, .td-5, .td-6, .td-7, .td-scan, .td-spin, .td-glow, .td-fly, .tool-rise { animation: none; }
+  .td-scan { width: 100%; }
+  .td-fly { display: none; }
+}

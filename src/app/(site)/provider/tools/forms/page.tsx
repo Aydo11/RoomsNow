@@ -1,6 +1,8 @@
 import { requireFileAssurance } from "@/lib/file-assurance/access";
 import { DashboardShell } from "@/components/dashboard-shell";
 import { ToolTabs } from "@/components/tool-tabs";
+import { ToolIntro } from "@/components/tool-intro";
+import { TOOL_GUIDES } from "@/lib/tool-guides";
 import { FormFiller } from "@/components/form-filler";
 import { aiEnabled } from "@/lib/file-assurance/ai";
 import { londonDay } from "@/lib/file-assurance/execute";
@@ -17,6 +19,7 @@ export default async function FormFillerPage() {
   return (
     <DashboardShell title="Form Filler" subtitle="Upload one of your own blank forms and the resident's documents. Get the same form back, filled in, ready to check and sign." nav={nav} active="/provider/tools/forms">
       <ToolTabs active="/provider/tools/forms" />
+      <ToolIntro guide={TOOL_GUIDES["forms"]} price={`${FORM_FILL_PRICE} credits a form`} />
       {!aiEnabled() && <p className="mb-5 rounded-card border border-line p-3 text-[13.5px] text-ink-soft">Form Filler isn&apos;t available yet: an Anthropic API key needs adding to the server.</p>}
       <section className="mb-5 rounded-card border border-line bg-paper-sunk/60 p-4 text-[13.5px] leading-relaxed text-ink-soft">
         <p className="font-semibold text-ink">Nothing about the resident is saved.</p>

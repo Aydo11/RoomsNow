@@ -59,7 +59,7 @@ const GROUPS = [
 
 const WORKING = ["Reading your form", "Finding every blank", "Reading their documents", "Matching answers to blanks", "Putting their details in"];
 
-function Step({ n, title, hint, done, children }: { n: number; title: string; hint: string; done?: boolean; children: React.ReactNode }) {
+export function Step({ n, title, hint, done, children }: { n: number; title: string; hint: string; done?: boolean; children: React.ReactNode }) {
   return (
     <section className="card overflow-hidden p-0">
       <div className="flex items-center gap-3 border-b border-line bg-paper-sunk/60 px-5 py-3.5">
@@ -362,7 +362,7 @@ export function FormFiller({ price, balance, worker, saved: initial }: { price: 
       </form>
 
       {result && current && (
-        <section id="ff-answers" className="card space-y-4 p-5" aria-label="Answers">
+        <section id="ff-answers" className="tool-rise card space-y-4 p-5" aria-label="Answers">
           {forms.length > 1 && (
             <div className="flex flex-wrap items-center gap-2 border-b border-line pb-4">
               {forms.map((f) => (
