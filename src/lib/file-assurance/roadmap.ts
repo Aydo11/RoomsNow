@@ -1,0 +1,224 @@
+import { redact } from "./redact";
+
+/**
+ * Support Roadmap: turns a resident's risk assessment and support plan into
+ * practical weekly session guides for the support worker. Nothing is stored:
+ * documents are read in memory, the resident's name and address are taken
+ * out before the AI sees the text (the name becomes [R]), and the roadmap
+ * lives in the worker's page until they download it. Billing keeps one
+ * credit line with no resident details.
+ */
+
+export const ROADMAP_PRICE = { NEW: 6, UPDATE: 3 } as const;
+export const RESIDENT = "[R]";
+
+export type Source = { text: string; source: string };
+export type FlagType = "Review required" | "Gap" | "Contradiction" | "Out of date" | "Safeguarding";
+export type Session = {
+  week: number;
+  title: string;
+  change: "" | "New" | "Changed";
+  changeNote: string;
+  outcome: string;
+  outcomeSource: string;
+  prepare: string[];
+  checkFirst: string[];
+  advice: string[];
+  start: string;
+  main: string[];
+  minutes: string;
+  finish: string;
+  planB: string;
+  opening: string;
+  choice: string;
+  encourage: string;
+  avoid: string[];
+  ifTheySay: { they: string; reply: string }[];
+  controls: Source[];
+  watchFor: { sign: string; action: string }[];
+  progressQuestion: string;
+  residentAction: string;
+  workerAction: string;
+  tell: string;
+};
+export type Roadmap = {
+  goals: Source[];
+  nextFocus: string;
+  nextFocusWhy: string;
+  beforeYouGo: string[];
+  flags: { type: FlagType; text: string; source: string; weeks: number[] }[];
+  safeguarding: boolean;
+  sessions: Session[];
+};
+
+export type RoadmapInput = {
+  name: string;
+  address: string;
+  risk: string;
+  plan: string;
+  other: string;
+  changes: string;
+  preferences: string;
+  previous: string;
+  frequency: string;
+  length: string;
+  mode: string;
+  weeks: number;
+};
+
+export const ROADMAP_SYSTEM = `You help a support worker at a UK supported accommodation provider plan practical support sessions for one resident, using the resident's own risk assessment and support plan. The resident is called ${RESIDENT}; their name and address have been removed.
+
+Write for a support worker to use in conversation: plain English, short sentences, warm and respectful, strengths-based (start from what ${RESIDENT} can already do) and trauma-informed (offer choices, never pressure, explain why you're asking). Match any communication needs in the documents.
+
+Rules:
+- Use only the supplied documents and the worker's notes. Never invent a risk, a control, a diagnosis, a service name or a phone number. If something isn't in the documents, write "Not in the documents".
+- Every risk control must come from the risk assessment, quoted or closely paraphrased, with its source (document and section or page heading). If none apply to a session, give an empty list.
+- Every outcome links to a need or goal in the support plan, with its source.
+- No medical, medication, legal or benefits-entitlement advice: say which professional or service to speak to instead. Practical advice (how to do a task, what to bring, how long it takes) is welcome.
+- Every activity is a suggestion to agree with ${RESIDENT}, not an instruction.
+- If the documents or notes mention self-harm, suicide, abuse, exploitation or any safeguarding concern, set "safeguarding": true and keep sessions within the agreed controls.
+- If anything newly reported could affect a risk or a control, add a "Review required" flag naming the relevant section of the risk assessment and what to check. Never change a risk rating yourself.
+- Flag gaps (a goal with no matching control, or a risk with no support action), contradictions between documents (quote both) and documents past their review date.
+- If a previous roadmap is supplied, keep sessions already done out of the plan, keep unchanged upcoming sessions as they were (change ""), and mark sessions you add "New" or alter "Changed" with a one-line changeNote saying what changed and why.
+
+Reply with JSON only:
+{
+ "goals": [{"text": "${RESIDENT}'s goal, in their own words where the plan quotes them", "source": "Support plan, section"}],
+ "nextFocus": "suggested focus for the next session",
+ "nextFocusWhy": "one line",
+ "beforeYouGo": ["what to bring, what to read first, who to tell where you are"],
+ "flags": [{"type": "Review required|Gap|Contradiction|Out of date|Safeguarding", "text": "what to check", "source": "document and section", "weeks": [1]}],
+ "safeguarding": false,
+ "sessions": [{
+  "week": 1, "title": "short title", "change": "", "changeNote": "",
+  "outcome": "the change for ${RESIDENT}", "outcomeSource": "Support plan, section",
+  "prepare": ["what to bring or prepare"], "checkFirst": ["what to read in the risk assessment first, with the section"], "advice": ["practical tips for this topic"],
+  "start": "5 min check-in: what to cover", "main": ["3-5 small steps done together"], "minutes": "about 40 min", "finish": "5 min recap and next booking", "planB": "a lighter alternative",
+  "opening": "natural opening question", "choice": "follow-up that gives a choice", "encourage": "what to say when it goes well", "avoid": ["words or phrases to avoid, and why"],
+  "ifTheySay": [{"they": "a likely response", "reply": "a suggested reply and what to do"}],
+  "controls": [{"text": "agreed control", "source": "Risk assessment, section"}],
+  "watchFor": [{"sign": "early warning sign from the risk assessment", "action": "what to do"}],
+  "progressQuestion": "one question to ask for their feedback",
+  "residentAction": "one small specific action with a day", "workerAction": "one action for the worker", "tell": "who else to tell and why, or empty"
+ }]
+}
+Give 3 or 4 ifTheySay items per session, including what to do if ${RESIDENT} discloses something.`;
+
+const cap = (t: string, n: number) => (t.length > n ? `${t.slice(0, n)}\n[cut short]` : t);
+
+/** The text sent to the AI: name and address removed, personal identifiers redacted. */
+export function roadmapPrompt(i: RoadmapInput) {
+  const strip = (t: string) => {
+    let out = redact(t, []);
+    const name = i.name.trim();
+    const parts = [name, ...name.split(/\s+/).filter((w) => w.length >= 3)];
+    for (const p of parts.filter(Boolean)) out = out.replace(new RegExp(`\\b${p.replace(/[.*+?^${}()|[\]\\]/g, "\\$&").replace(/\s+/g, "\\s+")}\\b`, "gi"), RESIDENT);
+    for (const line of i.address.split(/[\n,]+/).map((l) => l.trim()).filter((l) => l.length >= 4)) out = out.split(line).join("[address]");
+    return out.replace(/\b[A-Z]{1,2}\d[A-Z\d]?\s*\d[A-Z]{2}\b/gi, "[postcode]");
+  };
+  return [
+    `Plan ${i.weeks} sessions, ${i.frequency}, about ${i.length} each, ${i.mode}.`,
+    i.preferences.trim() && `Resident preferences and communication needs (from the worker):\n${strip(i.preferences)}`,
+    i.changes.trim() && `What has changed recently (from the worker):\n${strip(i.changes)}`,
+    `--- RISK ASSESSMENT ---\n${cap(strip(i.risk), 30_000) || "Not supplied. Give no risk controls; add a Gap flag saying the risk assessment wasn't supplied."}`,
+    `--- SUPPORT PLAN ---\n${cap(strip(i.plan), 30_000) || "Not supplied."}`,
+    i.other.trim() && `--- OTHER DOCUMENTS ---\n${cap(strip(i.other), 15_000)}`,
+    i.previous.trim() && `--- PREVIOUS ROADMAP (update it) ---\n${cap(strip(i.previous), 20_000)}`,
+  ]
+    .filter(Boolean)
+    .join("\n\n");
+}
+
+const s = (v: unknown, max = 500) => (typeof v === "string" ? v.trim().slice(0, max) : typeof v === "number" ? String(v) : "");
+const list = (v: unknown, max = 8, len = 300) => (Array.isArray(v) ? v.map((x) => s(typeof x === "object" && x ? (x as { text?: unknown }).text : x, len)).filter(Boolean).slice(0, max) : []);
+const objs = <T>(v: unknown, max: number, map: (o: Record<string, unknown>) => T | null) => (Array.isArray(v) ? v.filter((x) => x && typeof x === "object").map((x) => map(x as Record<string, unknown>)).filter((x): x is T => x !== null).slice(0, max) : []);
+const FLAGS: FlagType[] = ["Review required", "Gap", "Contradiction", "Out of date", "Safeguarding"];
+
+/** Reads the AI's JSON into a roadmap. Null when it's unusable. */
+export function parseRoadmap(reply: string): Roadmap | null {
+  let p: Record<string, unknown>;
+  try {
+    p = JSON.parse(reply.slice(reply.indexOf("{"), reply.lastIndexOf("}") + 1));
+  } catch {
+    return null;
+  }
+  const sessions = objs(p.sessions, 12, (x): Session | null => {
+    const title = s(x.title, 120);
+    if (!title) return null;
+    return {
+      week: Number(x.week) || 0,
+      title,
+      change: x.change === "New" || x.change === "Changed" ? x.change : "",
+      changeNote: s(x.changeNote, 300),
+      outcome: s(x.outcome, 400),
+      outcomeSource: s(x.outcomeSource, 120),
+      prepare: list(x.prepare),
+      checkFirst: list(x.checkFirst),
+      advice: list(x.advice),
+      start: s(x.start, 400),
+      main: list(x.main, 6),
+      minutes: s(x.minutes, 40),
+      finish: s(x.finish, 400),
+      planB: s(x.planB, 400),
+      opening: s(x.opening, 300),
+      choice: s(x.choice, 300),
+      encourage: s(x.encourage, 300),
+      avoid: list(x.avoid, 6),
+      ifTheySay: objs(x.ifTheySay, 5, (o) => (s(o.they) ? { they: s(o.they, 200), reply: s(o.reply, 500) } : null)),
+      controls: objs(x.controls, 8, (o) => (s(o.text) ? { text: s(o.text, 400), source: s(o.source, 120) || "Source not given: check the risk assessment" } : null)),
+      watchFor: objs(x.watchFor, 6, (o) => (s(o.sign) ? { sign: s(o.sign, 300), action: s(o.action, 300) } : null)),
+      progressQuestion: s(x.progressQuestion, 300),
+      residentAction: s(x.residentAction, 300),
+      workerAction: s(x.workerAction, 300),
+      tell: s(x.tell, 300),
+    };
+  });
+  sessions.forEach((x, n) => (x.week ||= n + 1));
+  if (!sessions.length) return null;
+  return {
+    goals: objs(p.goals, 8, (o) => (s(o.text) ? { text: s(o.text, 300), source: s(o.source, 120) } : null)),
+    nextFocus: s(p.nextFocus, 300) || sessions[0].title,
+    nextFocusWhy: s(p.nextFocusWhy, 300),
+    beforeYouGo: list(p.beforeYouGo),
+    flags: objs(p.flags, 12, (o) => (s(o.text) ? { type: FLAGS.includes(o.type as FlagType) ? (o.type as FlagType) : "Review required", text: s(o.text, 500), source: s(o.source, 120), weeks: Array.isArray(o.weeks) ? o.weeks.map(Number).filter(Number.isFinite).slice(0, 12) : [] } : null)),
+    safeguarding: p.safeguarding === true,
+    sessions,
+  };
+}
+
+/** Puts the resident's first name back for display and the PDF. Deep-maps every string. */
+export function personalise<T>(v: T, firstName: string): T {
+  const name = firstName.trim() || "the resident";
+  const walk = (x: unknown): unknown => (typeof x === "string" ? x.split(RESIDENT).join(name) : Array.isArray(x) ? x.map(walk) : x && typeof x === "object" ? Object.fromEntries(Object.entries(x).map(([k, val]) => [k, walk(val)])) : x);
+  return walk(v) as T;
+}
+
+/** Plain text of a roadmap, for "Copy as text" and for feeding back in as the previous roadmap. */
+export function roadmapText(r: Roadmap, head = "") {
+  const out: (string | null)[] = [head, "GOALS", ...r.goals.map((g) => `- ${g.text}${g.source ? ` (${g.source})` : ""}`), "", `NEXT FOCUS: ${r.nextFocus}${r.nextFocusWhy ? `: ${r.nextFocusWhy}` : ""}`];
+  if (r.flags.length) out.push("", "TO CHECK", ...r.flags.map((f) => `- ${f.type}: ${f.text}${f.source ? ` (${f.source})` : ""}`));
+  for (const x of r.sessions) {
+    out.push(
+      "",
+      `WEEK ${x.week}: ${x.title.toUpperCase()}`,
+      `Outcome: ${x.outcome}${x.outcomeSource ? ` (${x.outcomeSource})` : ""}`,
+      ...x.prepare.map((p) => `Bring/prepare: ${p}`),
+      ...x.checkFirst.map((p) => `Check first: ${p}`),
+      ...x.advice.map((p) => `Tip: ${p}`),
+      `Start: ${x.start}`,
+      ...x.main.map((m, n) => `${n + 1}. ${m}`),
+      `Finish: ${x.finish}`,
+      `Plan B: ${x.planB}`,
+      `Say: "${x.opening}" / "${x.choice}" / Encourage: "${x.encourage}"`,
+      ...x.avoid.map((a) => `Avoid: ${a}`),
+      ...x.ifTheySay.map((t) => `If they say "${t.they}": ${t.reply}`),
+      ...x.controls.map((c) => `Control: ${c.text} (${c.source})`),
+      ...x.watchFor.map((w) => `Watch for: ${w.sign}: ${w.action}`),
+      `Ask: ${x.progressQuestion}`,
+      `Resident action: ${x.residentAction}`,
+      `Worker action: ${x.workerAction}`,
+      x.tell ? `Tell: ${x.tell}` : null,
+    );
+  }
+  return out.filter((l) => l !== null).join("\n").trim();
+}
