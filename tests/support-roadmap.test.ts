@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { parseRoadmap, personalise, roadmapPrompt, roadmapText, writeRoadmap, type RoadmapInput } from "../src/lib/file-assurance/roadmap";
+import { parseRoadmap, personalise, roadmapPrice, roadmapPrompt, roadmapText, writeRoadmap, type RoadmapInput } from "../src/lib/file-assurance/roadmap";
 import { residentPdf, roadmapPdf } from "../src/lib/file-assurance/roadmap-pdf";
 import { pdfText } from "../src/lib/file-assurance/extract";
 
@@ -85,4 +85,10 @@ test("the resident copy leaves out risk controls and staff flags", async () => {
   assert.match(text, /Jordan's roadmap/);
   assert.match(text, /Bring my letters on Tuesday/);
   assert.doesNotMatch(text, /SECRET CONTROL|STAFF ONLY FLAG|Elm Road/);
+});
+
+test("roadmaps are priced by length, updates at half (rounded up), unknown lengths as 6 weeks", () => {
+  assert.deepEqual([4, 6, 8, 12].map((w) => roadmapPrice(w)), [6, 8, 10, 14]);
+  assert.deepEqual([4, 6, 8, 12].map((w) => roadmapPrice(w, true)), [3, 4, 5, 7]);
+  assert.equal(roadmapPrice(99), 8);
 });
