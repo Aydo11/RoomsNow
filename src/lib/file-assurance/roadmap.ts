@@ -156,7 +156,7 @@ const json = (reply: string): Record<string, unknown> | null => {
   }
 };
 
-type Ask = (user: string, system: string, maxTokens: number) => Promise<string | null>;
+type Ask = (user: string, system: string, maxTokens: number, effort?: "low") => Promise<string | null>;
 const WEEK_STEP = (route: string, week: number) =>
   `\n\nTHE AGREED ROUTE (keep each week's title and outcome):\n${route}\n\nWrite the session guide for week ${week} only.`;
 
@@ -168,19 +168,20 @@ const WEEK_STEP = (route: string, week: number) =>
  */
 export async function writeRoadmap(input: RoadmapInput, ask: Ask): Promise<{ roadmap: Roadmap; missing: number[] } | null> {
   const base = roadmapPrompt(input);
-  const outline = json((await ask(base, OUTLINE_SYSTEM, 16000)) ?? "");
+  const outline = json((await ask(base, OUTLINE_SYSTEM, 32000, "low")) ?? "");
   if (!outline || !Array.isArray(outline.sessions)) return null;
   const weeks = (outline.sessions as unknown[]).filter((x): x is Record<string, unknown> => Boolean(x && typeof x === "object")).slice(0, 12).map((w, n): Record<string, unknown> & { week: number } => ({ ...w, week: n + 1 }));
   if (!weeks.length) return null;
   const route = JSON.stringify(weeks.map((w) => ({ week: w.week, title: w.title, outcome: w.outcome })));
-  // One week per call (three weeks in one reply ran past 12k tokens), all weeks at once.
+  // One week per call, all weeks at once. Low effort: the model's thinking counts against max_tokens
+  // and was using it all up before the JSON was written.
   const queue = [...weeks];
   const written: Record<string, unknown>[] = [];
   await Promise.all(
     Array.from({ length: 12 }, async () => {
       for (let w = queue.shift(); w; w = queue.shift()) {
         for (let attempt = 0; attempt < 2; attempt++) {
-          const got = json((await ask(base + WEEK_STEP(route, w.week), WEEK_SYSTEM, 32000)) ?? "");
+          const got = json((await ask(base + WEEK_STEP(route, w.week), WEEK_SYSTEM, 32000, "low")) ?? "");
           const one = got?.session && typeof got.session === "object" ? (got.session as Record<string, unknown>) : null;
           if (one) {
             written.push({ ...one, week: w.week });
