@@ -14,15 +14,15 @@ export type ToolGuide = {
 
 export const TOOL_GUIDES: Record<string, ToolGuide> = {
   "file-audit": {
-    overview: "Checks a resident's file the way a council or Housing Benefit reviewer would, so you find the gaps before they do.",
-    demo: { inputs: ["Support notes.xlsx", "Risk assessment.pdf", "Support plan.docx"], machine: "Auditing", title: "File audit: J.D.", lines: [{ text: "Weekly contact for 12 weeks", tone: "ok" }, { text: "Risk review 2 months overdue", tone: "gap" }, { text: "Notes copied across 3 sessions", tone: "risk" }], verdict: "Amber: 4 actions" },
+    overview: "Checks every resident's file the way a council or Housing Benefit reviewer would: scores it out of 20, sets each risk against what the notes show, and gives each worker a dated action plan.",
+    demo: { inputs: ["Support notes.xlsx", "Risk assessment.pdf", "Support plan.docx"], machine: "Auditing", title: "J.D. · 11/20 AMBER", lines: [{ text: "Housing / GP: Linked", tone: "ok" }, { text: "Money (9): Partly, no budget", tone: "gap" }, { text: "Cannabis (7): GAP, no referral", tone: "risk" }], verdict: "AMBER: 3 dated actions" },
     steps: [
       { title: "Export your records", text: "Download support notes, STAR or risk scores and plans from your system, or connect OneDrive." },
-      { title: "Upload and choose the period", text: "Drop the files in and pick the claim period the council is looking at." },
-      { title: "Read the rating", text: "Every resident gets a rating with the evidence: dates, counts and short quotes." },
-      { title: "Work the action plan", text: "Each worker sees only their own actions. Tick them off as you fix them." },
+      { title: "Upload and choose the period", text: "Drop the files in, add who asked for them and when they're due." },
+      { title: "Read the scores", text: "Each resident is scored 0–4 on five areas, out of 20, with a RAG. Serious issues make it RED whatever the score." },
+      { title: "Send the packs", text: "Download the master pack, then each worker's own pack: their scores, a timeline to the deadline and every action dated." },
     ],
-    tips: ["Run it monthly, not just before a review.", "Late notes go in as a new note headed LATE ENTRY. Never edit or re-date records."],
+    tips: ["Run it monthly, not just before a review.", "Late notes go in as a new note headed LATE ENTRY. Never edit or re-date records.", "Turn on the AI read for the risk-by-risk table: without it, scores are estimated from the automatic checks."],
     time: "About 2 minutes",
   },
   roadmap: {

@@ -12,6 +12,8 @@ import { freeText } from "@/lib/file-assurance/credits";
 import { shortDate } from "@/lib/format";
 import { faNav } from "./nav";
 import { ToolTabs } from "@/components/tool-tabs";
+import { ToolIntro } from "@/components/tool-intro";
+import { TOOL_GUIDES } from "@/lib/tool-guides";
 
 export const metadata = { title: "File Audit", robots: { index: false } };
 export const dynamic = "force-dynamic";
@@ -32,6 +34,7 @@ export default async function FileAssurancePage({ searchParams }: { searchParams
     <DashboardShell title="File Audit" subtitle="Check support records before they go to the council or managing agent. Only your organisation can see this." nav={nav} active="/provider/file-assurance">
       <ToolTabs active="/provider/file-assurance" />
       <FaTabs role={fa.role} active="/provider/file-assurance" />
+      <ToolIntro guide={TOOL_GUIDES["file-audit"]} price="Free daily check · credits for AI reviews" />
       {query.deleted && <div className="mb-5"><FormSuccess message="All File Audit data for your organisation has been deleted." /></div>}
       {query.credits === "complete" && <div className="mb-5"><FormSuccess message="Credits added. They'll show on the machine's meter (Stripe can take a few seconds)." /></div>}
       {query.credits === "failed" && <div className="mb-5"><FormError message="Payments aren't available right now. Try again later." /></div>}
