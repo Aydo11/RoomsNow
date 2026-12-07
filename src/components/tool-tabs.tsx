@@ -1,11 +1,13 @@
 import Link from "next/link";
 import { clsx } from "@/lib/clsx";
+import { DOC_TOOLS } from "@/lib/file-assurance/doc-tools";
 
 const TABS = [
   { href: "/provider/tools", label: "All tools" },
   { href: "/provider/file-assurance", label: "File Audit" },
   { href: "/provider/tools/roadmap", label: "Support Roadmap" },
   { href: "/provider/tools/forms", label: "Form Filler" },
+  ...DOC_TOOLS.map((t) => ({ href: `/provider/tools/${t.slug}`, label: t.name })),
 ];
 
 /** The Tools & audit switcher, above each tool's own page. */

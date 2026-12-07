@@ -69,7 +69,7 @@ export const registerSchema = z.object({
     .enum(["SOCIAL_MEDIA", "EMAIL", "SEARCH_ENGINE", "REFERRAL", "WORD_OF_MOUTH", "PRESS", "OTHER"])
     .optional()
     .or(z.literal("")),
-  terms: z.literal("on", { errorMap: () => ({ message: "Please accept the terms to continue." }) }),
+  terms: z.literal("on", { error: "Please accept the terms to continue." }),
 }).superRefine((data, context) => {
   if (data.accountType !== "USER") {
     if (!data.firstName) context.addIssue({ code: "custom", path: ["firstName"], message: "Enter your first name." });
@@ -190,9 +190,7 @@ export const requestSchema = z.object({
   accommodationNeeds: z.string().trim().max(3000).optional().or(z.literal("")),
   supportNeeds: z.string().trim().max(3000).optional().or(z.literal("")),
   additionalInfo: z.string().trim().max(3000).optional().or(z.literal("")),
-  consent: z.literal("on", {
-    errorMap: () => ({ message: "Please confirm you're happy to share these details with the provider." }),
-  }),
+  consent: z.literal("on", { error: "Please confirm you're happy to share these details with the provider." }),
 });
 
 export const referralSchema = z.object({
@@ -220,13 +218,9 @@ export const referralSchema = z.object({
     "LEGITIMATE_INTERESTS",
     "RECOGNISED_LEGITIMATE_INTERESTS",
     "OTHER",
-  ], { errorMap: () => ({ message: "Select the data-sharing basis your organisation has assessed for this referral." }) }),
-  dataSharingConfirmed: z.literal("on", {
-    errorMap: () => ({ message: "Confirm you have completed your organisation's sharing and privacy checks." }),
-  }),
-  specialCategoryConditionConfirmed: z.literal("on", {
-    errorMap: () => ({ message: "Confirm the additional checks for sensitive or criminal-offence data, where applicable." }),
-  }),
+  ], { error: "Select the data-sharing basis your organisation has assessed for this referral." }),
+  dataSharingConfirmed: z.literal("on", { error: "Confirm you have completed your organisation's sharing and privacy checks." }),
+  specialCategoryConditionConfirmed: z.literal("on", { error: "Confirm the additional checks for sensitive or criminal-offence data, where applicable." }),
 });
 
 export const clientSchema = z.object({
@@ -296,7 +290,7 @@ export const companySchema = z.object({
 
 export function fieldErrors(error: z.ZodError) {
   const out: Record<string, string> = {};
-  for (const issue of error.errors) {
+  for (const issue of error.issues) {
     const key = issue.path.join(".") || "form";
     if (!out[key]) out[key] = issue.message;
   }
