@@ -49,13 +49,16 @@ export function ToolTabs({ active }: { active: string }) {
   return (
     <nav aria-label="Tools & audit" className="mb-6 print:hidden">
       {current && (
-        <ol className="mb-3 flex items-center gap-1.5 text-[13px] text-ink-faint">
+        <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+        <ol className="flex items-center gap-1.5 text-[13px] text-ink-faint">
           <li><Link href={HUB} className="font-semibold text-pine-dark hover:underline">Tools &amp; audit</Link></li>
           <li aria-hidden="true">›</li>
           <li className="text-ink-soft">{TOOL_CATEGORIES.find((c) => c.id === current.category)?.name}</li>
           <li aria-hidden="true">›</li>
           <li aria-current="page" className="font-semibold text-ink">{current.name}</li>
         </ol>
+        <span className="rounded-pill bg-pine-light px-3 py-1 text-[12.5px] font-semibold text-pine-dark">Cost: {current.price}</span>
+        </div>
       )}
       <div className="-mx-4 flex snap-x gap-2 overflow-x-auto px-4 pb-1 [scrollbar-width:none] sm:mx-0 sm:px-0 lg:flex-wrap lg:overflow-visible [&::-webkit-scrollbar]:hidden">
         {chip(HUB, "All tools", GRID)}

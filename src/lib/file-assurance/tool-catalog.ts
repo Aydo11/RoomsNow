@@ -1,4 +1,4 @@
-import { FREE_DAILY } from "./credits";
+import { FREE_DAILY, MAX_PRICE } from "./credits";
 import { ROADMAP_PRICE } from "./roadmap";
 import { FORM_FILL_PRICE } from "./form-fill";
 import { DOC_TOOLS } from "./doc-tools";
@@ -30,7 +30,7 @@ export const TOOLS: ToolEntry[] = [
     name: "File Audit",
     tag: "Audit machine",
     blurb: "Check support notes, risk assessments and support plans the way a council or Housing Benefit reviewer would. Get a rating for every resident and an action plan for each worker.",
-    price: `${FREE_DAILY.OVERSIGHT} free checks a day, then priced by your files`,
+    price: `${FREE_DAILY.OVERSIGHT} free a day, then up to ${MAX_PRICE} credits a resident`,
     icon: "M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8zM14 3v5h5M9 14l2 2 4-4",
     category: "check",
   },
