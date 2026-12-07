@@ -20,6 +20,7 @@ export async function providerNav(companyId: string): Promise<NavItem[]> {
     { href: "/provider/tools", label: "Tools & audit", icon: "tools" },
     { href: "/provider/file-assurance", label: "File Audit", icon: "audit" },
     { href: "/provider/tools/roadmap", label: "Support Roadmap", icon: "calendar" },
+    { href: "/provider/tools/forms", label: "Form Filler", icon: "sparkle" },
     { href: "/messages", label: "Messages", icon: "chat" },
     { group: L, href: "/provider/adverts", label: "My adverts", icon: "advert" },
     { group: L, href: "/provider/rooms", label: "Rooms", icon: "bed" },
