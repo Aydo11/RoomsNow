@@ -1,5 +1,4 @@
 import Link from "next/link";
-import { redirect } from "next/navigation";
 import { requireFileAssurance } from "@/lib/file-assurance/access";
 import type { RunResult } from "@/lib/file-assurance/run";
 import { DashboardShell, DataTable, StatCard } from "@/components/dashboard-shell";
@@ -18,9 +17,9 @@ export const dynamic = "force-dynamic";
 
 export default async function FileAssurancePage({ searchParams }: { searchParams: Promise<{ deleted?: string; inbox?: string; ai?: string; credits?: string }> }) {
   const fa = await requireFileAssurance("WORKER");
-  if (fa.role === "WORKER") redirect("/provider/file-assurance/actions");
+  const manager = fa.role !== "WORKER";
   const query = await searchParams;
-  const [nav, runs, open, onedrive, settings, wallet] = await Promise.all([faNav(fa), fa.store.listRuns(12), fa.store.listActions({ status: "OPEN" }), fa.store.connection("MICROSOFT"), fa.store.settings(), fa.store.credits(londonDay())]);
+  const [nav, runs, open, onedrive, settings, wallet] = await Promise.all([faNav(fa), fa.store.listRuns(12, manager ? undefined : fa.user.id), manager ? fa.store.listActions({ status: "OPEN" }) : [], fa.store.connection("MICROSOFT"), fa.store.settings(), fa.store.credits(londonDay())]);
   const latest = runs[0] ? await fa.store.getRun(runs[0].id) : null;
   const result = latest?.result as unknown as RunResult | undefined;
   const overdueReviews = result?.residents.filter((r) => r.findings.some((f) => f.code === "star_overdue")).length ?? 0;
@@ -47,31 +46,31 @@ export default async function FileAssurancePage({ searchParams }: { searchParams
           {query.inbox === "failed" ? <FormError message="Couldn't read your OneDrive inbox. Reconnect OneDrive in Settings and try again." /> : <FormSuccess message={query.inbox === "checked" ? "Your OneDrive inbox was checked. The new results are below." : "Your OneDrive inbox (Apps → RoomsNow → Inbox) is empty."} />}
         </div>
       )}
-      {onedrive && (
+      {manager && onedrive && (
         <form action={checkInboxNowAction} className="mb-5 flex flex-wrap items-center gap-3">
           <SubmitButton className="btn-secondary">Check OneDrive inbox now</SubmitButton>
           <span className="text-[12.5px] text-ink-faint">Checks everything in Apps → RoomsNow → Inbox and saves the reports to your storage.</span>
         </form>
       )}
-      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+      {manager && <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         <StatCard label="MAJOR files" value={latest?.major ?? 0} hint={latest ? `Last check ${shortDate(latest.createdAt)}` : "No checks yet"} />
         <StatCard label="HIGH files" value={latest?.high ?? 0} />
         <StatCard label="Open actions" value={open.length} hint={`${open.filter((a) => a.dueAt < new Date()).length} overdue`} />
         <StatCard label="Risk reviews overdue" value={overdueReviews} />
-      </div>
+      </div>}
 
       <div className="mt-6 space-y-4">
-          <AuditMachine balance={wallet.balance} freeLeft={wallet.freeLeft} aiReady={aiEnabled() && settings.aiReading} unlimited={fa.siteAdmin} />
+          <AuditMachine balance={wallet.balance} freeLeft={wallet.freeLeft} aiReady={aiEnabled() && settings.aiReading} unlimited={fa.siteAdmin} canBuy={manager} />
           {!fa.siteAdmin && (
             <section className="card flex flex-wrap items-center justify-between gap-3 p-4">
               <p className="text-[14px]"><strong>{wallet.balance} credits.</strong> <span className="text-ink-soft">Priced by what&apos;s in your files, never more than 100 credits a resident. {freeText(wallet.freeLeft)}. Intense is never free.</span></p>
-              <a href="/provider/file-assurance/credits" className="btn-primary buy-btn">Buy credits</a>
+              {manager ? <a href="/provider/file-assurance/credits" className="btn-primary buy-btn">Buy credits</a> : <span className="text-[13px] text-ink-soft">Credits come from {fa.companyName}. Ask a manager to top up.</span>}
             </section>
           )}
           <FaPrivacyNote compact />
           <p className="text-[14px]"><a href="/provider/file-assurance/guide" className="font-semibold text-pine-dark underline">New to File Audit? Read the step-by-step guide</a></p>
       </div>
-      <div className="mt-6 grid items-start gap-6 lg:grid-cols-2">
+      {manager && <div className="mt-6 grid items-start gap-6 lg:grid-cols-2">
           <section className="card p-5">
             <h2 className="text-[17px] font-semibold">Residents by rating, over time</h2>
             {trend.length ? (
@@ -103,10 +102,10 @@ export default async function FileAssurancePage({ searchParams }: { searchParams
             ) : <p className="mt-2 text-[14px] text-ink-soft">No open actions.</p>}
             <Link href="/provider/file-assurance/actions" className="mt-3 inline-block text-[14px] font-semibold text-pine-dark underline">All actions</Link>
           </section>
-        </div>
+        </div>}
 
       <section className="mt-8">
-        <h2 className="text-[20px]">Checks</h2>
+        <h2 className="text-[20px]">{manager ? "Checks" : "Your checks"}</h2>
         <p className="mt-1 text-[13.5px] text-ink-soft">{AI_NOTE}</p>
         <div className="mt-3">
           {runs.length ? (

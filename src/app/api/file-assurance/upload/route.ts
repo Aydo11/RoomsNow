@@ -21,7 +21,7 @@ export const maxDuration = 600;
  * Only the results are saved.
  */
 export async function POST(request: Request) {
-  const fa = await fileAssuranceForApi("MANAGER");
+  const fa = await fileAssuranceForApi("WORKER");
   if (!fa) return NextResponse.json({ error: "Not found" }, { status: 404 });
   const limited = await rateLimit(`fa-upload:${fa.companyId}`, { limit: 30, windowMs: 60 * 60_000 });
   if (!limited.ok) return NextResponse.json({ error: "Too many checks in the last hour. Try again later." }, { status: 429 });

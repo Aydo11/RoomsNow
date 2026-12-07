@@ -18,6 +18,7 @@ async function managers(companyId: string) {
   if (companyId === ADMIN_WORKSPACE) {
     return (await db.user.findMany({ where: { role: "ADMIN", adminPermissions: { has: "ALL" }, deletedAt: null }, select: { id: true } })).map((u) => u.id);
   }
+  if (companyId.startsWith("user:")) return [companyId.slice(5)];
   return (await db.companyStaff.findMany({ where: { companyId, staffRole: { in: ["OWNER", "MANAGER"] } }, select: { userId: true } })).map((s) => s.userId);
 }
 

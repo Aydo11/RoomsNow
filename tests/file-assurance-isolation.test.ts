@@ -157,3 +157,19 @@ test("every File Assurance page, route and action checks access on the server", 
   assert.ok(entry.length >= 4);
   for (const f of entry) assert.match(readFileSync(f, "utf8"), /requireFileAssurance|fileAssuranceForApi/, f);
 });
+
+test("a support worker's list shows only the checks they ran; personal workspaces stay separate", async () => {
+  const db = fakeDb();
+  const team = faStore(db as never, "company-a");
+  await team.createRun({ createdById: "manager", result: { residents: [], files: [] } });
+  const mine = await team.createRun({ createdById: "worker", result: { residents: [], files: [] } });
+  assert.deepEqual((await team.listRuns(30, "worker")).map((r) => r.id), [mine.id]);
+  assert.equal((await team.listRuns(30)).length, 2);
+  const personal = faStore(db as never, "user:worker");
+  assert.equal((await personal.listRuns()).length, 0);
+});
+
+test("support worker invitations never make someone company staff", () => {
+  const src = readFileSync(join(process.cwd(), "src/server/actions/tool-team.ts"), "utf8");
+  assert.doesNotMatch(src, /companyStaff/);
+});
