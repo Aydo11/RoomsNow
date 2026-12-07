@@ -80,6 +80,11 @@ export class PdfDoc {
   rect(x: number, y: number, w: number, h: number, fill: RGB, stroke?: RGB) {
     this.page.ops.push(`${col(fill)} rg${stroke ? ` ${col(stroke)} RG 0.8 w` : ""} ${f(x)} ${f(y)} ${f(w)} ${f(h)} re ${stroke ? "B" : "f"}`);
   }
+  circle(cx: number, cy: number, r: number, fill: RGB, stroke?: RGB, width = 1.5) {
+    const k = r * 0.5523;
+    const pts = [[cx + r, cy, cx + r, cy + k, cx + k, cy + r, cx, cy + r], [cx, cy + r, cx - k, cy + r, cx - r, cy + k, cx - r, cy], [cx - r, cy, cx - r, cy - k, cx - k, cy - r, cx, cy - r], [cx, cy - r, cx + k, cy - r, cx + r, cy - k, cx + r, cy]];
+    this.page.ops.push(`${col(fill)} rg${stroke ? ` ${col(stroke)} RG ${f(width)} w` : ""} ${f(cx + r)} ${f(cy)} m ${pts.map((p) => `${p.slice(2).map(f).join(" ")} c`).join(" ")} ${stroke ? "B" : "f"}`);
+  }
   line(x1: number, y1: number, x2: number, y2: number, color: RGB, width = 0.8) {
     this.page.ops.push(`${col(color)} RG ${f(width)} w ${f(x1)} ${f(y1)} m ${f(x2)} ${f(y2)} l S`);
   }
