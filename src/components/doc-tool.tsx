@@ -1,9 +1,11 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import type { DocReport, DocTool } from "@/lib/file-assurance/doc-tools";
 import { clsx } from "@/lib/clsx";
 import { toast } from "./toast";
+import { Dropzone } from "./dropzone";
+import { Step } from "./form-filler";
 
 /**
  * One document tool (referral checker, evidence pack, incident report...):
@@ -21,6 +23,15 @@ export function DocToolForm({ tool, balance }: { tool: Omit<DocTool, "task">; ba
   const [error, setError] = useState("");
   const [result, setResult] = useState<Result | null>(null);
   const [draft, setDraft] = useState("");
+  const [tick, setTick] = useState(0);
+  const [name, setName] = useState("");
+  useEffect(() => {
+    if (!busy) return;
+    setTick(0);
+    const t = setInterval(() => setTick((n) => n + 1), 2600);
+    return () => clearInterval(t);
+  }, [busy]);
+  const working = ["Scanning the documents", "Taking out names and addresses", "Reading every page", `Checking like a ${tool.slug === "policies" ? "regulator" : "reviewer"}`, "Writing it up"];
 
   async function run(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -47,38 +58,44 @@ export function DocToolForm({ tool, balance }: { tool: Omit<DocTool, "task">; ba
   let step = 0;
   return (
     <div className="space-y-6">
-      <form onSubmit={run} className="card space-y-5 p-5 print:hidden" aria-label={tool.name}>
+      <form onSubmit={run} className="space-y-5 print:hidden" aria-label={tool.name}>
         {tool.resident && (
-          <div>
-            <p className="text-[15px] font-semibold text-ink">{++step}. The resident</p>
-            <p className="mt-1 text-[13.5px] text-ink-soft">Used to take their details out of the documents before the AI reads them, and put back in the report.</p>
-            <div className="mt-2 grid gap-3 sm:grid-cols-2">
-              <div><label className="label" htmlFor="dt-name">Full name <span className="text-clay">*</span></label><input id="dt-name" name="name" required maxLength={120} className="field" autoComplete="off" /></div>
+          <Step n={++step} title={name.trim() ? `About ${name.trim().split(/\s+/)[0]}` : "The resident"} hint="Their name and address are taken out of the documents before the AI reads them, and put back in the report." done={Boolean(name.trim())}>
+            <div className="grid gap-3 sm:grid-cols-2">
+              <div><label className="label" htmlFor="dt-name">Full name <span className="text-clay">*</span></label><input id="dt-name" name="name" required maxLength={120} className={clsx("field", name.trim() && "border-pine/60")} autoComplete="off" value={name} onChange={(e) => setName(e.target.value)} /></div>
               <div><label className="label" htmlFor="dt-address">Address</label><input id="dt-address" name="address" maxLength={400} className="field" autoComplete="off" placeholder="Including postcode" /></div>
             </div>
-          </div>
+          </Step>
         )}
         {tool.inputs.map((i) => (
-          <div key={i.key}>
-            <p className="text-[15px] font-semibold text-ink">{++step}. {i.label}{i.required && <span className="text-clay"> *</span>}</p>
-            <p className="mt-1 text-[13.5px] text-ink-soft">{i.hint}</p>
-            <input name={i.key} type="file" multiple accept={ACCEPT} aria-label={i.label} className="mt-2 block text-[14px]" disabled={busy} />
-            {i.paste && <textarea name={`${i.key}Text`} rows={4} maxLength={40_000} aria-label={`${i.label}: or type or paste it here`} className="field mt-2" placeholder="Or type or paste it here" />}
-          </div>
+          <Step key={i.key} n={++step} title={`${i.label}${i.required ? " *" : ""}`} hint={i.hint} done={false}>
+            <Dropzone name={i.key} accept={ACCEPT} maxFiles={10} hint="PDF, Word, Excel, text or a photo of a page" />
+            {i.paste && <textarea name={`${i.key}Text`} rows={4} maxLength={40_000} aria-label={`${i.label}: or type or paste it here`} className="field mt-3" placeholder="…or type or paste it here" />}
+          </Step>
         ))}
-        <div>
+        <div className="card p-5">
           <label className="label" htmlFor="dt-notes">{tool.notes.label}</label>
           <textarea id="dt-notes" name="notes" rows={2} maxLength={8000} className="field" placeholder={tool.notes.placeholder} />
         </div>
         {error && <p role="alert" className="rounded-card bg-clay-light p-3 text-[14px] text-clay">{error}</p>}
-        <div className="flex flex-wrap items-center gap-3">
-          <button type="submit" className="btn-primary" disabled={busy}>{busy ? "Reading the documents…" : `Run ${tool.name}`}</button>
-          <span className="text-[13px] text-ink-faint">{balance === null ? "Admin: not charged" : `${tool.price} credits · you have ${balance}`}{busy && " · usually under a minute, keep this page open"}</span>
-        </div>
+        {busy ? (
+          <div className="card flex items-center gap-4 p-5" role="status" aria-live="polite">
+            <span aria-hidden="true" className="h-9 w-9 shrink-0 animate-spin rounded-full border-4 border-paper-sunk border-t-pine" />
+            <div>
+              <p className="text-[15px] font-semibold text-ink">{working[Math.min(tick, working.length - 1)]}…</p>
+              <p className="text-[13px] text-ink-soft">Usually under a minute. Keep this page open.</p>
+            </div>
+          </div>
+        ) : (
+          <div className="flex flex-wrap items-center gap-3">
+            <button type="submit" className="btn-primary px-6 py-3 text-[16px]">Run {tool.name}</button>
+            <span className="text-[13.5px] text-ink-soft"><strong className="text-ink">{tool.price} credits</strong>{balance === null ? " · Admin: not charged" : ` · you have ${balance}`}</span>
+          </div>
+        )}
       </form>
 
       {r && (
-        <section id="dt-report" className="card space-y-5 p-5" aria-label="Report">
+        <section id="dt-report" className="tool-rise card space-y-5 p-5" aria-label="Report">
           <div className="flex flex-wrap items-start justify-between gap-3">
             <div>
               <span className={clsx("inline-block rounded-pill px-3 py-1 text-[13px] font-bold", LEVEL[r.level])}>{r.verdict}</span>

@@ -2,8 +2,9 @@ import { NextResponse } from "next/server";
 import { fileAssuranceForApi } from "@/lib/file-assurance/access";
 import { aiEnabled, askClaude } from "@/lib/file-assurance/ai";
 import { londonDay } from "@/lib/file-assurance/execute";
-import { FILL_SYSTEM, FORM_FILL_PRICE, fillPrompt, parseFill, personalise, readForm, type Person } from "@/lib/file-assurance/form-fill";
-import { readTemplate, readUploads } from "@/lib/file-assurance/read-uploads";
+import { FILL_SYSTEM, FORM_FILL_PRICE, fillPrompt, knownFill, parseFill, personalise, readForm, type Person } from "@/lib/file-assurance/form-fill";
+import { readUploads } from "@/lib/file-assurance/read-uploads";
+import { templateFrom } from "@/lib/file-assurance/form-templates";
 import { rateLimit } from "@/lib/rate-limit";
 
 export const runtime = "nodejs";
@@ -31,13 +32,27 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "The files didn't arrive in one piece." }, { status: 400 });
   }
   const field = (k: string, max = 400) => String(form.get(k) ?? "").slice(0, max).trim();
-  const person: Person = { name: field("name", 120), dob: field("dob", 40), ni: field("ni", 20), address: field("address"), phone: field("phone", 40) };
+  const today = new Date().toLocaleDateString("en-GB", { timeZone: "Europe/London" });
+  const person: Person = {
+    name: field("name", 120),
+    dob: field("dob", 40),
+    ni: field("ni", 20),
+    address: field("address"),
+    phone: field("phone", 40),
+    email: field("email", 254),
+    room: field("room", 40),
+    moveIn: field("moveIn", 40),
+    previous: field("previous"),
+    worker: field("worker", 120) || `${fa.user.firstName} ${fa.user.lastName}`.trim(),
+    appointment: field("appointment", 200),
+    formDate: field("formDate", 40) || today,
+  };
   const notesText = field("notes", 8000);
   if (!person.name) return NextResponse.json({ error: "Add the resident's name." }, { status: 400 });
 
   let template, sources;
   try {
-    template = await readTemplate(form.get("template"));
+    template = await templateFrom(form, fa.companyId);
     sources = await readUploads(form.getAll("sources").filter((f): f is File => typeof f !== "string" && f.size > 0).slice(0, 10));
   } catch {
     return NextResponse.json({ error: "The virus scanner isn't responding. Try again in a few minutes." }, { status: 503 });
@@ -53,14 +68,13 @@ export async function POST(request: Request) {
   if (!sources.text.trim() && !notesText) return NextResponse.json({ error: "Upload the resident's documents, or add notes for the form.", notes: sources.notes }, { status: 400 });
 
   if (!fa.siteAdmin && (await fa.store.credits(londonDay())).balance < FORM_FILL_PRICE) return NextResponse.json({ error: `This needs ${FORM_FILL_PRICE} credits. Top up in File Audit → Credits.` }, { status: 402 });
-  const today = new Date().toLocaleDateString("en-GB", { timeZone: "Europe/London" });
-  const prompt = fillPrompt(blank.text, sources.text, notesText, person, { worker: `${fa.user.firstName} ${fa.user.lastName}`.trim(), company: fa.companyName, today, formName: template.name.replace(/\.docx$/i, "") });
+  const prompt = fillPrompt(blank.text, sources.text, notesText, person, { worker: person.worker!, company: fa.companyName, today: person.formDate!, formName: template.name.replace(/\.docx$/i, "") });
   const parsed = parseFill((await askClaude(prompt, FILL_SYSTEM, 32000, "low")) ?? "", blank.slots);
   if (!parsed) return NextResponse.json({ error: "The form couldn't be filled this time. You haven't been charged: try again.", notes: sources.notes }, { status: 502 });
   if (!fa.siteAdmin && !(await fa.store.spend(FORM_FILL_PRICE, "form_fill"))) return NextResponse.json({ error: `This needs ${FORM_FILL_PRICE} credits. Top up in File Audit → Credits.` }, { status: 402 });
 
   return NextResponse.json({
-    slots: blank.slots.map((s) => ({ ...s, value: personalise(parsed.fill[s.id] ?? "", person) })),
+    slots: blank.slots.map((s) => ({ ...s, value: knownFill(s, person) || personalise(parsed.fill[s.id] ?? "", person) })),
     missing: parsed.missing.map((m) => personalise(m, person)),
     notes: sources.notes,
     cost: fa.siteAdmin ? 0 : FORM_FILL_PRICE,

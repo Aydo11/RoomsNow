@@ -5,7 +5,12 @@ import { CATEGORY_TONE, ToolGlyph, ToolTabs } from "@/components/tool-tabs";
 import { londonDay } from "@/lib/file-assurance/execute";
 import { freeText } from "@/lib/file-assurance/credits";
 import { TOOLS, TOOL_CATEGORIES, toolsIn } from "@/lib/file-assurance/tool-catalog";
+import { TOOL_GUIDES } from "@/lib/tool-guides";
+import { ToolDemo } from "@/components/tool-intro";
 import { faNav } from "../file-assurance/nav";
+
+/** The guide and demo for a catalogue entry: File Audit, or the last part of the tool's address. */
+const guideFor = (href: string) => TOOL_GUIDES[href === "/provider/file-assurance" ? "file-audit" : href.split("/").at(-1)!];
 
 export const metadata = { title: "Tools & audit", robots: { index: false } };
 export const dynamic = "force-dynamic";
@@ -68,9 +73,13 @@ export default async function ToolsPage() {
                     <span className="block text-[18px] font-semibold leading-tight text-ink group-hover:text-pine-dark">{t.name}</span>
                   </span>
                 </span>
+                <span className="mt-4 block"><ToolDemo demo={guideFor(t.href).demo} compact /></span>
                 <span className="mt-3 text-[14px] leading-relaxed text-ink-soft">{t.blurb}</span>
                 <span className="mt-auto flex flex-wrap items-center justify-between gap-2 pt-4">
-                  <span className="rounded-pill bg-paper-sunk px-2.5 py-1 text-[12px] font-semibold text-ink-soft">{t.price}</span>
+                  <span className="flex flex-wrap gap-1.5">
+                    <span className="rounded-pill bg-paper-sunk px-2.5 py-1 text-[12px] font-semibold text-ink-soft">{t.price}</span>
+                    <span className="rounded-pill bg-pine-light px-2.5 py-1 text-[12px] font-semibold text-pine-dark">⏱ {guideFor(t.href).time}</span>
+                  </span>
                   <span className="text-[14px] font-semibold text-pine-dark">Open <span aria-hidden="true" className="inline-block transition-transform group-hover:translate-x-0.5">→</span></span>
                 </span>
               </Link>

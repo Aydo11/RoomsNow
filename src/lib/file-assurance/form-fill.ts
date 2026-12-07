@@ -22,7 +22,8 @@ import { redact } from "./redact";
 export const FORM_FILL_PRICE = 3;
 
 export type SlotKind = "cell" | "after" | "filler" | "tick";
-export type Slot = { id: string; kind: SlotKind; label: string };
+/** `top`: a table cell labelled only by the header above it, so one row of a list (contacts, addresses). */
+export type Slot = { id: string; kind: SlotKind; label: string; top?: boolean };
 
 type Cell = { table: number; row: number; col: number; span: number; merged: boolean; text: string };
 type Para = { start: number; end: number; text: string; cell: Cell | null };
@@ -110,7 +111,7 @@ function findSlots(xml: string) {
       seen.add(c);
       const { left, above } = labelFor(c);
       const label = left && above && !OPTION.test(left) ? `${above} – ${left}` : left && !OPTION.test(left) ? left : above;
-      if (label) add({ kind: "cell", label, para: i });
+      if (label) add({ kind: "cell", label, para: i, ...(!(left && !OPTION.test(left)) && { top: true }) });
       return;
     }
     if (c && OPTION.test(clean(c.text)) && !seen.has(c) && clean(p.text)) {
@@ -168,7 +169,7 @@ function documentXml(buf: Buffer) {
 /** The blanks in a .docx form, and the form's text with each blank marked. */
 export function readForm(buf: Buffer): { slots: Slot[]; text: string } {
   const { targets, text } = findSlots(documentXml(buf).xml);
-  return { slots: targets.map(({ id, kind, label }) => ({ id, kind, label })), text };
+  return { slots: targets.map(({ id, kind, label, top }) => ({ id, kind, label, ...(top && { top }) })), text };
 }
 
 /** Run properties for new text: the paragraph's first run, without underline or placeholder grey. */
@@ -265,7 +266,20 @@ export function fillForm(buf: Buffer, values: Record<string, string>): Buffer {
 
 /* ---------- The AI step ---------- */
 
-export type Person = { name: string; dob: string; ni: string; address: string; phone: string };
+export type Person = {
+  name: string;
+  dob: string;
+  ni: string;
+  address: string;
+  phone: string;
+  email?: string;
+  room?: string;
+  moveIn?: string;
+  previous?: string;
+  worker?: string;
+  appointment?: string;
+  formDate?: string;
+};
 
 const POSTCODE = /\b[A-Z]{1,2}\d[A-Z\d]?\s*\d[A-Z]{2}\b/i;
 function addressParts(address: string) {
@@ -288,7 +302,38 @@ export function tokens(p: Person): Record<string, string> {
     "[ADDRESS LINE 3]": a.lines.slice(2).join(", "),
     "[POSTCODE]": a.postcode,
     "[PHONE]": p.phone.trim(),
+    "[EMAIL]": p.email?.trim() ?? "",
+    "[ROOM]": p.room?.trim() ?? "",
+    "[MOVE-IN DATE]": p.moveIn?.trim() ?? "",
+    "[PREVIOUS ADDRESS]": addressParts(p.previous ?? "").full,
+    "[SUPPORT WORKER]": p.worker?.trim() ?? "",
+    "[NEXT APPOINTMENT]": p.appointment?.trim() ?? "",
+    "[FORM DATE]": p.formDate?.trim() ?? "",
   };
+}
+
+/** Blanks whose label plainly asks for one of the details the worker typed, filled without the AI. */
+const KNOWN: [RegExp, string][] = [
+  [/^(?:resident'?s?|client'?s?|tenant'?s?|service user'?s?|full|your)?\s*(?:full\s*)?name$/i, "[NAME]"],
+  [/^(?:date of birth|d\.?o\.?b\.?)$/i, "[DOB]"],
+  [/^(?:national insurance(?: number| no\.?)?|ni(?: number| no\.?)?)$/i, "[NI]"],
+  [/^(?:(?:tel(?:ephone)?|mobile|phone|contact)(?: number| no\.?)?)$/i, "[PHONE]"],
+  [/^e-?mail(?: address)?$/i, "[EMAIL]"],
+  [/^(?:current |property |your )?address$/i, "[ADDRESS]"],
+  [/^post\s?code$/i, "[POSTCODE]"],
+  [/^room(?: number| no\.?)?$/i, "[ROOM]"],
+  [/^(?:move[- ]?in|start|tenancy start|licence start)(?: date)?$/i, "[MOVE-IN DATE]"],
+  [/^previous address$/i, "[PREVIOUS ADDRESS]"],
+  [/^(?:support worker|key ?worker|staff name|completed by|assessor)$/i, "[SUPPORT WORKER]"],
+  [/^date(?: completed| of (?:assessment|completion))?$/i, "[FORM DATE]"],
+];
+
+/** The detail a blank asks for, when its label is just that ("Date of birth:", "Room no."). */
+export function knownFill(slot: Slot, p: Person) {
+  if (slot.kind === "tick" || slot.top) return "";
+  const label = slot.label.replace(/[:*.\s▢…]+$/, "").trim();
+  const token = KNOWN.find(([re]) => re.test(label))?.[1];
+  return token ? tokens(p)[token] : "";
 }
 
 /** Puts the real details back, and drops anything our redaction left in. */
@@ -312,6 +357,8 @@ export function strip(text: string, p: Person) {
   swap(t["[NAME]"], "[NAME]");
   for (const part of t["[NAME]"].split(/\s+/)) if (part.length >= 3) swap(part, "[FIRST NAME]");
   for (const k of ["[DOB]", "[NI]", "[PHONE]", "[POSTCODE]"]) swap(t[k], k, true);
+  swap(t["[EMAIL]"], "[EMAIL]");
+  for (const line of addressParts(p.previous ?? "").lines) swap(line, "[PREVIOUS ADDRESS]");
   for (const k of ["[ADDRESS LINE 1]", "[ADDRESS LINE 2]", "[ADDRESS LINE 3]"]) swap(t[k], k);
   return out.replace(POSTCODE, "[POSTCODE]");
 }
@@ -320,9 +367,9 @@ export const FILL_SYSTEM = `You fill in a blank form for a UK supported accommod
 
 Rules:
 - Use only the documents, the worker's notes and the details given. Never invent facts, dates, times, amounts, diagnoses, names, services or phone numbers. If you can't find the answer, leave that blank out of your reply.
-- The resident's details were taken out before you saw the documents. Write them with these placeholders exactly, and they are put back afterwards: [NAME] (full name), [FIRST NAME], [DOB], [NI], [ADDRESS] (one line), [ADDRESS LINE 1], [ADDRESS LINE 2], [ADDRESS LINE 3], [POSTCODE], [PHONE]. Use them wherever the form asks for those details, even if the documents don't show them.
+- The resident's details were taken out before you saw the documents. Write them with these placeholders exactly, and they are put back afterwards: [NAME] (full name), [FIRST NAME], [DOB], [NI], [ADDRESS] (one line), [ADDRESS LINE 1], [ADDRESS LINE 2], [ADDRESS LINE 3], [POSTCODE], [PHONE], [EMAIL], [ROOM], [MOVE-IN DATE], [PREVIOUS ADDRESS], [SUPPORT WORKER], [NEXT APPOINTMENT] (date, time and place of the next meeting), [FORM DATE] (the date the form is completed). Use them wherever the form asks for those details, even if the documents don't show them.
 - Never fill a signature blank: the person signs it by hand.
-- A date or time comes from the documents or notes. Use today's date only for the date the form is completed, or the date beside the person completing it.
+- A date or time comes from the documents, the notes or the placeholders. Use [FORM DATE] for the date the form is completed, or the date beside the person completing it, and [NEXT APPOINTMENT] for a meeting the form asks the resident to attend.
 - Match each blank: short answers for short blanks (a name, a date, an amount, L/M/H), full plain sentences for "details", "reasons", "history" or "support needed" boxes. Write in the voice of the form: first person where the form speaks as the resident ("I ..."), third person in staff reports.
 - For a tick? blank reply "tick" only when the documents clearly show that option applies; for Yes / No pairs tick just one.
 - For an empty box beside an option (an ethnic group, a checklist item), write "X" when it applies, and leave the others out.

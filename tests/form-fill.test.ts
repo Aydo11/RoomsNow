@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { readZip, writeZip } from "../src/lib/file-assurance/zip";
 import { docxText } from "../src/lib/file-assurance/extract";
-import { fillForm, parseFill, personalise, readForm, strip, type Person } from "../src/lib/file-assurance/form-fill";
+import { fillForm, knownFill, parseFill, personalise, readForm, strip, type Person } from "../src/lib/file-assurance/form-fill";
 
 const p = (t: string, rPr = "") => `<w:p><w:r>${rPr}<w:t xml:space="preserve">${t}</w:t></w:r></w:p>`;
 const tc = (inner: string, pr = "") => `<w:tc>${pr ? `<w:tcPr>${pr}</w:tcPr>` : ""}${inner}</w:tc>`;
@@ -58,4 +58,26 @@ test("AI replies: only known blanks, strings only", () => {
   const slots = readForm(docx()).slots;
   assert.deepEqual(parseFill('ok {"fill": {"S1": "A", "S99": "x", "S2": 3}, "missing": ["GP"]}', slots), { fill: { S1: "A" }, missing: ["GP"] });
   assert.equal(parseFill("no json", slots), null);
+});
+
+test("fills plainly labelled blanks from the worker's details, not list rows", () => {
+  const who: Person = { name: "Jane Doe", dob: "01/02/1990", ni: "", address: "12 High St, B1 1AA", phone: "", room: "4", moveIn: "03/11/2026", formDate: "07/12/2026", worker: "Sam Lee" };
+  const slot = (label: string, kind: "cell" | "after" | "filler" | "tick" = "after", top = false) => knownFill({ id: "S1", kind, label, ...(top && { top }) }, who);
+  assert.equal(slot("Date of birth"), "01/02/1990");
+  assert.equal(slot("Room No."), "4");
+  assert.equal(slot("Move in date", "cell"), "03/11/2026");
+  assert.equal(slot("Name: ▢", "filler"), "Jane Doe");
+  assert.equal(slot("Date"), "07/12/2026");
+  assert.equal(slot("Key worker"), "Sam Lee");
+  assert.equal(slot("Name", "cell", true), "", "a header over a list of contacts");
+  assert.equal(slot("Next of kin – Name", "cell"), "");
+  assert.equal(slot("NI number"), "", "unknown details stay for the AI");
+  assert.equal(slot("Yes", "tick"), "");
+});
+
+test("keeps email and previous address from the AI", () => {
+  const who: Person = { name: "Jane Doe", dob: "", ni: "", address: "", phone: "", email: "jane.d@example.com", previous: "8 Oak Lane, Walsall" };
+  const sent = strip("Contact jane.d@example.com. Lived at 8 Oak Lane, Walsall until May.", who);
+  assert.doesNotMatch(sent, /jane\.d@|Oak Lane|Walsall/);
+  assert.equal(personalise("[EMAIL] / [PREVIOUS ADDRESS]", who), "jane.d@example.com / 8 Oak Lane, Walsall");
 });

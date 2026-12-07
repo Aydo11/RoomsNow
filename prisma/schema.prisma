@@ -2499,3 +2499,17 @@ model ToolMember {
   @@unique([companyId, email])
   @@index([userId])
 }
+
+/// A provider's own blank Word form saved for Form Filler, so a pack is uploaded once.
+/// Blank forms only: nothing about a resident is kept. companyId is the Tools & audit workspace key.
+model FaFormTemplate {
+  id          String   @id @default(cuid())
+  companyId   String
+  name        String
+  data        Bytes
+  size        Int
+  createdById String
+  createdAt   DateTime @default(now())
+
+  @@index([companyId, name])
+}
