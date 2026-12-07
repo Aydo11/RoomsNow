@@ -324,6 +324,7 @@ model User {
 
   profile                  UserProfile?
   staffOf                  CompanyStaff[]
+  toolTeams                ToolMember[]
   lookingForAds            LookingForAd[]
   requests                 AccommodationRequest[]    @relation("RequestApplicant")
   referralsMade            Referral[]                @relation("ReferralReferrer")
@@ -497,6 +498,7 @@ model Company {
   updatedAt              DateTime           @updatedAt
 
   staff            CompanyStaff[]
+  toolMembers      ToolMember[]
   properties       Property[]
   listings         Listing[]
   stories          ProviderStory[]
@@ -2475,4 +2477,25 @@ model FaAudit {
   hash      String
 
   @@index([companyId, createdAt])
+}
+
+/// A support worker a provider invited to use Tools & audit on the provider's credits.
+/// Not CompanyStaff on purpose: it gives no access to listings, billing, enquiries or messages.
+model ToolMember {
+  id          String    @id @default(cuid())
+  companyId   String
+  company     Company   @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  email       String
+  /// Set when the invitation is accepted.
+  userId      String?
+  user        User?     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  /// SHA-256 of the one-use token in the invitation link.
+  tokenHash   String    @unique
+  invitedById String
+  expiresAt   DateTime
+  acceptedAt  DateTime?
+  createdAt   DateTime  @default(now())
+
+  @@unique([companyId, email])
+  @@index([userId])
 }

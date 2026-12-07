@@ -17,6 +17,8 @@ export async function GET(request: Request, { params }: { params: Promise<{ id: 
   const { id } = await params;
   const run = await fa.store.getRun(id);
   if (!run) return new Response("Not found", { status: 404 });
+  // Workers get only their own action plan, unless they ran this check themselves.
+  const limited = fa.role === "WORKER" && run.createdById !== fa.user.id;
   const result = run.result as unknown as RunResult;
   const url = new URL(request.url);
   const kind = url.searchParams.get("kind") ?? "summary";
@@ -30,11 +32,11 @@ export async function GET(request: Request, { params }: { params: Promise<{ id: 
   let fileName = "File Audit.pdf";
   if (kind === "worker") {
     const worker = url.searchParams.get("worker") ?? "";
-    if (fa.role === "WORKER" && settings.workerUsers[worker] !== fa.user.id) return new Response("Not found", { status: 404 });
+    if (limited && settings.workerUsers[worker] !== fa.user.id) return new Response("Not found", { status: 404 });
     if (!result.residents.some((r) => r.worker === worker)) return new Response("Not found", { status: 404 });
     const out = workerPlanPdf(result, worker, { company: fa.companyName, date, replyTo: settings.replyTo, deadline: new Date(date.getTime() + 5 * 86_400_000) });
     [pdf, fileName] = [out.pdf, out.fileName];
-  } else if (fa.role === "WORKER") {
+  } else if (limited) {
     return new Response("Not found", { status: 404 });
   } else if (kind === "resident") {
     const ref = url.searchParams.get("ref") ?? "";

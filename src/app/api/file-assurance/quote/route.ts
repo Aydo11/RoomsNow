@@ -20,7 +20,7 @@ export const dynamic = "force-dynamic";
  * Files are read in memory and dropped.
  */
 export async function POST(request: Request) {
-  const fa = await fileAssuranceForApi("MANAGER");
+  const fa = await fileAssuranceForApi("WORKER");
   if (!fa) return NextResponse.json({ error: "Not found" }, { status: 404 });
   const limited = await rateLimit(`fa-quote:${fa.companyId}`, { limit: 120, windowMs: 60 * 60_000 });
   if (!limited.ok) return NextResponse.json({ error: "Too many price checks in the last hour." }, { status: 429 });

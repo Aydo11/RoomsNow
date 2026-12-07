@@ -3,7 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { db } from "@/lib/db";
-import { requireFileAssurance } from "@/lib/file-assurance/access";
+import { canSeeRun, requireFileAssurance } from "@/lib/file-assurance/access";
 import { DEFAULT_THRESHOLDS, type Thresholds } from "@/lib/file-assurance/checks";
 import { DEFAULT_COLUMNS, type Field } from "@/lib/file-assurance/records";
 import type { RunResult } from "@/lib/file-assurance/run";
@@ -178,10 +178,10 @@ export async function checkInboxNowAction() {
 
 /** (Re)writes Claude's breakdown of a check from its stored results. */
 export async function aiBreakdownAction(form: FormData) {
-  const fa = await requireFileAssurance("MANAGER");
+  const fa = await requireFileAssurance("WORKER");
   const runId = text(form, "runId", 40);
   const run = await fa.store.getRun(runId);
-  if (!run) redirect(BASE);
+  if (!run || !canSeeRun(fa, run)) redirect(BASE);
   const access = accessOf(run.result as unknown as RunResult);
   if (access.locked || (access.tier === "OVERSIGHT" && !fa.siteAdmin)) redirect(`${BASE}/runs/${runId}`);
   const summary = await aiBreakdown(run.result as unknown as RunResult).catch(() => null);
@@ -220,10 +220,10 @@ export async function buyCreditsAction(form: FormData) {
 
 /** Unlocks a locked check (as Oversight) and/or adds its action plan. */
 export async function unlockRunAction(form: FormData) {
-  const fa = await requireFileAssurance("MANAGER");
+  const fa = await requireFileAssurance("WORKER");
   const runId = text(form, "runId", 40);
   const run = await fa.store.getRun(runId);
-  if (!run) redirect(BASE);
+  if (!run || !canSeeRun(fa, run)) redirect(BASE);
   const outcome = await unlockRun(fa.store, run, { userId: fa.user.id, plan: form.get("plan") === "1", unlimited: fa.siteAdmin });
   redirect(`${BASE}/runs/${runId}?unlock=${outcome}`);
 }
