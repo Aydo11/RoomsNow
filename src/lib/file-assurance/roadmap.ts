@@ -134,14 +134,54 @@ const list = (v: unknown, max = 8, len = 300) => (Array.isArray(v) ? v.map((x) =
 const objs = <T>(v: unknown, max: number, map: (o: Record<string, unknown>) => T | null) => (Array.isArray(v) ? v.filter((x) => x && typeof x === "object").map((x) => map(x as Record<string, unknown>)).filter((x): x is T => x !== null).slice(0, max) : []);
 const FLAGS: FlagType[] = ["Review required", "Gap", "Contradiction", "Out of date", "Safeguarding"];
 
-/** Reads the AI's JSON into a roadmap. Null when it's unusable. */
-export function parseRoadmap(reply: string): Roadmap | null {
-  let p: Record<string, unknown>;
+const json = (reply: string): Record<string, unknown> | null => {
   try {
-    p = JSON.parse(reply.slice(reply.indexOf("{"), reply.lastIndexOf("}") + 1));
+    const v = JSON.parse(reply.slice(reply.indexOf("{"), reply.lastIndexOf("}") + 1));
+    return v && typeof v === "object" ? v : null;
   } catch {
     return null;
   }
+};
+
+type Ask = (user: string, system: string, maxTokens: number) => Promise<string | null>;
+const OUTLINE_STEP = `\n\nTHIS STEP: plan the route only. Reply with the JSON described, but give each session ONLY "week", "title", "change", "changeNote", "outcome" and "outcomeSource". The full session guides are written next, a few weeks at a time.`;
+const WEEKS_STEP = (route: string, from: number, to: number) =>
+  `\n\nTHE AGREED ROUTE (keep each week's title and outcome):\n${route}\n\nTHIS STEP: write the full session guides for weeks ${from} to ${to} only. Reply with JSON only: {"sessions": [full session objects as described, for weeks ${from} to ${to}]}`;
+
+/**
+ * Writes the roadmap in steps so long plans (up to 12 weeks) never outgrow one
+ * AI reply: the route first, then the full guides three weeks at a time, in
+ * parallel, each tried twice. Weeks whose guide still fails keep their outline
+ * and are listed in `missing`.
+ */
+export async function writeRoadmap(input: RoadmapInput, ask: Ask): Promise<{ roadmap: Roadmap; missing: number[] } | null> {
+  const base = roadmapPrompt(input);
+  const outline = json((await ask(base + OUTLINE_STEP, ROADMAP_SYSTEM, 8000)) ?? "");
+  if (!outline || !Array.isArray(outline.sessions)) return null;
+  const weeks = (outline.sessions as unknown[]).filter((x): x is Record<string, unknown> => Boolean(x && typeof x === "object")).slice(0, 12).map((w, n): Record<string, unknown> & { week: number } => ({ ...w, week: n + 1 }));
+  if (!weeks.length) return null;
+  const route = JSON.stringify(weeks.map((w) => ({ week: w.week, title: w.title, outcome: w.outcome })));
+  const batches = Array.from({ length: Math.ceil(weeks.length / 3) }, (_, b) => weeks.slice(b * 3, b * 3 + 3));
+  const written = await Promise.all(
+    batches.map(async (b) => {
+      for (let attempt = 0; attempt < 2; attempt++) {
+        const got = json((await ask(base + WEEKS_STEP(route, b[0].week, b[b.length - 1].week), ROADMAP_SYSTEM, 12000)) ?? "");
+        if (got && Array.isArray(got.sessions) && got.sessions.length) return got.sessions as Record<string, unknown>[];
+      }
+      return [];
+    }),
+  );
+  const byWeek = new Map(written.flat().filter((x) => x && typeof x === "object").map((x) => [Number(x.week), x]));
+  const missing = weeks.filter((w) => !byWeek.has(w.week)).map((w) => w.week);
+  const sessions = weeks.map((w) => ({ ...byWeek.get(w.week), title: w.title, outcome: byWeek.get(w.week)?.outcome || w.outcome, outcomeSource: byWeek.get(w.week)?.outcomeSource || w.outcomeSource, week: w.week, change: w.change, changeNote: w.changeNote }));
+  const roadmap = parseRoadmap(JSON.stringify({ ...outline, sessions }));
+  return roadmap ? { roadmap, missing } : null;
+}
+
+/** Reads the AI's JSON into a roadmap. Null when it's unusable. */
+export function parseRoadmap(reply: string): Roadmap | null {
+  const p = json(reply);
+  if (!p) return null;
   const sessions = objs(p.sessions, 12, (x): Session | null => {
     const title = s(x.title, 120);
     if (!title) return null;

@@ -18,7 +18,7 @@ const ACCEPT = ".pdf,.docx,.odt,.rtf,.txt,.xlsx,.csv,.jpg,.jpeg,.png";
 const FLAG_TONE: Record<string, string> = { "Review required": "bg-clay-light text-clay", Safeguarding: "bg-clay-light text-clay", Contradiction: "bg-caution-surface text-caution", Gap: "bg-caution-surface text-caution", "Out of date": "bg-caution-surface text-caution" };
 const STAGES = ["Scanning for viruses", "Reading the documents", "Taking out names and addresses", "Matching goals to risk controls", "Writing the session guides", "Checking every control has a source"];
 const TICKER = [...STAGES.slice(0, 4), "Planning week by week", "Writing what to say", "Writing the 'if they say…' replies", "Finding signs to watch for", ...STAGES.slice(4)];
-const WEEK_ANGLE: Record<string, number> = { "4": -50, "6": 0, "8": 50 };
+const WEEK_ANGLE: Record<string, number> = { "4": -60, "6": -20, "8": 20, "12": 60 };
 
 export function SupportRoadmap({ prices, balance, worker }: { prices: { NEW: number; UPDATE: number }; balance: number | null; worker: string }) {
   const formRef = useRef<HTMLFormElement>(null);
@@ -76,16 +76,16 @@ export function SupportRoadmap({ prices, balance, worker }: { prices: { NEW: num
     }
   }
 
-  async function pdf(mode: "preview" | "download" | "print") {
+  async function pdf(mode: "preview" | "download" | "print", resident = false) {
     if (!roadmap) return;
-    const res = await fetch("/api/file-assurance/roadmap/pdf", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ roadmap, ...who }) });
+    const res = await fetch("/api/file-assurance/roadmap/pdf", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ roadmap, ...who, resident }) });
     if (!res.ok) return toast.error("The PDF couldn't be made. Try again.");
     const url = URL.createObjectURL(await res.blob());
     if (mode === "preview") window.open(url, "_blank", "noopener");
     else if (mode === "download") {
       const a = document.createElement("a");
       a.href = url;
-      a.download = `Support roadmap - ${who.name || "resident"} - ${new Date().toISOString().slice(0, 10)}.pdf`;
+      a.download = `${resident ? "My roadmap" : "Support roadmap"} - ${who.name || "resident"} - ${new Date().toISOString().slice(0, 10)}.pdf`;
       a.click();
     } else {
       const frame = document.createElement("iframe");
@@ -192,12 +192,12 @@ export function SupportRoadmap({ prices, balance, worker }: { prices: { NEW: num
           <fieldset className="fa-dial">
             <legend><b>3</b> Set the route</legend>
             <div className="fa-dial__knob" style={{ ["--a" as string]: `${WEEK_ANGLE[weeks]}deg` }} aria-hidden><span /></div>
-            <div className="fa-dial__options">
-              {["4", "6", "8"].map((w) => (
+            <div className="fa-dial__options" style={{ gridTemplateColumns: "repeat(4, minmax(0, 1fr))" }}>
+              {["4", "6", "8", "12"].map((w) => (
                 <label key={w} className={clsx(weeks === w && "is-on")}>
                   <input type="radio" name="weeks" value={w} checked={weeks === w} disabled={busy} onChange={() => setWeeks(w)} className="sr-only" />
                   <strong>{w} weeks</strong>
-                  <span>{w === "4" ? "A short push on one goal" : w === "6" ? "The usual plan" : "A longer route, more goals"}</span>
+                  <span>{w === "4" ? "A short push on one goal" : w === "6" ? "The usual plan" : w === "8" ? "A longer route" : "About 3 months"}</span>
                 </label>
               ))}
             </div>
@@ -243,6 +243,7 @@ export function SupportRoadmap({ prices, balance, worker }: { prices: { NEW: num
             <button type="button" className="btn-secondary" onClick={() => pdf("preview")}>Preview PDF</button>
             <button type="button" className="btn-primary" onClick={() => pdf("download")}>Download PDF</button>
             <button type="button" className="btn-secondary" onClick={() => pdf("print")}>Print</button>
+            <button type="button" className="btn-secondary" onClick={() => pdf("print", true)}>Print resident copy</button>
             <button type="button" className="btn-secondary" onClick={() => navigator.clipboard.writeText(roadmapText(roadmap, `Support roadmap: ${who.name}`)).then(() => toast.success("Copied."))}>Copy as text</button>
           </div>
           {roadmap.safeguarding && <p role="alert" className="rounded-card bg-clay-light p-4 text-[15px] font-semibold text-clay">Follow your safeguarding procedure and speak to your manager or safeguarding lead before this session.</p>}
@@ -275,6 +276,18 @@ export function SupportRoadmap({ prices, balance, worker }: { prices: { NEW: num
                 ))}
               </div>
             )}
+          </div>
+
+          <div className="card flex flex-wrap items-center gap-4 border-pine/30 bg-pine-light/40 p-4 print:hidden">
+            <span aria-hidden className="grid h-11 w-11 shrink-0 place-items-center rounded-card bg-[#ffc857] text-[20px]">★</span>
+            <div className="min-w-0 flex-1">
+              <h3 className="font-bold">Resident copy</h3>
+              <p className="text-[13.5px] text-ink-soft">A picture of the route in plain words, with a step and a tick box for each week. Go through it together, give them a copy and keep one on file. Risk controls and staff notes are left out.</p>
+            </div>
+            <div className="flex flex-wrap gap-2">
+              <button type="button" className="btn-secondary" onClick={() => pdf("preview", true)}>Preview</button>
+              <button type="button" className="btn-primary" onClick={() => pdf("download", true)}>Download resident copy</button>
+            </div>
           </div>
 
           {/* The road: one stop per session. Pick a stop to open its guide. */}

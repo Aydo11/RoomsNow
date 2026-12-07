@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { parseRoadmap, personalise, roadmapPrompt, roadmapText, type RoadmapInput } from "../src/lib/file-assurance/roadmap";
-import { roadmapPdf } from "../src/lib/file-assurance/roadmap-pdf";
+import { parseRoadmap, personalise, roadmapPrompt, roadmapText, writeRoadmap, type RoadmapInput } from "../src/lib/file-assurance/roadmap";
+import { residentPdf, roadmapPdf } from "../src/lib/file-assurance/roadmap-pdf";
 import { pdfText } from "../src/lib/file-assurance/extract";
 
 const input: RoadmapInput = {
@@ -55,4 +55,34 @@ test("the name is put back for display, and the PDF reads back as the previous r
   const back = pdfText(pdf);
   assert.match(back, /Getting on top of bills/);
   assert.match(back, /No sharing of card or PIN/);
+});
+
+test("a 12-week roadmap is written in steps: the route, then three weeks per call, with a failed batch kept as outline", async () => {
+  const calls: string[] = [];
+  let failed = 0;
+  const ask = async (user: string) => {
+    calls.push(user);
+    if (user.includes("plan the route only")) return JSON.stringify({ goals: [{ text: "Stop worrying about bills", source: "Support plan, 3" }], sessions: Array.from({ length: 12 }, (_, n) => ({ week: n + 1, title: `Step ${n + 1}`, outcome: `Outcome ${n + 1}` })) });
+    const [, from, to] = user.match(/weeks (\d+) to (\d+) only/)!.map(Number);
+    if (from === 10 && failed++ < 2) return "not json";
+    return JSON.stringify({ sessions: Array.from({ length: to - from + 1 }, (_, n) => ({ week: from + n, title: "renamed", main: ["Do it"], residentAction: `Act ${from + n}` })) });
+  };
+  const out = await writeRoadmap({ ...input, weeks: 12 }, ask);
+  assert.ok(out);
+  assert.equal(out.roadmap.sessions.length, 12);
+  assert.deepEqual(out.missing, [10, 11, 12]);
+  assert.equal(out.roadmap.sessions[0].title, "Step 1", "the route's titles are kept");
+  assert.equal(out.roadmap.sessions[0].residentAction, "Act 1");
+  assert.equal(out.roadmap.sessions[9].residentAction, "");
+  assert.equal(calls.length, 1 + 4 + 1, "one route call, four batches, one retry for the failed batch");
+  assert.ok(calls.every((c) => !c.includes("Jordan")), "the name never reaches the AI");
+});
+
+test("the resident copy leaves out risk controls and staff flags", async () => {
+  const roadmap = parseRoadmap(JSON.stringify({ goals: [{ text: "Pay my bills", source: "SP 3" }], flags: [{ type: "Safeguarding", text: "STAFF ONLY FLAG" }], sessions: [{ week: 1, title: "Bills", outcome: "Knows what is due", residentAction: "Bring my letters on Tuesday", controls: [{ text: "SECRET CONTROL", source: "RA 4" }] }] }))!;
+  const pdf = residentPdf({ roadmap, name: "Jordan Smith", address: "12 Elm Road", worker: "Sam Lee", company: "Acme Housing", date: new Date("2026-12-07") });
+  const text = await pdfText(pdf);
+  assert.match(text, /Jordan's roadmap/);
+  assert.match(text, /Bring my letters on Tuesday/);
+  assert.doesNotMatch(text, /SECRET CONTROL|STAFF ONLY FLAG|Elm Road/);
 });

@@ -1,4 +1,4 @@
-import { A4, PdfDoc, hex, textWidth } from "../pdf";
+import { A4, PdfDoc, hex, textWidth, wrap } from "../pdf";
 import { C, bullets, heading } from "../pro-pack-pdf";
 import type { Roadmap } from "./roadmap";
 
@@ -83,5 +83,76 @@ export function roadmapPdf(o: RoadmapPdfInput): Buffer {
     d.text("Suggestions to agree with the resident. Check against the original risk assessment.", d.margin.side, 30, 8, C.faint);
     const pg = `Page ${i + 1} of ${total}`;
     d.text(pg, A4.w - d.margin.side - textWidth(pg, 8), 30, 8, C.faint);
+  });
+}
+
+/**
+ * The resident's copy: a one-road picture of the plan to go through together
+ * and leave with them (and keep on file). Plain words only: no risk controls,
+ * flags or sources, which stay in the worker's copy.
+ */
+export function residentPdf(o: RoadmapPdfInput): Buffer {
+  const r = o.roadmap;
+  const first = clean(o.name.split(/\s+/)[0] || "Me");
+  const GREEN = hex("#2E9E6B"), ROAD = hex("#3A4A5C"), GOLD = hex("#F5B544"), CARD = hex("#F4F7FB");
+  const doc = new PdfDoc({ top: 50, bottom: 70, side: 46 });
+  const x0 = doc.margin.side, roadX = x0 + 22, cardX = x0 + 60, cardW = A4.w - doc.margin.side - cardX;
+  const date = o.date.toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "Europe/London" });
+
+  doc.rect(0, A4.h - 120, A4.w, 120, C.navy);
+  doc.text(`${first}'s roadmap`, x0, A4.h - 62, 28, C.white, true);
+  doc.text(clean(`Made with ${o.worker || "my support worker"}${o.company ? `, ${o.company}` : ""} · ${date}`), x0, A4.h - 88, 11, hex("#C5D1DD"));
+  doc.y = A4.h - 140;
+
+  doc.para("Where I'm heading", { size: 15, bold: true, color: C.navy, after: 2 });
+  for (const g of r.goals.slice(0, 5)) {
+    doc.ensure(20);
+    doc.rect(x0, doc.y - 15, 10, 10, GOLD);
+    doc.para(clean(g.text), { x: x0 + 18, color: C.ink, size: 11.5, after: 2 });
+  }
+  doc.y -= 8;
+  doc.para("My route, one step at a time", { size: 15, bold: true, color: C.navy, after: 6 });
+
+  r.sessions.forEach((s, i) => {
+    const step = clean(`My step: ${s.residentAction}`);
+    const tall = (t: string, size: number, bold = false) => wrap(t, cardW - 20, size, bold).length * size * 1.45;
+    const h = 14 + tall(clean(`Week ${s.week}: ${s.title}`), 12.5, true) + tall(clean(s.outcome), 10.5) + tall(step, 10.5, true) + 10 * 1.45 + 8;
+    doc.ensure(h + 10);
+    const top = doc.y;
+    // The road runs down the left, with a numbered stop for each week.
+    doc.rect(roadX - 4, top - h - 10, 8, h + 10, ROAD);
+    for (let y = top - 8; y > top - h - 6; y -= 14) doc.rect(roadX - 0.75, y - 6, 1.5, 6, GOLD);
+    doc.rect(roadX - 14, top - 30, 28, 28, i === 0 ? GOLD : C.white, ROAD);
+    const n = String(s.week);
+    doc.text(n, roadX - textWidth(n, 13, true) / 2, top - 21, 13, C.navy, true);
+    doc.rect(cardX, top - h, cardW, h, CARD, C.mist);
+    doc.y = top - 4;
+    doc.para(clean(`Week ${s.week}: ${s.title}`), { x: cardX + 10, width: cardW - 20, size: 12.5, bold: true, color: C.navy, after: 1 });
+    doc.para(clean(s.outcome), { x: cardX + 10, width: cardW - 20, size: 10.5, color: C.soft, after: 2 });
+    doc.para(step, { x: cardX + 10, width: cardW - 20, size: 10.5, bold: true, color: GREEN, after: 2 });
+    doc.para("[ ] Done     How did it go?   [ ] Easy   [ ] OK   [ ] Hard", { x: cardX + 10, width: cardW - 20, size: 10, color: C.ink });
+    doc.y = top - h - 10;
+  });
+
+  doc.ensure(120);
+  doc.y -= 6;
+  doc.rect(roadX - 14, doc.y - 28, 28, 28, GOLD, ROAD);
+  doc.text("*", roadX - 3, doc.y - 21, 16, C.navy, true);
+  doc.y -= 4;
+  doc.para("Goal reached!", { x: cardX, size: 13, bold: true, color: C.navy, after: 16 });
+  doc.para("We agreed this plan together. I can ask to change it at any time.", { size: 10.5, color: C.soft, after: 14 });
+  for (const who of [`Me (${first})`, "My support worker"]) {
+    doc.ensure(30);
+    doc.y -= 26;
+    doc.text(clean(who), x0, doc.y, 10, C.soft);
+    doc.line(x0 + 130, doc.y - 2, x0 + 360, doc.y - 2, C.faint);
+    doc.text("Date", x0 + 380, doc.y, 10, C.soft);
+    doc.line(x0 + 410, doc.y - 2, A4.w - doc.margin.side, doc.y - 2, C.faint);
+  }
+
+  return doc.toBuffer((d, i, total) => {
+    const pg = `Page ${i + 1} of ${total}`;
+    d.text("This is my copy. Keep it somewhere safe.", d.margin.side, 30, 8.5, C.faint);
+    d.text(pg, A4.w - d.margin.side - textWidth(pg, 8.5), 30, 8.5, C.faint);
   });
 }

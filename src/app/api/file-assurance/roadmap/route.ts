@@ -5,7 +5,7 @@ import { ocrBudget, ocrText } from "@/lib/file-assurance/ocr";
 import { clamavEnabled, clamScan } from "@/lib/file-assurance/safety";
 import { aiEnabled, askClaude } from "@/lib/file-assurance/ai";
 import { londonDay } from "@/lib/file-assurance/execute";
-import { ROADMAP_PRICE, ROADMAP_SYSTEM, parseRoadmap, roadmapPrompt, type RoadmapInput } from "@/lib/file-assurance/roadmap";
+import { ROADMAP_PRICE, writeRoadmap, type RoadmapInput } from "@/lib/file-assurance/roadmap";
 import { rateLimit } from "@/lib/rate-limit";
 
 export const runtime = "nodejs";
@@ -81,7 +81,7 @@ export async function POST(request: Request) {
     frequency: field("frequency", 20) === "fortnightly" ? "fortnightly" : "weekly",
     length: ["30 minutes", "60 minutes", "90 minutes"].includes(field("length", 20)) ? field("length", 20) : "60 minutes",
     mode: field("mode", 20) === "phone" ? "by phone" : "face to face",
-    weeks: [4, 6, 8].includes(Number(field("weeks", 2))) ? Number(field("weeks", 2)) : 6,
+    weeks: [4, 6, 8, 12].includes(Number(field("weeks", 2))) ? Number(field("weeks", 2)) : 6,
   };
   const notes = [...risk.notes, ...plan.notes, ...other.notes, ...previous.notes];
   if (!input.name) return NextResponse.json({ error: "Add the resident's name." }, { status: 400 });
@@ -91,8 +91,10 @@ export async function POST(request: Request) {
   const cost = ROADMAP_PRICE[update ? "UPDATE" : "NEW"];
   if (!fa.siteAdmin && (await fa.store.credits(londonDay())).balance < cost) return NextResponse.json({ error: `This needs ${cost} credits. Top up in File Audit → Credits.`, notes }, { status: 402 });
 
-  const reply = await askClaude(roadmapPrompt(input), ROADMAP_SYSTEM, 16000);
-  const roadmap = reply ? parseRoadmap(reply) : null;
+  const written = await writeRoadmap(input, askClaude);
+  if (!written) console.error("[support-roadmap] the route couldn't be planned");
+  const roadmap = written?.roadmap;
+  if (written?.missing.length) notes.push(`The guide for week ${written.missing.join(", ")} couldn't be written, so only its outline is shown. Edit it, or update the roadmap to try again.`);
   if (!roadmap) return NextResponse.json({ error: "The roadmap couldn't be written this time. You haven't been charged: try again.", notes }, { status: 502 });
   if (!fa.siteAdmin && !(await fa.store.spend(cost, `support_roadmap:${update ? "update" : "new"}`))) return NextResponse.json({ error: `This needs ${cost} credits. Top up in File Audit → Credits.`, notes }, { status: 402 });
 
