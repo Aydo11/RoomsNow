@@ -3,7 +3,8 @@ import { fileAssuranceForApi } from "@/lib/file-assurance/access";
 import { aiEnabled, askClaude } from "@/lib/file-assurance/ai";
 import { londonDay } from "@/lib/file-assurance/execute";
 import { FILL_SYSTEM, FORM_FILL_PRICE, fillPrompt, knownFill, parseFill, personalise, readForm, type Person } from "@/lib/file-assurance/form-fill";
-import { readTemplate, readUploads } from "@/lib/file-assurance/read-uploads";
+import { readUploads } from "@/lib/file-assurance/read-uploads";
+import { templateFrom } from "@/lib/file-assurance/form-templates";
 import { rateLimit } from "@/lib/rate-limit";
 
 export const runtime = "nodejs";
@@ -51,7 +52,7 @@ export async function POST(request: Request) {
 
   let template, sources;
   try {
-    template = await readTemplate(form.get("template"));
+    template = await templateFrom(form, fa.companyId);
     sources = await readUploads(form.getAll("sources").filter((f): f is File => typeof f !== "string" && f.size > 0).slice(0, 10));
   } catch {
     return NextResponse.json({ error: "The virus scanner isn't responding. Try again in a few minutes." }, { status: 503 });

@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { fileAssuranceForApi } from "@/lib/file-assurance/access";
 import { fillForm } from "@/lib/file-assurance/form-fill";
-import { readTemplate } from "@/lib/file-assurance/read-uploads";
+import { templateFrom } from "@/lib/file-assurance/form-templates";
 import { rateLimit } from "@/lib/rate-limit";
 
 export const runtime = "nodejs";
@@ -28,7 +28,7 @@ export async function POST(request: Request) {
   }
   let template;
   try {
-    template = await readTemplate(form.get("template"));
+    template = await templateFrom(form, fa.companyId);
   } catch {
     return NextResponse.json({ error: "The virus scanner isn't responding. Try again in a few minutes." }, { status: 503 });
   }
