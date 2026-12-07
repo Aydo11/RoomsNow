@@ -6,7 +6,16 @@ import { londonDay } from "@/lib/file-assurance/execute";
 import { freeText } from "@/lib/file-assurance/credits";
 import { ROADMAP_PRICE } from "@/lib/file-assurance/roadmap";
 import { FORM_FILL_PRICE } from "@/lib/file-assurance/form-fill";
+import { DOC_TOOLS } from "@/lib/file-assurance/doc-tools";
 import { faNav } from "../file-assurance/nav";
+
+const DOC_ICON: Record<string, React.ReactNode> = {
+  referral: <path d="M9 11l2 2 4-4M4 4h16v12H8l-4 4z" />,
+  evidence: <path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6zM9 12l2 2 4-4" />,
+  incident: <path d="M12 3l9 16H3zM12 10v4M12 17h.01" />,
+  "move-on": <path d="M3 11l9-7 9 7M5 10v10h5v-6h4v6h5V10M17 4l3 3" />,
+  policies: <path d="M5 4h11l3 3v13H5zM9 9h6M9 13h6M9 17h3" />,
+};
 
 export const metadata = { title: "Tools & audit", robots: { index: false } };
 export const dynamic = "force-dynamic";
@@ -45,6 +54,15 @@ export default async function ToolsPage() {
       cta: "Open the form filler",
       icon: <path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8zM14 3v5h5M9 13h6M9 17h4" />,
     },
+    ...DOC_TOOLS.map((t) => ({
+      name: t.name,
+      tag: t.tag,
+      blurb: t.blurb,
+      price: `${t.price} credits a ${t.slug === "policies" ? "check" : t.slug === "incident" ? "report" : "resident"}`,
+      href: `/provider/tools/${t.slug}`,
+      cta: `Open the ${t.tag.toLowerCase()}`,
+      icon: DOC_ICON[t.slug],
+    })),
   ];
   return (
     <DashboardShell title="Tools & audit" subtitle={`Tools for your team's records. Nothing about residents is kept. ${credits}.`} nav={nav} active="/provider/tools">
