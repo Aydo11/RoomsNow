@@ -114,7 +114,8 @@ export function parseAiReply(reply: string): { review: AiReview | null; findings
 
 export const aiEnabled = () => Boolean(process.env.ANTHROPIC_API_KEY);
 
-export async function askClaude(user: string, system: string, maxTokens: number): Promise<string | null> {
+/** `effort` caps how long the model thinks first; thinking counts against maxTokens. */
+export async function askClaude(user: string, system: string, maxTokens: number, effort?: "low" | "medium" | "high"): Promise<string | null> {
   const controller = new AbortController();
   const timeout = setTimeout(() => controller.abort(), 300_000);
   try {
@@ -122,7 +123,7 @@ export async function askClaude(user: string, system: string, maxTokens: number)
       method: "POST",
       headers: { "content-type": "application/json", "x-api-key": process.env.ANTHROPIC_API_KEY!, "anthropic-version": "2023-06-01" },
       // Sonnet 5.5 rejects temperature/top_p/top_k with a 400, so none are sent. Override with FA_AI_MODEL.
-      body: JSON.stringify({ model: process.env.FA_AI_MODEL || "claude-sonnet-5-5", max_tokens: maxTokens, system, messages: [{ role: "user", content: user }] }),
+      body: JSON.stringify({ model: process.env.FA_AI_MODEL || "claude-sonnet-5-5", max_tokens: maxTokens, system, messages: [{ role: "user", content: user }], ...(effort && { output_config: { effort } }) }),
       signal: controller.signal,
     });
     if (!res.ok) {
