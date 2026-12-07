@@ -402,7 +402,8 @@ function findingsTable(doc: PdfDoc, rows: Row[]) {
 /* ---------- Score blocks ---------- */
 
 function heading(doc: PdfDoc, text: string, colour: RGB = C.navy) {
-  doc.ensure(36);
+  // Room for the heading and the first rows under it, so it never sits alone at the foot of a page.
+  doc.ensure(70);
   doc.y -= 16;
   doc.text(clean(text), doc.margin.side, doc.y, 11, colour, true);
   doc.y -= 4;
@@ -646,7 +647,9 @@ function residentBlock(doc: PdfDoc, r: ResidentResult, o: { date: Date; actionsT
   if (s.estimated) para(doc, "Scores estimated from the automatic checks. An AI read (Mild or Intense audit) scores every area from the notes themselves.", { size: 8, color: C.faint });
   part(doc, "Part 1 · Audit of the support work", "What the file shows, with the evidence");
   scoreEvidence(doc, r, s);
+  if (r.ai?.read) para(doc, r.ai.read.notes >= r.ai.read.of ? `Claude read all ${r.ai.read.of} notes in full. The contact record and rule checks cover every note.` : `Claude read the newest ${r.ai.read.notes} of ${r.ai.read.of} notes in full; the older ones were too many for one read. The contact record, quarterly counts and rule checks still cover every note.`, { size: 8.5, color: r.ai.read.notes >= r.ai.read.of ? C.soft : AMBER, after: 0 });
   if (r.contact) contactChart(doc, r.contact);
+  quarterReview(doc, r);
 
   const risks = r.ai?.riskReview ?? [];
   if (risks.length) {
@@ -656,7 +659,6 @@ function residentBlock(doc: PdfDoc, r: ResidentResult, o: { date: Date; actionsT
       return [`${x.area}${x.score ? ` (${x.score})` : ""}`, x.verdict, { text: link, bold: true, colour: LINK_STYLE[link][0], fill: LINK_STYLE[link][1] }];
     }));
   }
-  sessionReview(doc, r);
   heading(doc, "Document check");
   table(doc, [{ label: "Document", w: 120 }, { label: "Status", w: 70 }, { label: "What we found", w: doc.width - 190 }], documents(r).map((d) => [{ text: d.doc, bold: true }, { text: d.status, colour: STATUS_COLOUR[d.status] ?? C.ink, bold: true }, d.found]), 8.5);
   heading(doc, "What we found");
@@ -731,16 +733,19 @@ function contactChart(doc: PdfDoc, c: NonNullable<ResidentResult["contact"]>) {
     [[{ text: String(c.sessions), bold: true }, { text: `${c.f2f} (${pct(c.f2f, c.sessions)})`, bold: true }, { text: `${c.longestGap} days${c.gapFrom ? ` from ${c.gapFrom}` : ""}`, bold: true, colour: c.longestGap > 14 ? RED : C.ink }, { text: `${c.sameDay} of ${c.dated} (${pct(c.sameDay, c.dated)})`, bold: true, colour: c.dated && c.sameDay / c.dated < 0.7 ? AMBER : C.ink }, { text: `${c.medianLate} day${c.medianLate === 1 ? "" : "s"}`, bold: true, colour: c.medianLate > 2 ? AMBER : C.ink }]], 8.5);
 }
 
-const STEP_STYLE: Record<string, [RGB, RGB]> = { Need: [GREY, hex("#EEF2F7")], Activity: [GREY, hex("#EEF2F7")], Output: [AMBER, hex("#FFF4D9")], Outcome: [GREEN, hex("#E3F2E6")] };
-/** Claude's note-by-note read of a sample: how far each note gets along need → activity → output → outcome. */
-function sessionReview(doc: PdfDoc, r: ResidentResult) {
-  const list = r.ai?.sessions ?? [];
-  if (!list.length) return;
-  heading(doc, `Session-by-session review (${list.length} note${list.length === 1 ? "" : "s"} read in full)`);
-  table(doc, [{ label: "Session / written", w: 82 }, { label: "Mode", w: 56 }, { label: "Risk", w: 80 }, { label: "Reached", w: 54 }, { label: "What the note says, and what's missing", w: doc.width - 272 }],
-    list.map((x) => [`${x.date}${x.written && x.written !== x.date ? ` / ${x.written}` : ""}`, x.mode, x.risk, { text: x.step, bold: true, colour: STEP_STYLE[x.step][0], fill: STEP_STYLE[x.step][1] }, `'${x.quote.replace(/^['"‘“]|['"’”]$/g, "")}' – ${x.comment}`]), 8);
-  const n = list.filter((x) => x.step === "Output" || x.step === "Outcome").length;
-  para(doc, `${n} of ${list.length} notes reach an output or outcome. ${n * 2 < list.length ? "Most stop at the activity: the support is described, but not what came of it." : "Keep recording the proof and the change for the resident."}`, { size: 8.5, color: n * 2 < list.length ? RED : C.soft, after: 2 });
+/** Q1–Q4… of the stay: counts from every note, and Claude's read of what happened and what changed. */
+function quarterReview(doc: PdfDoc, r: ResidentResult) {
+  const qs = r.contact?.quarters ?? [];
+  if (!qs.length) return;
+  heading(doc, `3-monthly review – ${qs.length === 1 ? "Q1" : `Q1 to Q${qs.length}`} from the start of the stay`);
+  const ai = new Map((r.ai?.quarters ?? []).map((q) => [q.quarter.toUpperCase(), q]));
+  table(doc, [{ label: "Quarter", w: 70 }, { label: "Sessions", w: 50 }, { label: "Same day", w: 50 }, { label: "Gap", w: 50 }, { label: "Results", w: 52 }, { label: "What happened, and what changed", w: doc.width - 314 }, { label: "RAG", w: 46 }],
+    qs.map((q) => {
+      const a = ai.get(q.label);
+      const rag: Rag = a?.rag ?? (q.sessions >= 10 && q.longestGap <= 14 && (!q.dated || q.sameDay / q.dated >= 0.7) ? "GREEN" : q.sessions >= 6 ? "AMBER" : "RED");
+      const text = a ? `${a.summary}${a.results ? ` **Results:** ${a.results}` : ""}` : `${q.sessions} session${q.sessions === 1 ? "" : "s"}, ${q.f2f} face to face. ${q.sessions ? `${q.sameDay} of ${q.dated} notes written the same day.` : "No support recorded."} Read with an AI audit (Mild or Intense) for what was worked on and what changed.`;
+      return [{ text: `**${q.label}**\n${q.from.slice(0, 5)} – ${q.to.slice(0, 5)}${q.to.slice(5)}` }, `${q.sessions} (${q.f2f} F2F)`, pct(q.sameDay, q.dated), { text: `${q.longestGap} days`, colour: q.longestGap > 14 ? RED : C.ink, bold: q.longestGap > 14 }, a?.reached !== undefined ? { text: `${a.reached} of ${q.sessions}`, bold: true, colour: q.sessions && a.reached * 2 < q.sessions ? RED : GREEN } : "–", text, { text: rag, bold: true, colour: RAG_COLOUR[rag], fill: RAG_TINT[rag] }];
+    }), 8);
 }
 
 /** The file is ready to send when every risk has a dated result and the basics are done. */
