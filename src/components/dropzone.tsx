@@ -30,7 +30,7 @@ export function Dropzone({
   const [error, setError] = useState<string | null>(null);
 
   function applyFiles(incoming: FileList | File[]) {
-    const combined = [...files, ...Array.from(incoming)];
+    const combined = multiple ? [...files, ...Array.from(incoming)] : Array.from(incoming).slice(0, 1);
     const deduped = combined.filter(
       (file, index) =>
         combined.findIndex((f) => f.name === file.name && f.size === file.size && f.lastModified === file.lastModified) === index,

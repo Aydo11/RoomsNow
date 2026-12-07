@@ -19,10 +19,10 @@ export default async function FormFillerPage() {
       {!aiEnabled() && <p className="mb-5 rounded-card border border-line p-3 text-[13.5px] text-ink-soft">Form Filler isn&apos;t available yet: an Anthropic API key needs adding to the server.</p>}
       <section className="mb-5 rounded-card border border-line bg-paper-sunk/60 p-4 text-[13.5px] leading-relaxed text-ink-soft">
         <p className="font-semibold text-ink">Nothing about the resident is saved.</p>
-        <p className="mt-1">The form and documents are virus-scanned, read in memory and deleted straight away. The resident&apos;s name, date of birth, NI number, address and phone never go to our AI supplier, Anthropic: they&apos;re put into the form on our server. No resident record is created.</p>
+        <p className="mt-1">The form and documents are virus-scanned, read in memory and deleted straight away. The details you type in step 2 never go to our AI supplier, Anthropic: they&apos;re put into the form on our server. No resident record is created.</p>
         <p className="mt-1">AI can be wrong. Check every answer against the documents before the form is signed or sent.</p>
       </section>
-      <FormFiller price={FORM_FILL_PRICE} balance={fa.siteAdmin ? null : wallet.balance} />
+      <FormFiller price={FORM_FILL_PRICE} balance={fa.siteAdmin ? null : wallet.balance} worker={`${fa.user.firstName} ${fa.user.lastName}`.trim()} />
     </DashboardShell>
   );
 }
