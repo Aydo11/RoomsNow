@@ -26,12 +26,12 @@ export const TOOL_GUIDES: Record<string, ToolGuide> = {
     time: "About 2 minutes",
   },
   roadmap: {
-    overview: "Turns a resident's risk assessment and support plan into weekly session guides: what to do, what to say and what to watch for.",
-    demo: { inputs: ["Risk assessment.pdf", "Support plan.docx"], machine: "Planning", title: "6-week roadmap", lines: [{ text: "Week 1: budget and bills", tone: "ok" }, { text: "Week 2: GP registration", tone: "ok" }, { text: "Watch for: missed rent", tone: "gap" }], verdict: "6 sessions ready" },
+    overview: "Turns a resident's risk assessment and support plan into a dated, outcome-based route: the highest risks first, each with a measurable target, a route map, a timeline and a session guide for every stop.",
+    demo: { inputs: ["Risk assessment.pdf", "Support plan.docx"], machine: "Planning", title: "6-week route from Tue 8 Dec", lines: [{ text: "Money (9): budget by 29 Dec", tone: "ok" }, { text: "Cannabis (7): 3 days a week by 12 Jan", tone: "gap" }, { text: "Check: no GP named", tone: "risk" }], verdict: "6 dated sessions ready" },
     steps: [
       { title: "Add the documents", text: "Upload or paste the risk assessment and support plan. Add anything else useful." },
-      { title: "Tell it how you work", text: "Choose weekly or fortnightly, session length, face to face or phone, and how many weeks." },
-      { title: "Check the roadmap", text: "Edit any week. Every risk control links back to the risk assessment." },
+      { title: "Tell it how you work", text: "Pick the first session date, weekly or fortnightly, session length, face to face or phone, and how many weeks." },
+      { title: "Read the route map", text: "Each stop is dated. Risk targets, manager checks and reviews are marked on the map and the timeline. Click a stop to open it." },
       { title: "Download and use it", text: "Take the PDF into sessions. Each week has a note template that passes File Audit." },
     ],
     tips: ["Update the roadmap when something changes, for 3 credits instead of 6.", "Agree the goals with the resident: it's a plan to discuss, not a script."],

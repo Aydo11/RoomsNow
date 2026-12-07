@@ -2,7 +2,8 @@
 
 import { useEffect, useRef, useState } from "react";
 import { clsx } from "@/lib/clsx";
-import { personalise, roadmapPrice, roadmapText, type Roadmap, type Session } from "@/lib/file-assurance/roadmap";
+import { parseStart, personalise, roadmapPrice, roadmapText, routeStops, stopDate, type Roadmap, type Session } from "@/lib/file-assurance/roadmap";
+import { RiskTracks, RouteMap, RouteTimeline } from "./roadmap-diagrams";
 import { toast } from "./toast";
 
 /**
@@ -33,6 +34,7 @@ export function SupportRoadmap({ balance, worker }: { balance: number | null; wo
   const [loaded, setLoaded] = useState({ risk: false, plan: false });
   const [current, setCurrent] = useState(0);
   const [done, setDone] = useState<Set<number>>(new Set());
+  const [route, setRoute] = useState({ start: "", frequency: "weekly" });
 
   useEffect(() => {
     if (!busy) return;
@@ -67,6 +69,7 @@ export function SupportRoadmap({ balance, worker }: { balance: number | null; wo
       setCurrent(0);
       setDone(new Set());
       setWho({ name, address: String(data.get("address") ?? "") });
+      setRoute({ start: String(data.get("start") ?? ""), frequency: String(data.get("frequency") ?? "weekly") });
       toast.success(r.cost ? `Roadmap ready. ${r.cost} credits used.` : "Roadmap ready.");
       setTimeout(() => document.getElementById("roadmap")?.scrollIntoView({ behavior: "smooth" }), 50);
     } catch {
@@ -78,7 +81,7 @@ export function SupportRoadmap({ balance, worker }: { balance: number | null; wo
 
   async function pdf(mode: "preview" | "download" | "print", resident = false) {
     if (!roadmap) return;
-    const res = await fetch("/api/file-assurance/roadmap/pdf", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ roadmap, ...who, resident }) });
+    const res = await fetch("/api/file-assurance/roadmap/pdf", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ roadmap, ...who, ...route, resident }) });
     if (!res.ok) return toast.error("The PDF couldn't be made. Try again.");
     const url = URL.createObjectURL(await res.blob());
     if (mode === "preview") window.open(url, "_blank", "noopener");
@@ -133,7 +136,7 @@ export function SupportRoadmap({ balance, worker }: { balance: number | null; wo
   const ready = loaded.risk || loaded.plan;
   const sessions = roadmap?.sessions ?? [];
   const at = Math.min(current, Math.max(0, sessions.length - 1));
-  const flagged = (week: number) => roadmap?.flags.some((f) => f.weeks.includes(week)) ?? false;
+  const stops = roadmap ? routeStops(roadmap, parseStart(route.start) ?? new Date(), route.frequency) : [];
 
   return (
     <div className="space-y-6">
@@ -202,7 +205,11 @@ export function SupportRoadmap({ balance, worker }: { balance: number | null; wo
                 </label>
               ))}
             </div>
-            <div className="col-span-full grid gap-2 sm:grid-cols-3">
+            <div className="col-span-full grid gap-2 sm:grid-cols-4">
+              <div className="grid gap-1">
+                <label htmlFor="rm-start" className="rm-label text-[11.5px] font-bold uppercase tracking-wide">First session</label>
+                <input id="rm-start" name="start" type="date" defaultValue={new Date(Date.now() + 86_400_000).toISOString().slice(0, 10)} disabled={busy} className="field py-1.5" />
+              </div>
               <Toggle name="frequency" label="How often" options={[["weekly", "Weekly"], ["fortnightly", "Fortnightly"]]} disabled={busy} />
               <Toggle name="length" label="Session length" value="60 minutes" options={[["30 minutes", "30 min"], ["60 minutes", "60 min"], ["90 minutes", "90 min"]]} disabled={busy} />
               <Toggle name="mode" label="How" options={[["face", "Face to face"], ["phone", "Phone"]]} disabled={busy} />
@@ -291,25 +298,28 @@ export function SupportRoadmap({ balance, worker }: { balance: number | null; wo
             </div>
           </div>
 
-          {/* The road: one stop per session. Pick a stop to open its guide. */}
-          <nav aria-label="Weeks on the roadmap" className="card overflow-x-auto p-4 print:hidden">
-            <div className="flex items-center justify-between gap-2">
-              <h3 className="font-bold">The route</h3>
-              <span className="text-[13px] text-ink-faint">{done.size} of {sessions.length} done</span>
+          {/* The route as pictures: a winding road of dated stops, a timeline, and each risk's target. Pick a stop to open its guide. */}
+          <section aria-label="Route map" className="card p-4 print:hidden">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <h3 className="font-bold">The route map</h3>
+              <span className="text-[13px] text-ink-faint">{done.size} of {sessions.length} done · {route.frequency === "fortnightly" ? "fortnightly" : "weekly"} from {stops[0] ? stopDate(stops[0].date) : "—"} · pick a stop to open it</span>
             </div>
-            <ol className="rm-road mt-3">
-              {sessions.map((s, i) => (
-                <li key={`${i}-${s.title}`} className={clsx(i === at && "is-current", done.has(i) && "is-done", flagged(s.week) && "is-flagged")}>
-                  <button type="button" onClick={() => setCurrent(i)} aria-current={i === at ? "step" : undefined}>
-                    <span className="rm-stop" aria-hidden>{done.has(i) ? "✓" : s.week}</span>
-                    <span className="rm-stop__label">Week {s.week}{flagged(s.week) ? " · check" : ""}{s.change ? ` · ${s.change}` : ""}</span>
-                    <span className="rm-stop__title">{s.title}</span>
-                  </button>
-                </li>
-              ))}
-              <li className="rm-road__end" aria-hidden><span className="rm-stop">★</span><span className="rm-stop__label">Goals</span></li>
-            </ol>
-          </nav>
+            <div className="mt-2 flex flex-wrap gap-3 text-[12px] text-ink-soft">
+              {[["T", "#6e59a5", "Risk target due"], ["!", "#c98a00", "Check with your manager"], ["R", "#1666aa", "Review"]].map(([k, c, t]) => <span key={k} className="inline-flex items-center gap-1"><span aria-hidden className="grid h-4 w-4 place-items-center rounded-full text-[10px] font-bold text-white" style={{ background: c }}>{k}</span>{t}</span>)}
+            </div>
+            <RouteMap stops={stops} current={at} done={done} onPick={(i) => { setCurrent(i); setTimeout(() => document.getElementById(`week-${i}`)?.scrollIntoView({ behavior: "smooth", block: "start" }), 50); }} />
+          </section>
+          {roadmap.risks.length > 0 && (
+            <section aria-label="Risk targets" className="card p-4">
+              <h3 className="font-bold">Risk targets: where they are now and where the route takes them</h3>
+              <p className="mb-3 text-[13px] text-ink-soft">Highest-scored risks first. Numbers on each track are the weeks that work on it; 🏁 is the target date.</p>
+              <RiskTracks risks={roadmap.risks} stops={stops} />
+            </section>
+          )}
+          <section aria-label="Timeline" className="card p-4">
+            <h3 className="mb-2 font-bold">Timeline</h3>
+            <RouteTimeline stops={stops} />
+          </section>
 
           {sessions[at] && (
             <div className="space-y-3">
@@ -323,7 +333,7 @@ export function SupportRoadmap({ balance, worker }: { balance: number | null; wo
                   <button type="button" className="rounded px-2 py-1 text-ink-faint hover:text-clay disabled:opacity-40" disabled={sessions.length < 2} onClick={() => remove(at)}>Remove week</button>
                 </span>
               </div>
-              <SessionCard key={`${at}-${sessions[at].title}`} index={at} session={sessions[at]} onChange={(x) => setSession(at, x)} worker={worker} resident={who.name} />
+              <SessionCard key={`${at}-${sessions[at].title}`} index={at} date={stops[at] ? stopDate(stops[at].date) : ""} session={sessions[at]} onChange={(x) => setSession(at, x)} worker={worker} resident={who.name} />
             </div>
           )}
           <p className="text-[12.5px] text-ink-faint">These are suggestions to agree with the resident. Check every risk control against the original risk assessment. Nothing here is saved on RoomsNow: download the PDF to keep it.</p>
@@ -460,15 +470,16 @@ const FIELDS: Field[] = [
   ["Who to tell", (s) => s.tell, (s, v) => ({ ...s, tell: v })],
 ];
 
-function SessionCard({ index, session: s, onChange, worker, resident }: { index: number; session: Session; onChange: (s: Session) => void; worker: string; resident: string }) {
+function SessionCard({ index, date, session: s, onChange, worker, resident }: { index: number; date: string; session: Session; onChange: (s: Session) => void; worker: string; resident: string }) {
   const [editing, setEditing] = useState(false);
   const [recording, setRecording] = useState(false);
   return (
     <article id={`week-${index}`} className="card scroll-mt-20 p-5">
       <div className="flex flex-wrap items-start justify-between gap-2">
         <div>
-          <p className="text-[12px] font-bold uppercase tracking-wide text-ink-faint">Week {s.week}{s.minutes && ` · ${s.minutes}`}</p>
+          <p className="text-[12px] font-bold uppercase tracking-wide text-ink-faint">Week {s.week}{date && ` · ${date}`}{s.minutes && ` · ${s.minutes}`}</p>
           <h3 className="text-[18px] font-bold">{s.title}</h3>
+          {s.risk && <span className="mt-1 inline-block rounded-pill bg-clay-light px-2.5 py-0.5 text-[12px] font-bold text-clay">Works on: {s.risk}</span>}
         </div>
         <div className="flex gap-2 print:hidden">
           <button type="button" className="btn-secondary" onClick={() => setEditing((e) => !e)}>{editing ? "Done" : "Edit"}</button>

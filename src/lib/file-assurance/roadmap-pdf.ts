@@ -1,13 +1,86 @@
 import { A4, PdfDoc, hex, textWidth, wrap } from "../pdf";
 import { C, bullets, heading } from "../pro-pack-pdf";
-import type { Roadmap } from "./roadmap";
+import { routeStops, stopDate, type Roadmap, type Stop } from "./roadmap";
 
 /** The take-to-a-visit PDF. Built on request from the worker's page; nothing is kept. */
 
 const RED = hex("#B42318"), AMBER = hex("#B54708");
 const clean = (s: string) => [...(s ?? "")].map((ch) => (ch.charCodeAt(0) <= 126 || "£•–—‘’“”…·×é→".includes(ch) ? ch : ch.normalize("NFKD").replace(/[^\x20-\x7e]/g, ""))).join("");
 
-export type RoadmapPdfInput = { roadmap: Roadmap; name: string; address: string; worker: string; company: string; date: Date };
+export type RoadmapPdfInput = { roadmap: Roadmap; name: string; address: string; worker: string; company: string; date: Date; start?: Date | null; frequency?: string };
+
+const ROAD = hex("#3A4A5C"), GOLD = hex("#F5B544"), NOTE_COLOUR = { flag: hex("#C98A00"), review: hex("#1666AA"), target: hex("#6E59A5"), goal: hex("#2E9E6B") } as const;
+const NOTE_KEY = { flag: "!", review: "R", target: "T", goal: "*" } as const;
+const stopsOf = (o: RoadmapPdfInput) => routeStops(o.roadmap, o.start ?? o.date, o.frequency ?? "weekly");
+
+/** The winding road: four dated stops a row, numbered notes on the stops, explained underneath. */
+function routeMap(doc: PdfDoc, stops: Stop[]) {
+  const per = 4, rowH = 92, colW = doc.width / per, x0 = doc.margin.side;
+  const rows = Math.ceil((stops.length + 1) / per);
+  doc.ensure(rows * rowH + 20);
+  const top = doc.y - 34;
+  const at = (i: number) => {
+    const row = Math.floor(i / per), col = i % per;
+    return { x: x0 + colW / 2 + (row % 2 ? per - 1 - col : col) * colW, y: top - row * rowH };
+  };
+  const pts = Array.from({ length: stops.length + 1 }, (_, i) => at(i));
+  for (let i = 1; i < pts.length; i++) {
+    const a = pts[i - 1], b = pts[i];
+    if (a.y === b.y) doc.line(a.x, a.y, b.x, b.y, ROAD, 12);
+    else { const ex = a.x + (Math.floor((i - 1) / per) % 2 ? -colW / 2 + 6 : colW / 2 - 6); doc.line(a.x, a.y, ex, a.y, ROAD, 12); doc.line(ex, a.y, ex, b.y, ROAD, 12); doc.line(ex, b.y, b.x, b.y, ROAD, 12); doc.circle(ex, a.y, 6, ROAD); doc.circle(ex, b.y, 6, ROAD); }
+  }
+  for (let i = 1; i < pts.length; i++) { const a = pts[i - 1], b = pts[i]; if (a.y === b.y) doc.line(a.x, a.y, b.x, b.y, GOLD, 1); }
+  let k = 0;
+  const notes: { n: number; kind: keyof typeof NOTE_KEY; text: string; s: Stop }[] = [];
+  stops.forEach((s, i) => {
+    const { x, y } = pts[i];
+    const d = clean(stopDate(s.date));
+    doc.text(d, x - textWidth(d, 8.5, true) / 2, y + 18, 8.5, C.navy, true);
+    doc.circle(x, y, 11, i === 0 ? GOLD : C.white, C.navy, 2);
+    const n = String(s.week);
+    doc.text(n, x - textWidth(n, 10, true) / 2, y - 3.5, 10, C.navy, true);
+    wrap(clean(s.title), colW - 10, 8).slice(0, 2).forEach((l, j) => doc.text(l, x - textWidth(l, 8) / 2, y - 22 - j * 10, 8, C.soft));
+    s.notes.filter((x) => x.kind !== "goal").forEach((m, j) => {
+      notes.push({ n: ++k, kind: m.kind, text: m.text, s });
+      const cx = x + 15 + j * 13, cy = y + 9;
+      doc.circle(cx, cy, 5.5, NOTE_COLOUR[m.kind]);
+      const t = String(k);
+      doc.text(t, cx - textWidth(t, 6.5, true) / 2, cy - 2.3, 6.5, C.white, true);
+    });
+  });
+  const end = pts[pts.length - 1];
+  doc.circle(end.x, end.y, 12, C.navy);
+  doc.text("*", end.x - 3, end.y - 5, 14, GOLD, true);
+  doc.text("Goals", end.x - textWidth("Goals", 8.5, true) / 2, end.y - 24, 8.5, C.navy, true);
+  doc.y = top - (rows - 1) * rowH - 44;
+  for (const m of notes) {
+    doc.ensure(14);
+    doc.circle(doc.margin.side + 5, doc.y - 8, 5.5, NOTE_COLOUR[m.kind]);
+    const t = String(m.n);
+    doc.text(t, doc.margin.side + 5 - textWidth(t, 6.5, true) / 2, doc.y - 10.3, 6.5, C.white, true);
+    doc.para(clean(`Week ${m.s.week} · ${stopDate(m.s.date)}: ${m.text}`), { x: doc.margin.side + 16, size: 9, color: C.ink, after: 1 });
+  }
+}
+
+/** Each risk: now → target by a date, a bar with the weeks that work on it, and the proof to keep. */
+function riskTargets(doc: PdfDoc, r: Roadmap, stops: Stop[]) {
+  const n = stops.length;
+  for (const x of r.risks) {
+    doc.ensure(70);
+    doc.y -= 4;
+    doc.para(clean(`${x.risk}${x.score ? ` (score ${x.score})` : ""}`), { size: 10.5, bold: true, color: C.navy, after: 1 });
+    const by = x.byWeek || n, due = stops.find((s) => s.week === by)?.date;
+    doc.para(clean(`Now: ${x.now || "not recorded"}  →  Target: ${x.target}${due ? ` by ${stopDate(due)} (week ${by})` : ""}`), { size: 9.5, color: C.ink, after: 2 });
+    const bx = doc.margin.side, bw = doc.width, y = doc.y - 18;
+    const px = (w: number) => bx + ((Math.min(Math.max(w, 1), n) - 0.5) / n) * bw;
+    doc.rect(bx, y - 2, bw, 4, C.mist);
+    doc.rect(bx, y - 2, px(by) - bx, 4, NOTE_COLOUR.target);
+    for (const w of x.weeks.filter((w) => w <= n)) { doc.circle(px(w), y, 6, C.navy); const t = String(w); doc.text(t, px(w) - textWidth(t, 6.5, true) / 2, y - 2.3, 6.5, GOLD, true); }
+    doc.text("TARGET", px(by) - textWidth("TARGET", 6.5, true) / 2, y + 8, 6.5, NOTE_COLOUR.target, true);
+    doc.y -= 28;
+    if (x.evidence) doc.para(clean(`Keep as proof: ${x.evidence}`), { size: 9, color: C.soft, after: 2 });
+  }
+}
 
 export function roadmapPdf(o: RoadmapPdfInput): Buffer {
   const r = o.roadmap;
@@ -29,6 +102,7 @@ export function roadmapPdf(o: RoadmapPdfInput): Buffer {
   p(`Generated ${date}${o.worker ? ` by ${o.worker}` : ""}`, { size: 9.5, color: C.faint, after: 6 });
   if (r.safeguarding) p("Follow your safeguarding procedure and speak to your manager or safeguarding lead before the next session.", { bold: true, color: RED, after: 6 });
 
+  const stops = stopsOf(o);
   heading(doc, "Goals");
   list(r.goals.map((g) => `${g.text}${g.source ? ` (${g.source})` : ""}`));
   heading(doc, "Next session");
@@ -41,12 +115,22 @@ export function roadmapPdf(o: RoadmapPdfInput): Buffer {
     heading(doc, "To check with your manager");
     for (const f of r.flags) p(`${f.type}: ${f.text}${f.source ? ` (${f.source})` : ""}${f.weeks.length ? ` · week ${f.weeks.join(", ")}` : ""}`, { color: f.type === "Review required" || f.type === "Safeguarding" ? RED : AMBER });
   }
-  heading(doc, "The plan");
-  list(r.sessions.map((s) => `Week ${s.week}: ${s.title}`));
+  doc.addPage();
+  heading(doc, "The route map");
+  p(`${o.frequency === "fortnightly" ? "Fortnightly" : "Weekly"} sessions from ${stopDate(stops[0].date)}. T = risk target due, ! = check with your manager, R = review.`, { size: 9, color: C.soft });
+  routeMap(doc, stops);
+  if (r.risks.length) {
+    heading(doc, "Risk targets");
+    riskTargets(doc, r, stops);
+  }
+  heading(doc, "Timeline");
+  list(stops.map((s) => `${stopDate(s.date)} · Week ${s.week}: ${s.title}${s.risk ? ` (works on ${s.risk})` : ""}`));
 
   for (const s of r.sessions) {
     doc.addPage();
-    p(`Week ${s.week}: ${s.title}`, { size: 16, bold: true, color: C.navy, after: 2 });
+    const when = stops.find((x) => x.week === s.week);
+    p(`Week ${s.week}${when ? ` · ${stopDate(when.date)}` : ""}: ${s.title}`, { size: 16, bold: true, color: C.navy, after: 2 });
+    if (s.risk) p(`Works on: ${s.risk}`, { size: 10, bold: true, color: RED });
     if (s.change) p(`${s.change}: ${s.changeNote}`, { size: 9.5, color: AMBER });
     p(`Outcome: ${s.outcome}${s.outcomeSource ? ` (${s.outcomeSource})` : ""}`, { bold: true, after: 6 });
     label("Before the session");
@@ -94,7 +178,8 @@ export function roadmapPdf(o: RoadmapPdfInput): Buffer {
 export function residentPdf(o: RoadmapPdfInput): Buffer {
   const r = o.roadmap;
   const first = clean(o.name.split(/\s+/)[0] || "Me");
-  const GREEN = hex("#2E9E6B"), ROAD = hex("#3A4A5C"), GOLD = hex("#F5B544"), CARD = hex("#F4F7FB");
+  const GREEN = hex("#2E9E6B"), CARD = hex("#F4F7FB");
+  const when = new Map(stopsOf(o).map((s) => [s.week, stopDate(s.date)]));
   const doc = new PdfDoc({ top: 50, bottom: 70, side: 46 });
   const x0 = doc.margin.side, roadX = x0 + 22, cardX = x0 + 60, cardW = A4.w - doc.margin.side - cardX;
   const date = o.date.toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "Europe/London" });
@@ -116,7 +201,7 @@ export function residentPdf(o: RoadmapPdfInput): Buffer {
   r.sessions.forEach((s, i) => {
     const step = clean(`My step: ${s.residentAction}`);
     const tall = (t: string, size: number, bold = false) => wrap(t, cardW - 20, size, bold).length * size * 1.45;
-    const h = 14 + tall(clean(`Week ${s.week}: ${s.title}`), 12.5, true) + tall(clean(s.outcome), 10.5) + tall(step, 10.5, true) + 10 * 1.45 + 8;
+    const h = 14 + tall(clean(`Week ${s.week}${when.has(s.week) ? ` · ${when.get(s.week)}` : ""}: ${s.title}`), 12.5, true) + tall(clean(s.outcome), 10.5) + tall(step, 10.5, true) + 10 * 1.45 + 8;
     doc.ensure(h + 10);
     const top = doc.y;
     // The road runs down the left, with a numbered stop for each week.
@@ -127,7 +212,7 @@ export function residentPdf(o: RoadmapPdfInput): Buffer {
     doc.text(n, roadX - textWidth(n, 13, true) / 2, top - 21, 13, C.navy, true);
     doc.rect(cardX, top - h, cardW, h, CARD, C.mist);
     doc.y = top - 4;
-    doc.para(clean(`Week ${s.week}: ${s.title}`), { x: cardX + 10, width: cardW - 20, size: 12.5, bold: true, color: C.navy, after: 1 });
+    doc.para(clean(`Week ${s.week}${when.has(s.week) ? ` · ${when.get(s.week)}` : ""}: ${s.title}`), { x: cardX + 10, width: cardW - 20, size: 12.5, bold: true, color: C.navy, after: 1 });
     doc.para(clean(s.outcome), { x: cardX + 10, width: cardW - 20, size: 10.5, color: C.soft, after: 2 });
     doc.para(step, { x: cardX + 10, width: cardW - 20, size: 10.5, bold: true, color: GREEN, after: 2 });
     doc.para("[ ] Done     How did it go?   [ ] Easy   [ ] OK   [ ] Hard", { x: cardX + 10, width: cardW - 20, size: 10, color: C.ink });

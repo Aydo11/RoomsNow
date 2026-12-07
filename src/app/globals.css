@@ -2109,3 +2109,9 @@ a.fa-meter:focus-visible { outline: 2px solid var(--m-amber); outline-offset: 2p
   .td-scan { width: 100%; }
   .td-fly { display: none; }
 }
+
+/* Roadmap route map: the centre line draws itself in. */
+.rm-draw { stroke-dashoffset: 400; animation: rm-draw 1.6s ease-out forwards; }
+@keyframes rm-draw { to { stroke-dashoffset: 0; } }
+.rm-map-stop circle { transition: r .2s; } .rm-map-stop:focus-visible { outline: none; } .rm-map-stop:focus-visible circle:first-of-type { stroke: #ffc857; }
+@media (prefers-reduced-motion: reduce) { .rm-draw { animation: none; stroke-dashoffset: 0; } }

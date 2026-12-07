@@ -465,3 +465,18 @@ test("Claude's scores, risk links, records and conclusion are parsed", () => {
   assert.equal(review.conclusion, "Weak");
   assert.equal(parseAiReply('{"headline":"h","scores":{"assessed":2}}').review?.scores, undefined);
 });
+
+test("roadmap stops are dated and annotated", async () => {
+  const { routeStops, parseStart } = await import("../src/lib/file-assurance/roadmap");
+  const s = (week: number) => ({ week, title: `W${week}` }) as never;
+  const r = { goals: [{ text: "Own tenancy", source: "" }], nextFocus: "", nextFocusWhy: "", beforeYouGo: [], safeguarding: false, flags: [{ type: "Gap" as const, text: "No GP", source: "", weeks: [2] }], risks: [{ risk: "Cannabis", score: "7", now: "daily", target: "3 days a week", byWeek: 4, evidence: "referral date", weeks: [1, 4], source: "" }], sessions: [1, 2, 3, 4, 5, 6].map(s) };
+  const start = parseStart("2026-12-08")!;
+  assert.equal(parseStart("8/12/2026"), null);
+  const stops = routeStops(r, start, "fortnightly");
+  assert.equal(stops[1].date.toISOString().slice(0, 10), "2026-12-22");
+  assert.match(stops[1].notes[0].text, /Gap: No GP/);
+  assert.equal(stops[2].notes[0].kind, "review");
+  assert.match(stops[3].notes[0].text, /Target: Cannabis \(7\): 3 days a week. Keep: referral date/);
+  assert.equal(stops[5].notes.at(-1)!.text, "Own tenancy");
+  assert.match(routeStops({ ...r, sessions: Array.from({ length: 12 }, (_, i) => s(i + 1)) }, start, "weekly")[11].notes[0].text, /3-month/);
+});
