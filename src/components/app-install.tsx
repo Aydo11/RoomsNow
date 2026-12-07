@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState, useSyncExternalStore } from "react";
+import { usePathname, useRouter } from "next/navigation";
 import { toast } from "./toast";
 import { removePushSubscriptionAction, savePushSubscriptionAction, sendTestPushAction } from "@/server/actions/push";
 
@@ -289,5 +290,30 @@ function ShareGlyph() {
     <svg viewBox="0 0 20 20" className="inline h-4 w-4 align-[-3px]" fill="none" stroke="currentColor" strokeWidth="1.8" aria-label="Share">
       <path d="M10 3v9M7 6l3-3 3 3M5.5 9.5v6a1 1 0 0 0 1 1h7a1 1 0 0 0 1-1v-6" strokeLinecap="round" strokeLinejoin="round" />
     </svg>
+  );
+}
+
+/**
+ * The installed app has no browser toolbar, so there's no way back after
+ * opening a link. Show a back button there (only when installed, never on home).
+ */
+export function AppBackButton() {
+  const pathname = usePathname();
+  const router = useRouter();
+  const [installed, setInstalled] = useState(false);
+  useEffect(() => setInstalled(isStandalone()), []);
+  if (!installed || pathname === "/") return null;
+  return (
+    <button
+      type="button"
+      aria-label="Go back"
+      data-show=""
+      className="back-to-top app-back print:hidden"
+      onClick={() => (window.history.length > 1 ? router.back() : router.push("/"))}
+    >
+      <svg viewBox="0 0 20 20" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+        <path d="M12.5 4.5 7 10l5.5 5.5" />
+      </svg>
+    </button>
   );
 }
