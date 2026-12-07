@@ -114,7 +114,7 @@ export function parseAiReply(reply: string): { review: AiReview | null; findings
 
 export const aiEnabled = () => Boolean(process.env.ANTHROPIC_API_KEY);
 
-async function askClaude(user: string, system: string, maxTokens: number): Promise<string | null> {
+export async function askClaude(user: string, system: string, maxTokens: number): Promise<string | null> {
   const controller = new AbortController();
   const timeout = setTimeout(() => controller.abort(), 300_000);
   try {
