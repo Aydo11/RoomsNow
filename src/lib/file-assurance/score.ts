@@ -38,6 +38,8 @@ const PENALTY: Record<string, [AreaKey, number]> = {
   ai_no_outcomes: ["outcomes", 1],
   late_notes: ["honest", 2], bulk_same_day: ["honest", 2], shared_login: ["honest", 1], worker_not_named: ["honest", 1], unsigned: ["honest", 1], dates_out_of_order: ["honest", 1],
 };
+/** Which of the five areas a rule finding counts against. */
+export const areaOf = (code: string): AreaKey | undefined => PENALTY[code]?.[0];
 const HONEST_CAP: Record<string, number> = { backdated_after_request: 0, created_before_session: 0, ai_link: 0, other_resident: 0, late_notes: 2, bulk_same_day: 2 };
 
 const clamp = (n: unknown) => (typeof n === "number" && Number.isFinite(n) ? Math.max(0, Math.min(4, Math.round(n))) : null);

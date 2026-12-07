@@ -508,3 +508,12 @@ test("outcome steps put gaps and the highest risks first, with a concrete step a
   assert.equal(s[1].next, "Referral to CGL made");
   assert.match(s[2].proof, /referral confirmation/);
 });
+
+test("contact record counts sessions by week, gaps and same-day notes", async () => {
+  const { contactRecord } = await import("../src/lib/file-assurance/contact");
+  const log = (d: string, late: number, mode = "Face to Face") => ({ sessionAt: new Date(`${d}T10:00:00Z`), createdAt: new Date(Date.parse(`${d}T10:00:00Z`) + late * 86_400_000), type: "Support", mode, createdBy: "", assignedTo: null, details: "", file: "" });
+  const c = contactRecord([log("2026-11-02", 0), log("2026-11-04", 3, "Phone"), log("2026-11-23", 0)], new Date("2026-11-30T12:00:00Z"))!;
+  assert.deepEqual(c.weeks.map((w) => [w.start, w.f2f, w.other]), [["02/11", 1, 1], ["09/11", 0, 0], ["16/11", 0, 0], ["23/11", 1, 0], ["30/11", 0, 0]]);
+  assert.deepEqual([c.sessions, c.f2f, c.longestGap, c.gapFrom, c.sameDay, c.dated], [3, 2, 19, "04/11/2026", 2, 3]);
+  assert.equal(contactRecord([], new Date()), undefined);
+});

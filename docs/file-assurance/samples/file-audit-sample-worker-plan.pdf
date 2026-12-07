@@ -4,7 +4,7 @@
 << /Type /Catalog /Pages 2 0 R >>
 endobj
 2 0 obj
-<< /Type /Pages /Kids [7 0 R 9 0 R 11 0 R 13 0 R] /Count 4 >>
+<< /Type /Pages /Kids [7 0 R 9 0 R 11 0 R 13 0 R 15 0 R 17 0 R] /Count 6 >>
 endobj
 3 0 obj
 << /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>
@@ -554,14 +554,14 @@ BT /F1 9 Tf 0.09 0.12 0.18 rg 420.86 98.97 Td (score.) Tj ET
 0.73 0.78 0.87 RG 0.7 w 549.28 335.89 m 549.28 91.17 l S
 0.73 0.78 0.87 RG 0.7 w 46 335.89 m 549.28 335.89 l S
 0.73 0.78 0.87 RG 0.7 w 46 91.17 m 549.28 91.17 l S
-BT /F1 7.5 Tf 0.09 0.12 0.18 rg 278.46 28 Td (Page 1 of 4) Tj ET
+BT /F1 7.5 Tf 0.09 0.12 0.18 rg 278.46 28 Td (Page 1 of 6) Tj ET
 endstream
 endobj
 7 0 obj
 << /Type /Page /Parent 2 0 R /MediaBox [0 0 595.28 841.89] /Resources << /Font << /F1 3 0 R /F2 4 0 R /F3 5 0 R >> >> /Contents 6 0 R >>
 endobj
 8 0 obj
-<< /Length 31392 >>
+<< /Length 27831 >>
 stream
 BT /F1 8 Tf 0.29 0.33 0.41 rg 46 811.89 Td (SAMPLE HOUSING LTD \(EXAMPLE\)) Tj ET
 BT /F1 8 Tf 0.29 0.33 0.41 rg 456.38 811.89 Td (CONFIDENTIAL – STAFF) Tj ET
@@ -1004,803 +1004,1729 @@ BT /F2 9.5 Tf 0.71 0.14 0.09 rg 226.53 144.49 Td (council) Tj ET
 BT /F2 9.5 Tf 0.71 0.14 0.09 rg 262.43 144.49 Td (asked) Tj ET
 BT /F2 9.5 Tf 0.71 0.14 0.09 rg 292 144.49 Td (for) Tj ET
 BT /F2 9.5 Tf 0.71 0.14 0.09 rg 307.31 144.49 Td (them) Tj ET
-BT /F2 11 Tf 0.09 0.12 0.18 rg 46 124.59 Td (Outcomes plan – where A.B. is now, the target and the next step) Tj ET
-BT /F1 7 Tf 0.54 0.58 0.65 rg 204.05 110.59 Td (1) Tj ET
-BT /F1 7 Tf 0.54 0.58 0.65 rg 236.64 110.59 Td (2) Tj ET
-BT /F1 7 Tf 0.54 0.58 0.65 rg 269.23 110.59 Td (3) Tj ET
-BT /F1 7 Tf 0.54 0.58 0.65 rg 301.81 110.59 Td (4) Tj ET
-BT /F1 7 Tf 0.54 0.58 0.65 rg 334.4 110.59 Td (5) Tj ET
-BT /F1 7 Tf 0.54 0.58 0.65 rg 366.99 110.59 Td (6) Tj ET
-BT /F1 7 Tf 0.54 0.58 0.65 rg 399.57 110.59 Td (7) Tj ET
-BT /F1 7 Tf 0.54 0.58 0.65 rg 432.16 110.59 Td (8) Tj ET
-BT /F1 7 Tf 0.54 0.58 0.65 rg 464.75 110.59 Td (9) Tj ET
-BT /F1 7 Tf 0.54 0.58 0.65 rg 495.39 110.59 Td (10) Tj ET
-BT /F2 8.5 Tf 0.09 0.12 0.18 rg 46 96.59 Td (Money – rent arrears \(6\)) Tj ET
-0.86 0.91 0.96 RG 2.5 w 206 99.59 m 499.28 99.59 l S
-0.86 0.91 0.96 RG 0.6 w 206 97.09 m 206 102.09 l S
-0.86 0.91 0.96 RG 0.6 w 238.59 97.09 m 238.59 102.09 l S
-0.86 0.91 0.96 RG 0.6 w 271.17 97.09 m 271.17 102.09 l S
-0.86 0.91 0.96 RG 0.6 w 303.76 97.09 m 303.76 102.09 l S
-0.86 0.91 0.96 RG 0.6 w 336.35 97.09 m 336.35 102.09 l S
-0.86 0.91 0.96 RG 0.6 w 368.93 97.09 m 368.93 102.09 l S
-0.86 0.91 0.96 RG 0.6 w 401.52 97.09 m 401.52 102.09 l S
-0.86 0.91 0.96 RG 0.6 w 434.11 97.09 m 434.11 102.09 l S
-0.86 0.91 0.96 RG 0.6 w 466.69 97.09 m 466.69 102.09 l S
-0.86 0.91 0.96 RG 0.6 w 499.28 97.09 m 499.28 102.09 l S
-0.62 0.83 0.71 RG 2.5 w 238.59 99.59 m 336.35 99.59 l S
-0.18 0.62 0.42 rg 340.35 99.59 m 340.35 101.8 338.56 103.59 336.35 103.59 c 334.14 103.59 332.35 101.8 332.35 99.59 c 332.35 97.38 334.14 95.59 336.35 95.59 c 338.56 95.59 340.35 97.38 340.35 99.59 c f
-0.71 0.14 0.09 rg 242.59 99.59 m 242.59 101.8 240.8 103.59 238.59 103.59 c 236.38 103.59 234.59 101.8 234.59 99.59 c 234.59 97.38 236.38 95.59 238.59 95.59 c 240.8 95.59 242.59 97.38 242.59 99.59 c f
-BT /F2 8.5 Tf 0.29 0.33 0.41 rg 509.28 96.59 Td (2 to 5) Tj ET
-BT /F2 7.5 Tf 0.09 0.12 0.18 rg 206 85.59 Td (Next:) Tj ET
-BT /F1 7.5 Tf 0.09 0.12 0.18 rg 226.84 85.59 Td (Income) Tj ET
-BT /F1 7.5 Tf 0.09 0.12 0.18 rg 253.51 85.59 Td (check) Tj ET
-BT /F1 7.5 Tf 0.09 0.12 0.18 rg 275.19 85.59 Td (done) Tj ET
-BT /F1 7.5 Tf 0.09 0.12 0.18 rg 293.95 85.59 Td (and) Tj ET
-BT /F1 7.5 Tf 0.09 0.12 0.18 rg 308.55 85.59 Td (any) Tj ET
-BT /F1 7.5 Tf 0.09 0.12 0.18 rg 322.72 85.59 Td (missing) Tj ET
-BT /F1 7.5 Tf 0.09 0.12 0.18 rg 350.22 85.59 Td (benefit) Tj ET
-BT /F1 7.5 Tf 0.09 0.12 0.18 rg 374.82 85.59 Td (claimed) Tj ET
-BT /F1 7.5 Tf 0.09 0.12 0.18 rg 402.75 85.59 Td (together;) Tj ET
-BT /F1 7.5 Tf 0.09 0.12 0.18 rg 434.43 85.59 Td (a) Tj ET
-BT /F1 7.5 Tf 0.09 0.12 0.18 rg 440.69 85.59 Td (written) Tj ET
-BT /F1 7.5 Tf 0.09 0.12 0.18 rg 464.86 85.59 Td (budget) Tj ET
-BT /F1 7.5 Tf 0.09 0.12 0.18 rg 489.88 85.59 Td (agreed) Tj ET
-BT /F1 7.5 Tf 0.09 0.12 0.18 rg 515.31 85.59 Td (·) Tj ET
-BT /F2 7.5 Tf 0.09 0.12 0.18 rg 519.48 85.59 Td (Save:) Tj ET
-BT /F1 7.5 Tf 0.09 0.12 0.18 rg 206 76.09 Td (the) Tj ET
-BT /F1 7.5 Tf 0.09 0.12 0.18 rg 218.51 76.09 Td (claim) Tj ET
-BT /F1 7.5 Tf 0.09 0.12 0.18 rg 238.09 76.09 Td (reference) Tj ET
-BT /F1 7.5 Tf 0.09 0.12 0.18 rg 271.86 76.09 Td (and) Tj ET
-BT /F1 7.5 Tf 0.09 0.12 0.18 rg 286.45 76.09 Td (signed) Tj ET
-BT /F1 7.5 Tf 0.09 0.12 0.18 rg 310.63 76.09 Td (budget) Tj ET
-BT /F1 7.5 Tf 0.09 0.12 0.18 rg 335.65 76.09 Td (·) Tj ET
-BT /F2 7.5 Tf 0.09 0.12 0.18 rg 339.82 76.09 Td (By) Tj ET
-BT /F2 7.5 Tf 0.09 0.12 0.18 rg 351.49 76.09 Td (Thu) Tj ET
-BT /F2 7.5 Tf 0.09 0.12 0.18 rg 367.32 76.09 Td (10) Tj ET
-BT /F2 7.5 Tf 0.09 0.12 0.18 rg 377.75 76.09 Td (Dec) Tj ET
-BT /F1 7.5 Tf 0.09 0.12 0.18 rg 278.46 28 Td (Page 2 of 4) Tj ET
+BT /F1 7.5 Tf 0.09 0.12 0.18 rg 278.46 28 Td (Page 2 of 6) Tj ET
 endstream
 endobj
 9 0 obj
 << /Type /Page /Parent 2 0 R /MediaBox [0 0 595.28 841.89] /Resources << /Font << /F1 3 0 R /F2 4 0 R /F3 5 0 R >> >> /Contents 8 0 R >>
 endobj
 10 0 obj
-<< /Length 27743 >>
+<< /Length 30616 >>
 stream
 BT /F1 8 Tf 0.29 0.33 0.41 rg 46 811.89 Td (SAMPLE HOUSING LTD \(EXAMPLE\)) Tj ET
 BT /F1 8 Tf 0.29 0.33 0.41 rg 456.38 811.89 Td (CONFIDENTIAL – STAFF) Tj ET
 0.09 0.12 0.18 RG 0.6 w 46 804.89 m 549.28 804.89 l S
-BT /F2 8.5 Tf 0.09 0.12 0.18 rg 46 777.89 Td (Mental health – low mood \(7\)) Tj ET
-0.86 0.91 0.96 RG 2.5 w 206 780.89 m 499.28 780.89 l S
-0.86 0.91 0.96 RG 0.6 w 206 778.39 m 206 783.39 l S
-0.86 0.91 0.96 RG 0.6 w 238.59 778.39 m 238.59 783.39 l S
-0.86 0.91 0.96 RG 0.6 w 271.17 778.39 m 271.17 783.39 l S
-0.86 0.91 0.96 RG 0.6 w 303.76 778.39 m 303.76 783.39 l S
-0.86 0.91 0.96 RG 0.6 w 336.35 778.39 m 336.35 783.39 l S
-0.86 0.91 0.96 RG 0.6 w 368.93 778.39 m 368.93 783.39 l S
-0.86 0.91 0.96 RG 0.6 w 401.52 778.39 m 401.52 783.39 l S
-0.86 0.91 0.96 RG 0.6 w 434.11 778.39 m 434.11 783.39 l S
-0.86 0.91 0.96 RG 0.6 w 466.69 778.39 m 466.69 783.39 l S
-0.86 0.91 0.96 RG 0.6 w 499.28 778.39 m 499.28 783.39 l S
-0.62 0.83 0.71 RG 2.5 w 271.17 780.89 m 368.93 780.89 l S
-0.18 0.62 0.42 rg 372.93 780.89 m 372.93 783.1 371.14 784.89 368.93 784.89 c 366.72 784.89 364.93 783.1 364.93 780.89 c 364.93 778.68 366.72 776.89 368.93 776.89 c 371.14 776.89 372.93 778.68 372.93 780.89 c f
-0.71 0.14 0.09 rg 275.17 780.89 m 275.17 783.1 273.38 784.89 271.17 784.89 c 268.96 784.89 267.17 783.1 267.17 780.89 c 267.17 778.68 268.96 776.89 271.17 776.89 c 273.38 776.89 275.17 778.68 275.17 780.89 c f
-BT /F2 8.5 Tf 0.29 0.33 0.41 rg 509.28 777.89 Td (3 to 6) Tj ET
-BT /F2 7.5 Tf 0.09 0.12 0.18 rg 206 766.89 Td (Next:) Tj ET
-BT /F1 7.5 Tf 0.09 0.12 0.18 rg 226.84 766.89 Td (GP) Tj ET
-BT /F1 7.5 Tf 0.09 0.12 0.18 rg 239.76 766.89 Td (appointment) Tj ET
-BT /F1 7.5 Tf 0.09 0.12 0.18 rg 283.12 766.89 Td (booked) Tj ET
-BT /F1 7.5 Tf 0.09 0.12 0.18 rg 309.8 766.89 Td (or) Tj ET
-BT /F1 7.5 Tf 0.09 0.12 0.18 rg 318.55 766.89 Td (a) Tj ET
-BT /F1 7.5 Tf 0.09 0.12 0.18 rg 324.81 766.89 Td (talking) Tj ET
-BT /F1 7.5 Tf 0.09 0.12 0.18 rg 348.57 766.89 Td (therapies) Tj ET
-BT /F1 7.5 Tf 0.09 0.12 0.18 rg 381.5 766.89 Td (referral) Tj ET
-BT /F1 7.5 Tf 0.09 0.12 0.18 rg 407.34 766.89 Td (made) Tj ET
-BT /F1 7.5 Tf 0.09 0.12 0.18 rg 428.18 766.89 Td (together) Tj ET
-BT /F1 7.5 Tf 0.09 0.12 0.18 rg 457.78 766.89 Td (·) Tj ET
-BT /F2 7.5 Tf 0.09 0.12 0.18 rg 461.95 766.89 Td (Save:) Tj ET
-BT /F1 7.5 Tf 0.09 0.12 0.18 rg 484.05 766.89 Td (the) Tj ET
-BT /F1 7.5 Tf 0.09 0.12 0.18 rg 496.56 766.89 Td (appointment) Tj ET
-BT /F1 7.5 Tf 0.09 0.12 0.18 rg 206 757.39 Td (letter) Tj ET
-BT /F1 7.5 Tf 0.09 0.12 0.18 rg 224.76 757.39 Td (or) Tj ET
-BT /F1 7.5 Tf 0.09 0.12 0.18 rg 233.51 757.39 Td (referral) Tj ET
-BT /F1 7.5 Tf 0.09 0.12 0.18 rg 259.35 757.39 Td (confirmation) Tj ET
-BT /F1 7.5 Tf 0.09 0.12 0.18 rg 302.28 757.39 Td (·) Tj ET
-BT /F2 7.5 Tf 0.09 0.12 0.18 rg 306.45 757.39 Td (By) Tj ET
-BT /F2 7.5 Tf 0.09 0.12 0.18 rg 318.12 757.39 Td (Fri) Tj ET
-BT /F2 7.5 Tf 0.09 0.12 0.18 rg 329.79 757.39 Td (11) Tj ET
-BT /F2 7.5 Tf 0.09 0.12 0.18 rg 340.21 757.39 Td (Dec) Tj ET
-BT /F2 8.5 Tf 0.09 0.12 0.18 rg 46 736.89 Td (Physical health \(4\)) Tj ET
-0.86 0.91 0.96 RG 2.5 w 206 739.89 m 499.28 739.89 l S
-0.86 0.91 0.96 RG 0.6 w 206 737.39 m 206 742.39 l S
-0.86 0.91 0.96 RG 0.6 w 238.59 737.39 m 238.59 742.39 l S
-0.86 0.91 0.96 RG 0.6 w 271.17 737.39 m 271.17 742.39 l S
-0.86 0.91 0.96 RG 0.6 w 303.76 737.39 m 303.76 742.39 l S
-0.86 0.91 0.96 RG 0.6 w 336.35 737.39 m 336.35 742.39 l S
-0.86 0.91 0.96 RG 0.6 w 368.93 737.39 m 368.93 742.39 l S
-0.86 0.91 0.96 RG 0.6 w 401.52 737.39 m 401.52 742.39 l S
-0.86 0.91 0.96 RG 0.6 w 434.11 737.39 m 434.11 742.39 l S
-0.86 0.91 0.96 RG 0.6 w 466.69 737.39 m 466.69 742.39 l S
-0.86 0.91 0.96 RG 0.6 w 499.28 737.39 m 499.28 742.39 l S
-0.62 0.83 0.71 RG 2.5 w 368.93 739.89 m 434.11 739.89 l S
-0.18 0.62 0.42 rg 438.11 739.89 m 438.11 742.1 436.32 743.89 434.11 743.89 c 431.9 743.89 430.11 742.1 430.11 739.89 c 430.11 737.68 431.9 735.89 434.11 735.89 c 436.32 735.89 438.11 737.68 438.11 739.89 c f
-0.71 0.14 0.09 rg 372.93 739.89 m 372.93 742.1 371.14 743.89 368.93 743.89 c 366.72 743.89 364.93 742.1 364.93 739.89 c 364.93 737.68 366.72 735.89 368.93 735.89 c 371.14 735.89 372.93 737.68 372.93 739.89 c f
-BT /F2 8.5 Tf 0.29 0.33 0.41 rg 509.28 736.89 Td (6 to 8) Tj ET
-BT /F2 7.5 Tf 0.29 0.33 0.41 rg 206 725.89 Td (Next:) Tj ET
-BT /F1 7.5 Tf 0.29 0.33 0.41 rg 226.84 725.89 Td (Keep) Tj ET
-BT /F1 7.5 Tf 0.29 0.33 0.41 rg 246.43 725.89 Td (going) Tj ET
-BT /F1 7.5 Tf 0.29 0.33 0.41 rg 266.86 725.89 Td (and) Tj ET
-BT /F1 7.5 Tf 0.29 0.33 0.41 rg 281.46 725.89 Td (record) Tj ET
-BT /F1 7.5 Tf 0.29 0.33 0.41 rg 304.8 725.89 Td (the) Tj ET
-BT /F1 7.5 Tf 0.29 0.33 0.41 rg 317.31 725.89 Td (result,) Tj ET
-BT /F1 7.5 Tf 0.29 0.33 0.41 rg 339.81 725.89 Td (with) Tj ET
-BT /F1 7.5 Tf 0.29 0.33 0.41 rg 355.23 725.89 Td (the) Tj ET
-BT /F1 7.5 Tf 0.29 0.33 0.41 rg 367.74 725.89 Td (resident's) Tj ET
-BT /F1 7.5 Tf 0.29 0.33 0.41 rg 401.69 725.89 Td (own) Tj ET
-BT /F1 7.5 Tf 0.29 0.33 0.41 rg 417.53 725.89 Td (words,) Tj ET
-BT /F1 7.5 Tf 0.29 0.33 0.41 rg 441.7 725.89 Td (at) Tj ET
-BT /F1 7.5 Tf 0.29 0.33 0.41 rg 450.04 725.89 Td (the) Tj ET
-BT /F1 7.5 Tf 0.29 0.33 0.41 rg 462.55 725.89 Td (next) Tj ET
-BT /F1 7.5 Tf 0.29 0.33 0.41 rg 478.81 725.89 Td (review) Tj ET
-BT /F1 7.5 Tf 0.29 0.33 0.41 rg 502.56 725.89 Td (·) Tj ET
-BT /F2 7.5 Tf 0.29 0.33 0.41 rg 506.73 725.89 Td (Save:) Tj ET
-BT /F1 7.5 Tf 0.29 0.33 0.41 rg 528.83 725.89 Td (the) Tj ET
-BT /F1 7.5 Tf 0.29 0.33 0.41 rg 206 716.39 Td (surgery) Tj ET
-BT /F1 7.5 Tf 0.29 0.33 0.41 rg 233.09 716.39 Td (name) Tj ET
-BT /F1 7.5 Tf 0.29 0.33 0.41 rg 253.93 716.39 Td (and) Tj ET
-BT /F1 7.5 Tf 0.29 0.33 0.41 rg 268.53 716.39 Td (appointment) Tj ET
-BT /F1 7.5 Tf 0.29 0.33 0.41 rg 311.88 716.39 Td (date) Tj ET
-BT /F1 7.5 Tf 0.29 0.33 0.41 rg 328.56 716.39 Td (·) Tj ET
-BT /F2 7.5 Tf 0.29 0.33 0.41 rg 332.73 716.39 Td (By) Tj ET
-BT /F2 7.5 Tf 0.29 0.33 0.41 rg 344.4 716.39 Td (Thu) Tj ET
-BT /F2 7.5 Tf 0.29 0.33 0.41 rg 360.24 716.39 Td (17) Tj ET
-BT /F2 7.5 Tf 0.29 0.33 0.41 rg 370.66 716.39 Td (Dec) Tj ET
-BT /F2 11 Tf 0.09 0.12 0.18 rg 46 687.89 Td (Risk assessment vs support delivered) Tj ET
-0.9 0.93 0.96 rg 46 661.89 503.28 18 re f
-0.73 0.78 0.87 RG 0.6 w 46 679.89 m 549.28 679.89 l S
-BT /F2 8.5 Tf 0.09 0.12 0.18 rg 51 667.39 Td (Risk \(score\)) Tj ET
-BT /F2 8.5 Tf 0.09 0.12 0.18 rg 191 667.39 Td (What the notes show) Tj ET
-BT /F2 8.5 Tf 0.09 0.12 0.18 rg 494.28 667.39 Td (Link) Tj ET
-0.73 0.78 0.87 RG 0.6 w 46 679.89 m 46 661.89 l S
-0.73 0.78 0.87 RG 0.6 w 186 679.89 m 186 661.89 l S
-0.73 0.78 0.87 RG 0.6 w 489.28 679.89 m 489.28 661.89 l S
-0.73 0.78 0.87 RG 0.6 w 549.28 679.89 m 549.28 661.89 l S
-0.73 0.78 0.87 RG 0.6 w 46 661.89 m 549.28 661.89 l S
-0.99 0.94 0.84 rg 489.28 629.59 60 32.3 re f
-BT /F1 9 Tf 0.09 0.12 0.18 rg 51 647.32 Td (Mental) Tj ET
-BT /F1 9 Tf 0.09 0.12 0.18 rg 80.51 647.32 Td (health) Tj ET
-BT /F1 9 Tf 0.09 0.12 0.18 rg 107.53 647.32 Td (–) Tj ET
-BT /F1 9 Tf 0.09 0.12 0.18 rg 115.03 647.32 Td (low) Tj ET
-BT /F1 9 Tf 0.09 0.12 0.18 rg 131.04 647.32 Td (mood) Tj ET
-BT /F1 9 Tf 0.09 0.12 0.18 rg 156.05 647.32 Td (\(7\)) Tj ET
-BT /F1 9 Tf 0.09 0.12 0.18 rg 191 647.32 Td (Low) Tj ET
-BT /F1 9 Tf 0.09 0.12 0.18 rg 210.01 647.32 Td (mood) Tj ET
-BT /F1 9 Tf 0.09 0.12 0.18 rg 235.02 647.32 Td (recorded) Tj ET
-BT /F1 9 Tf 0.09 0.12 0.18 rg 273.04 647.32 Td (on) Tj ET
-BT /F1 9 Tf 0.09 0.12 0.18 rg 285.55 647.32 Td (12) Tj ET
-BT /F1 9 Tf 0.09 0.12 0.18 rg 298.06 647.32 Td (Oct.) Tj ET
-BT /F1 9 Tf 0.09 0.12 0.18 rg 317.06 647.32 Td (Mind) Tj ET
-BT /F1 9 Tf 0.09 0.12 0.18 rg 339.07 647.32 Td (signposted) Tj ET
-BT /F1 9 Tf 0.09 0.12 0.18 rg 385.09 647.32 Td (but) Tj ET
-BT /F1 9 Tf 0.09 0.12 0.18 rg 400.11 647.32 Td (no) Tj ET
-BT /F1 9 Tf 0.09 0.12 0.18 rg 412.62 647.32 Td (GP) Tj ET
-BT /F1 9 Tf 0.09 0.12 0.18 rg 428.12 647.32 Td (appointment) Tj ET
-BT /F1 9 Tf 0.09 0.12 0.18 rg 191 635.17 Td (or) Tj ET
-BT /F1 9 Tf 0.09 0.12 0.18 rg 201.5 635.17 Td (referral) Tj ET
-BT /F1 9 Tf 0.09 0.12 0.18 rg 232.51 635.17 Td (made.) Tj ET
-BT /F2 9 Tf 0.71 0.28 0.03 rg 494.28 647.32 Td (Partly) Tj ET
-0.73 0.78 0.87 RG 0.6 w 46 661.89 m 46 629.59 l S
-0.73 0.78 0.87 RG 0.6 w 186 661.89 m 186 629.59 l S
-0.73 0.78 0.87 RG 0.6 w 489.28 661.89 m 489.28 629.59 l S
-0.73 0.78 0.87 RG 0.6 w 549.28 661.89 m 549.28 629.59 l S
-0.73 0.78 0.87 RG 0.6 w 46 629.59 m 549.28 629.59 l S
-0.98 0.88 0.87 rg 489.28 597.29 60 32.3 re f
-BT /F1 9 Tf 0.09 0.12 0.18 rg 51 615.02 Td (Money) Tj ET
-BT /F1 9 Tf 0.09 0.12 0.18 rg 80.51 615.02 Td (–) Tj ET
-BT /F1 9 Tf 0.09 0.12 0.18 rg 88.02 615.02 Td (rent) Tj ET
-BT /F1 9 Tf 0.09 0.12 0.18 rg 106.03 615.02 Td (arrears) Tj ET
-BT /F1 9 Tf 0.09 0.12 0.18 rg 137.03 615.02 Td (\(6\)) Tj ET
-BT /F1 9 Tf 0.09 0.12 0.18 rg 191 615.02 Td (Arrears) Tj ET
-BT /F1 9 Tf 0.09 0.12 0.18 rg 223 615.02 Td (mentioned) Tj ET
-BT /F1 9 Tf 0.09 0.12 0.18 rg 267.53 615.02 Td (in) Tj ET
-BT /F1 9 Tf 0.09 0.12 0.18 rg 277.03 615.02 Td (three) Tj ET
-BT /F1 9 Tf 0.09 0.12 0.18 rg 300.04 615.02 Td (notes.) Tj ET
-BT /F1 9 Tf 0.09 0.12 0.18 rg 327.06 615.02 Td (No) Tj ET
-BT /F1 9 Tf 0.09 0.12 0.18 rg 341.07 615.02 Td (budget) Tj ET
-BT /F1 9 Tf 0.09 0.12 0.18 rg 371.09 615.02 Td (written) Tj ET
-BT /F1 9 Tf 0.09 0.12 0.18 rg 400.1 615.02 Td (and) Tj ET
-BT /F1 9 Tf 0.09 0.12 0.18 rg 417.61 615.02 Td (no) Tj ET
-BT /F1 9 Tf 0.09 0.12 0.18 rg 430.12 615.02 Td (benefits) Tj ET
-BT /F1 9 Tf 0.09 0.12 0.18 rg 191 602.87 Td (check.) Tj ET
-BT /F2 9 Tf 0.71 0.14 0.09 rg 494.28 615.02 Td (GAP) Tj ET
-0.73 0.78 0.87 RG 0.6 w 46 629.59 m 46 597.29 l S
-0.73 0.78 0.87 RG 0.6 w 186 629.59 m 186 597.29 l S
-0.73 0.78 0.87 RG 0.6 w 489.28 629.59 m 489.28 597.29 l S
-0.73 0.78 0.87 RG 0.6 w 549.28 629.59 m 549.28 597.29 l S
-0.73 0.78 0.87 RG 0.6 w 46 597.29 m 549.28 597.29 l S
-0.86 0.95 0.9 rg 489.28 577.14 60 20.15 re f
-BT /F1 9 Tf 0.09 0.12 0.18 rg 51 582.72 Td (Physical) Tj ET
-BT /F1 9 Tf 0.09 0.12 0.18 rg 87.01 582.72 Td (health) Tj ET
-BT /F1 9 Tf 0.09 0.12 0.18 rg 114.03 582.72 Td (\(4\)) Tj ET
-BT /F1 9 Tf 0.09 0.12 0.18 rg 191 582.72 Td (Registered) Tj ET
-BT /F1 9 Tf 0.09 0.12 0.18 rg 237.02 582.72 Td (with) Tj ET
-BT /F1 9 Tf 0.09 0.12 0.18 rg 255.52 582.72 Td (a) Tj ET
-BT /F1 9 Tf 0.09 0.12 0.18 rg 263.03 582.72 Td (GP) Tj ET
-BT /F1 9 Tf 0.09 0.12 0.18 rg 278.53 582.72 Td (on) Tj ET
-BT /F1 9 Tf 0.09 0.12 0.18 rg 291.04 582.72 Td (19) Tj ET
-BT /F1 9 Tf 0.09 0.12 0.18 rg 303.55 582.72 Td (Aug;) Tj ET
-BT /F1 9 Tf 0.09 0.12 0.18 rg 324.57 582.72 Td (surgery) Tj ET
-BT /F1 9 Tf 0.09 0.12 0.18 rg 357.08 582.72 Td (named) Tj ET
-BT /F1 9 Tf 0.09 0.12 0.18 rg 387.09 582.72 Td (in) Tj ET
-BT /F1 9 Tf 0.09 0.12 0.18 rg 396.6 582.72 Td (the) Tj ET
-BT /F1 9 Tf 0.09 0.12 0.18 rg 411.61 582.72 Td (note.) Tj ET
-BT /F2 9 Tf 0.18 0.62 0.42 rg 494.28 582.72 Td (Linked) Tj ET
-0.73 0.78 0.87 RG 0.6 w 46 597.29 m 46 577.14 l S
-0.73 0.78 0.87 RG 0.6 w 186 597.29 m 186 577.14 l S
-0.73 0.78 0.87 RG 0.6 w 489.28 597.29 m 489.28 577.14 l S
-0.73 0.78 0.87 RG 0.6 w 549.28 597.29 m 549.28 577.14 l S
-0.73 0.78 0.87 RG 0.6 w 46 577.14 m 549.28 577.14 l S
-BT /F1 9.5 Tf 0.09 0.12 0.18 rg 46 559.74 Td (Records:) Tj ET
-BT /F1 9.5 Tf 0.09 0.12 0.18 rg 86.65 559.74 Td (Six) Tj ET
-BT /F1 9.5 Tf 0.09 0.12 0.18 rg 102.49 559.74 Td (Sep–Oct) Tj ET
-BT /F1 9.5 Tf 0.09 0.12 0.18 rg 142.09 559.74 Td (notes) Tj ET
-BT /F1 9.5 Tf 0.09 0.12 0.18 rg 167.97 559.74 Td (were) Tj ET
-BT /F1 9.5 Tf 0.09 0.12 0.18 rg 191.2 559.74 Td (created) Tj ET
-BT /F1 9.5 Tf 0.09 0.12 0.18 rg 225.52 559.74 Td (on) Tj ET
-BT /F1 9.5 Tf 0.09 0.12 0.18 rg 238.73 559.74 Td (20–21) Tj ET
-BT /F1 9.5 Tf 0.09 0.12 0.18 rg 267.78 559.74 Td (Nov,) Tj ET
-BT /F1 9.5 Tf 0.09 0.12 0.18 rg 289.95 559.74 Td (five) Tj ET
-BT /F1 9.5 Tf 0.09 0.12 0.18 rg 307.37 559.74 Td (of) Tj ET
-BT /F1 9.5 Tf 0.09 0.12 0.18 rg 317.94 559.74 Td (them) Tj ET
-BT /F1 9.5 Tf 0.09 0.12 0.18 rg 341.7 559.74 Td (between) Tj ET
-BT /F1 9.5 Tf 0.09 0.12 0.18 rg 380.25 559.74 Td (09:10) Tj ET
-BT /F1 9.5 Tf 0.09 0.12 0.18 rg 406.66 559.74 Td (and) Tj ET
-BT /F1 9.5 Tf 0.09 0.12 0.18 rg 425.15 559.74 Td (10:02) Tj ET
-BT /F1 9.5 Tf 0.09 0.12 0.18 rg 451.56 559.74 Td (on) Tj ET
-BT /F1 9.5 Tf 0.09 0.12 0.18 rg 464.76 559.74 Td (21) Tj ET
-BT /F1 9.5 Tf 0.09 0.12 0.18 rg 477.97 559.74 Td (Nov,) Tj ET
-BT /F1 9.5 Tf 0.09 0.12 0.18 rg 500.14 559.74 Td (after) Tj ET
-BT /F1 9.5 Tf 0.09 0.12 0.18 rg 521.79 559.74 Td (the) Tj ET
-BT /F1 9.5 Tf 0.09 0.12 0.18 rg 46 546.44 Td (request.) Tj ET
-BT /F1 9.5 Tf 0.09 0.12 0.18 rg 82.96 546.44 Td (Nothing) Tj ET
-BT /F1 9.5 Tf 0.09 0.12 0.18 rg 118.34 546.44 Td (is) Tj ET
-BT /F1 9.5 Tf 0.09 0.12 0.18 rg 127.84 546.44 Td (signed.) Tj ET
-0.96 0.97 0.98 rg 46 478.54 503.28 58 re f
-0.71 0.14 0.09 rg 46 478.54 4 58 re f
-BT /F2 10 Tf 0.71 0.14 0.09 rg 60 520.54 Td (Conclusion) Tj ET
-BT /F1 10 Tf 0.09 0.12 0.18 rg 60 504.54 Td (Contact happened, but the highest risks have no result and the council will see notes created after it asked) Tj ET
-BT /F1 10 Tf 0.09 0.12 0.18 rg 60 490.54 Td (for them.) Tj ET
-BT /F2 11 Tf 0.09 0.12 0.18 rg 46 458.54 Td (This file is ready to send when:) Tj ET
-BT /F1 9.5 Tf 0.09 0.12 0.18 rg 54 443.14 Td ([) Tj ET
-BT /F1 9.5 Tf 0.09 0.12 0.18 rg 59.28 443.14 Td (]) Tj ET
-BT /F1 9.5 Tf 0.09 0.12 0.18 rg 64.56 443.14 Td (Mental) Tj ET
-BT /F1 9.5 Tf 0.09 0.12 0.18 rg 95.71 443.14 Td (health) Tj ET
-BT /F1 9.5 Tf 0.09 0.12 0.18 rg 124.23 443.14 Td (–) Tj ET
-BT /F1 9.5 Tf 0.09 0.12 0.18 rg 132.16 443.14 Td (low) Tj ET
-BT /F1 9.5 Tf 0.09 0.12 0.18 rg 149.05 443.14 Td (mood) Tj ET
-BT /F1 9.5 Tf 0.09 0.12 0.18 rg 175.45 443.14 Td (\(7\)) Tj ET
-BT /F1 9.5 Tf 0.09 0.12 0.18 rg 189.7 443.14 Td (–) Tj ET
-BT /F1 9.5 Tf 0.09 0.12 0.18 rg 197.62 443.14 Td (a) Tj ET
-BT /F1 9.5 Tf 0.09 0.12 0.18 rg 205.54 443.14 Td (dated) Tj ET
-BT /F1 9.5 Tf 0.09 0.12 0.18 rg 231.95 443.14 Td (note) Tj ET
-BT /F1 9.5 Tf 0.09 0.12 0.18 rg 253.08 443.14 Td (showing) Tj ET
-BT /F1 9.5 Tf 0.09 0.12 0.18 rg 290.57 443.14 Td (what) Tj ET
-BT /F1 9.5 Tf 0.09 0.12 0.18 rg 313.27 443.14 Td (was) Tj ET
-BT /F1 9.5 Tf 0.09 0.12 0.18 rg 332.81 443.14 Td (done) Tj ET
-BT /F1 9.5 Tf 0.09 0.12 0.18 rg 356.58 443.14 Td (and) Tj ET
-BT /F1 9.5 Tf 0.09 0.12 0.18 rg 375.06 443.14 Td (the) Tj ET
-BT /F1 9.5 Tf 0.09 0.12 0.18 rg 390.91 443.14 Td (result) Tj ET
-BT /F1 9.5 Tf 0.09 0.12 0.18 rg 416.78 443.14 Td (\(name,) Tj ET
-BT /F1 9.5 Tf 0.09 0.12 0.18 rg 448.98 443.14 Td (date,) Tj ET
-BT /F1 9.5 Tf 0.09 0.12 0.18 rg 472.75 443.14 Td (reference\)) Tj ET
-BT /F1 9.5 Tf 0.09 0.12 0.18 rg 54 427.84 Td ([) Tj ET
-BT /F1 9.5 Tf 0.09 0.12 0.18 rg 59.28 427.84 Td (]) Tj ET
-BT /F1 9.5 Tf 0.09 0.12 0.18 rg 64.56 427.84 Td (Money) Tj ET
-BT /F1 9.5 Tf 0.09 0.12 0.18 rg 95.71 427.84 Td (–) Tj ET
-BT /F1 9.5 Tf 0.09 0.12 0.18 rg 103.64 427.84 Td (rent) Tj ET
-BT /F1 9.5 Tf 0.09 0.12 0.18 rg 122.65 427.84 Td (arrears) Tj ET
-BT /F1 9.5 Tf 0.09 0.12 0.18 rg 155.37 427.84 Td (\(6\)) Tj ET
-BT /F1 9.5 Tf 0.09 0.12 0.18 rg 169.62 427.84 Td (–) Tj ET
-BT /F1 9.5 Tf 0.09 0.12 0.18 rg 177.55 427.84 Td (a) Tj ET
-BT /F1 9.5 Tf 0.09 0.12 0.18 rg 185.47 427.84 Td (dated) Tj ET
-BT /F1 9.5 Tf 0.09 0.12 0.18 rg 211.88 427.84 Td (note) Tj ET
-BT /F1 9.5 Tf 0.09 0.12 0.18 rg 233.01 427.84 Td (showing) Tj ET
-BT /F1 9.5 Tf 0.09 0.12 0.18 rg 270.5 427.84 Td (what) Tj ET
-BT /F1 9.5 Tf 0.09 0.12 0.18 rg 293.2 427.84 Td (was) Tj ET
-BT /F1 9.5 Tf 0.09 0.12 0.18 rg 312.73 427.84 Td (done) Tj ET
-BT /F1 9.5 Tf 0.09 0.12 0.18 rg 336.5 427.84 Td (and) Tj ET
-BT /F1 9.5 Tf 0.09 0.12 0.18 rg 354.99 427.84 Td (the) Tj ET
-BT /F1 9.5 Tf 0.09 0.12 0.18 rg 370.83 427.84 Td (result) Tj ET
-BT /F1 9.5 Tf 0.09 0.12 0.18 rg 396.7 427.84 Td (\(name,) Tj ET
-BT /F1 9.5 Tf 0.09 0.12 0.18 rg 428.91 427.84 Td (date,) Tj ET
-BT /F1 9.5 Tf 0.09 0.12 0.18 rg 452.68 427.84 Td (reference\)) Tj ET
-BT /F1 9.5 Tf 0.09 0.12 0.18 rg 54 412.54 Td ([) Tj ET
-BT /F1 9.5 Tf 0.09 0.12 0.18 rg 59.28 412.54 Td (]) Tj ET
-BT /F1 9.5 Tf 0.09 0.12 0.18 rg 64.56 412.54 Td (Physical) Tj ET
-BT /F1 9.5 Tf 0.09 0.12 0.18 rg 102.57 412.54 Td (health) Tj ET
-BT /F1 9.5 Tf 0.09 0.12 0.18 rg 131.09 412.54 Td (–) Tj ET
-BT /F1 9.5 Tf 0.09 0.12 0.18 rg 139.02 412.54 Td (keep) Tj ET
-BT /F1 9.5 Tf 0.09 0.12 0.18 rg 162.25 412.54 Td (the) Tj ET
-BT /F1 9.5 Tf 0.09 0.12 0.18 rg 178.1 412.54 Td (proof) Tj ET
-BT /F1 9.5 Tf 0.09 0.12 0.18 rg 202.39 412.54 Td (\(letter,) Tj ET
-BT /F1 9.5 Tf 0.09 0.12 0.18 rg 231.95 412.54 Td (screenshot) Tj ET
-BT /F1 9.5 Tf 0.09 0.12 0.18 rg 281.06 412.54 Td (or) Tj ET
-BT /F1 9.5 Tf 0.09 0.12 0.18 rg 292.15 412.54 Td (reference\)) Tj ET
-BT /F1 9.5 Tf 0.09 0.12 0.18 rg 338.08 412.54 Td (in) Tj ET
-BT /F1 9.5 Tf 0.09 0.12 0.18 rg 348.11 412.54 Td (the) Tj ET
-BT /F1 9.5 Tf 0.09 0.12 0.18 rg 363.96 412.54 Td (file) Tj ET
-BT /F1 9.5 Tf 0.09 0.12 0.18 rg 54 397.24 Td ([) Tj ET
-BT /F1 9.5 Tf 0.09 0.12 0.18 rg 59.28 397.24 Td (]) Tj ET
-BT /F1 9.5 Tf 0.09 0.12 0.18 rg 64.56 397.24 Td (Risk) Tj ET
-BT /F1 9.5 Tf 0.09 0.12 0.18 rg 85.67 397.24 Td (assessment) Tj ET
-BT /F1 9.5 Tf 0.09 0.12 0.18 rg 139 397.24 Td (–) Tj ET
-BT /F1 9.5 Tf 0.09 0.12 0.18 rg 146.92 397.24 Td (every) Tj ET
-BT /F1 9.5 Tf 0.09 0.12 0.18 rg 172.79 397.24 Td (risk) Tj ET
-BT /F1 9.5 Tf 0.09 0.12 0.18 rg 190.2 397.24 Td (scored) Tj ET
-BT /F1 9.5 Tf 0.09 0.12 0.18 rg 221.35 397.24 Td (and) Tj ET
-BT /F1 9.5 Tf 0.09 0.12 0.18 rg 239.84 397.24 Td (described,) Tj ET
-BT /F1 9.5 Tf 0.09 0.12 0.18 rg 286.3 397.24 Td (a) Tj ET
-BT /F1 9.5 Tf 0.09 0.12 0.18 rg 294.23 397.24 Td (specific) Tj ET
-BT /F1 9.5 Tf 0.09 0.12 0.18 rg 328.54 397.24 Td (plan) Tj ET
-BT /F1 9.5 Tf 0.09 0.12 0.18 rg 349.14 397.24 Td (for) Tj ET
-BT /F1 9.5 Tf 0.09 0.12 0.18 rg 362.86 397.24 Td (every) Tj ET
-BT /F1 9.5 Tf 0.09 0.12 0.18 rg 388.73 397.24 Td (5+,) Tj ET
-BT /F1 9.5 Tf 0.09 0.12 0.18 rg 404.84 397.24 Td (signed) Tj ET
-BT /F1 9.5 Tf 0.09 0.12 0.18 rg 435.47 397.24 Td (and) Tj ET
-BT /F1 9.5 Tf 0.09 0.12 0.18 rg 453.96 397.24 Td (dated) Tj ET
-BT /F1 9.5 Tf 0.09 0.12 0.18 rg 480.37 397.24 Td (with) Tj ET
-BT /F1 9.5 Tf 0.09 0.12 0.18 rg 499.9 397.24 Td (the) Tj ET
-BT /F1 9.5 Tf 0.09 0.12 0.18 rg 54 383.94 Td (resident) Tj ET
-BT /F1 9.5 Tf 0.09 0.12 0.18 rg 54 368.64 Td ([) Tj ET
-BT /F1 9.5 Tf 0.09 0.12 0.18 rg 59.28 368.64 Td (]) Tj ET
-BT /F1 9.5 Tf 0.09 0.12 0.18 rg 64.56 368.64 Td (Late) Tj ET
-BT /F1 9.5 Tf 0.09 0.12 0.18 rg 85.69 368.64 Td (entries) Tj ET
-BT /F1 9.5 Tf 0.09 0.12 0.18 rg 116.84 368.64 Td (–) Tj ET
-BT /F1 9.5 Tf 0.09 0.12 0.18 rg 124.77 368.64 Td (anything) Tj ET
-BT /F1 9.5 Tf 0.09 0.12 0.18 rg 163.32 368.64 Td (added) Tj ET
-BT /F1 9.5 Tf 0.09 0.12 0.18 rg 192.37 368.64 Td (now) Tj ET
-BT /F1 9.5 Tf 0.09 0.12 0.18 rg 212.43 368.64 Td (is) Tj ET
-BT /F1 9.5 Tf 0.09 0.12 0.18 rg 221.93 368.64 Td (headed) Tj ET
-BT /F1 9.5 Tf 0.09 0.12 0.18 rg 256.26 368.64 Td (LATE) Tj ET
-BT /F1 9.5 Tf 0.09 0.12 0.18 rg 282.67 368.64 Td (ENTRY) Tj ET
-BT /F1 9.5 Tf 0.09 0.12 0.18 rg 317.5 368.64 Td (with) Tj ET
-BT /F1 9.5 Tf 0.09 0.12 0.18 rg 337.03 368.64 Td (today's) Tj ET
-BT /F1 9.5 Tf 0.09 0.12 0.18 rg 369.48 368.64 Td (date,) Tj ET
-BT /F1 9.5 Tf 0.09 0.12 0.18 rg 393.25 368.64 Td (your) Tj ET
-BT /F1 9.5 Tf 0.09 0.12 0.18 rg 414.36 368.64 Td (name) Tj ET
-BT /F1 9.5 Tf 0.09 0.12 0.18 rg 440.76 368.64 Td (and) Tj ET
-BT /F1 9.5 Tf 0.09 0.12 0.18 rg 459.25 368.64 Td (the) Tj ET
-BT /F1 9.5 Tf 0.09 0.12 0.18 rg 475.1 368.64 Td (reason) Tj ET
-BT /F1 9.5 Tf 0.09 0.12 0.18 rg 54 353.34 Td ([) Tj ET
-BT /F1 9.5 Tf 0.09 0.12 0.18 rg 59.28 353.34 Td (]) Tj ET
-BT /F1 9.5 Tf 0.09 0.12 0.18 rg 64.56 353.34 Td (Signed) Tj ET
-BT /F1 9.5 Tf 0.09 0.12 0.18 rg 96.78 353.34 Td (off) Tj ET
-BT /F1 9.5 Tf 0.09 0.12 0.18 rg 109.98 353.34 Td (–) Tj ET
-BT /F1 9.5 Tf 0.09 0.12 0.18 rg 117.91 353.34 Td (your) Tj ET
-BT /F1 9.5 Tf 0.09 0.12 0.18 rg 139.03 353.34 Td (manager) Tj ET
-BT /F1 9.5 Tf 0.09 0.12 0.18 rg 179.15 353.34 Td (has) Tj ET
-BT /F1 9.5 Tf 0.09 0.12 0.18 rg 197.11 353.34 Td (checked) Tj ET
-BT /F1 9.5 Tf 0.09 0.12 0.18 rg 235.13 353.34 Td (the) Tj ET
-BT /F1 9.5 Tf 0.09 0.12 0.18 rg 250.97 353.34 Td (file) Tj ET
-BT /F1 9.5 Tf 0.09 0.12 0.18 rg 265.76 353.34 Td (on) Tj ET
-BT /F1 9.5 Tf 0.09 0.12 0.18 rg 278.96 353.34 Td (Mon) Tj ET
-BT /F1 9.5 Tf 0.09 0.12 0.18 rg 300.08 353.34 Td (21) Tj ET
-BT /F1 9.5 Tf 0.09 0.12 0.18 rg 313.28 353.34 Td (Dec) Tj ET
-0.96 0.97 0.98 rg 46 317.44 503.28 22 re f
-0.71 0.28 0.03 rg 46 317.44 4 22 re f
-BT /F2 11 Tf 0.09 0.12 0.18 rg 58 324.44 Td (C.D. · AMBER · 14/20 · Sam Taylor · from 18/06/2026 · 22 notes) Tj ET
-1 1 1 rg 0.86 0.91 0.96 RG 0.8 w 46 265.44 503.28 46 re B
-BT /F1 7.5 Tf 0.29 0.33 0.41 rg 63.77 298.44 Td (Risk assessed) Tj ET
-BT /F2 14 Tf 0.09 0.12 0.18 rg 78.21 279.44 Td (4/4) Tj ET
-0.86 0.91 0.96 RG 0.8 w 129.88 271.44 m 129.88 305.44 l S
-BT /F1 7.5 Tf 0.29 0.33 0.41 rg 146.19 298.44 Td (Person-centred) Tj ET
-BT /F2 14 Tf 0.09 0.12 0.18 rg 162.09 279.44 Td (2/4) Tj ET
-0.86 0.91 0.96 RG 0.8 w 213.76 271.44 m 213.76 305.44 l S
-BT /F1 7.5 Tf 0.29 0.33 0.41 rg 226.31 298.44 Td (Support delivered) Tj ET
-BT /F2 14 Tf 0.09 0.12 0.18 rg 245.97 279.44 Td (4/4) Tj ET
-0.86 0.91 0.96 RG 0.8 w 297.64 271.44 m 297.64 305.44 l S
-BT /F1 7.5 Tf 0.29 0.33 0.41 rg 312.9 298.44 Td (Outcome-based) Tj ET
-BT /F2 14 Tf 0.09 0.12 0.18 rg 329.85 279.44 Td (2/4) Tj ET
-0.86 0.91 0.96 RG 0.8 w 381.52 271.44 m 381.52 305.44 l S
-BT /F1 7.5 Tf 0.29 0.33 0.41 rg 398.04 298.44 Td (Honest records) Tj ET
-BT /F2 14 Tf 0.09 0.12 0.18 rg 413.73 279.44 Td (2/4) Tj ET
-0.99 0.94 0.84 rg 465.4 265.44 83.88 46 re f
-BT /F1 7.5 Tf 0.29 0.33 0.41 rg 499 299.44 Td (Total) Tj ET
-BT /F2 14 Tf 0.71 0.28 0.03 rg 489.83 283.44 Td (14/20) Tj ET
-BT /F2 8 Tf 0.71 0.28 0.03 rg 492.68 271.44 Td (AMBER) Tj ET
-BT /F1 8 Tf 0.54 0.58 0.65 rg 46 251.84 Td (Scores) Tj ET
-BT /F1 8 Tf 0.54 0.58 0.65 rg 73.12 251.84 Td (estimated) Tj ET
-BT /F1 8 Tf 0.54 0.58 0.65 rg 110.02 251.84 Td (from) Tj ET
-BT /F1 8 Tf 0.54 0.58 0.65 rg 128.25 251.84 Td (the) Tj ET
-BT /F1 8 Tf 0.54 0.58 0.65 rg 141.59 251.84 Td (automatic) Tj ET
-BT /F1 8 Tf 0.54 0.58 0.65 rg 178.5 251.84 Td (checks.) Tj ET
-BT /F1 8 Tf 0.54 0.58 0.65 rg 207.84 251.84 Td (An) Tj ET
-BT /F1 8 Tf 0.54 0.58 0.65 rg 219.85 251.84 Td (AI) Tj ET
-BT /F1 8 Tf 0.54 0.58 0.65 rg 229.63 251.84 Td (read) Tj ET
-BT /F1 8 Tf 0.54 0.58 0.65 rg 247.86 251.84 Td (\(Mild) Tj ET
-BT /F1 8 Tf 0.54 0.58 0.65 rg 267.42 251.84 Td (or) Tj ET
-BT /F1 8 Tf 0.54 0.58 0.65 rg 276.75 251.84 Td (Intense) Tj ET
-BT /F1 8 Tf 0.54 0.58 0.65 rg 305.22 251.84 Td (audit\)) Tj ET
-BT /F1 8 Tf 0.54 0.58 0.65 rg 327.45 251.84 Td (scores) Tj ET
-BT /F1 8 Tf 0.54 0.58 0.65 rg 353.23 251.84 Td (every) Tj ET
-BT /F1 8 Tf 0.54 0.58 0.65 rg 375.02 251.84 Td (area) Tj ET
-BT /F1 8 Tf 0.54 0.58 0.65 rg 393.25 251.84 Td (from) Tj ET
-BT /F1 8 Tf 0.54 0.58 0.65 rg 411.47 251.84 Td (the) Tj ET
-BT /F1 8 Tf 0.54 0.58 0.65 rg 424.82 251.84 Td (notes) Tj ET
-BT /F1 8 Tf 0.54 0.58 0.65 rg 446.61 251.84 Td (themselves.) Tj ET
-BT /F2 11 Tf 0.09 0.12 0.18 rg 46 232.24 Td (What we found) Tj ET
-0.9 0.93 0.96 rg 46 206.24 503.28 18 re f
-0.73 0.78 0.87 RG 0.6 w 46 224.24 m 549.28 224.24 l S
-BT /F2 8.5 Tf 0.09 0.12 0.18 rg 51 211.74 Td (#) Tj ET
-BT /F2 8.5 Tf 0.09 0.12 0.18 rg 73 211.74 Td (Severity) Tj ET
-BT /F2 8.5 Tf 0.09 0.12 0.18 rg 131 211.74 Td (Finding) Tj ET
-0.73 0.78 0.87 RG 0.6 w 46 224.24 m 46 206.24 l S
-0.73 0.78 0.87 RG 0.6 w 68 224.24 m 68 206.24 l S
-0.73 0.78 0.87 RG 0.6 w 126 224.24 m 126 206.24 l S
-0.73 0.78 0.87 RG 0.6 w 549.28 224.24 m 549.28 206.24 l S
-0.73 0.78 0.87 RG 0.6 w 46 206.24 m 549.28 206.24 l S
-BT /F1 9 Tf 0.09 0.12 0.18 rg 51 191.67 Td (1) Tj ET
-BT /F2 9 Tf 0.71 0.28 0.03 rg 73 191.67 Td (High) Tj ET
-BT /F1 9 Tf 0.09 0.12 0.18 rg 131 191.67 Td (Notes) Tj ET
-BT /F1 9 Tf 0.09 0.12 0.18 rg 157.01 191.67 Td (entered) Tj ET
-BT /F1 9 Tf 0.09 0.12 0.18 rg 190.03 191.67 Td (more) Tj ET
-BT /F1 9 Tf 0.09 0.12 0.18 rg 213.04 191.67 Td (than) Tj ET
-BT /F1 9 Tf 0.09 0.12 0.18 rg 233.05 191.67 Td (7) Tj ET
-BT /F1 9 Tf 0.09 0.12 0.18 rg 240.56 191.67 Td (days) Tj ET
-BT /F1 9 Tf 0.09 0.12 0.18 rg 262.07 191.67 Td (late.) Tj ET
-BT /F1 9 Tf 0.09 0.12 0.18 rg 281.58 191.67 Td (5) Tj ET
-BT /F1 9 Tf 0.09 0.12 0.18 rg 289.09 191.67 Td (of) Tj ET
-BT /F1 9 Tf 0.09 0.12 0.18 rg 299.09 191.67 Td (22) Tj ET
-BT /F1 9 Tf 0.09 0.12 0.18 rg 311.6 191.67 Td (notes) Tj ET
-BT /F1 9 Tf 0.09 0.12 0.18 rg 336.12 191.67 Td (were) Tj ET
-BT /F1 9 Tf 0.09 0.12 0.18 rg 358.12 191.67 Td (entered) Tj ET
-BT /F1 9 Tf 0.09 0.12 0.18 rg 391.15 191.67 Td (more) Tj ET
-BT /F1 9 Tf 0.09 0.12 0.18 rg 414.15 191.67 Td (than) Tj ET
-BT /F1 9 Tf 0.09 0.12 0.18 rg 434.17 191.67 Td (7) Tj ET
-BT /F1 9 Tf 0.09 0.12 0.18 rg 441.67 191.67 Td (days) Tj ET
-BT /F1 9 Tf 0.09 0.12 0.18 rg 463.18 191.67 Td (after) Tj ET
-BT /F1 9 Tf 0.09 0.12 0.18 rg 483.69 191.67 Td (the) Tj ET
-BT /F1 9 Tf 0.09 0.12 0.18 rg 498.7 191.67 Td (session.) Tj ET
-BT /F1 9 Tf 0.09 0.12 0.18 rg 131 179.52 Td (The) Tj ET
-BT /F1 9 Tf 0.09 0.12 0.18 rg 149.01 179.52 Td (latest) Tj ET
-BT /F1 9 Tf 0.09 0.12 0.18 rg 173.02 179.52 Td (was) Tj ET
-BT /F1 9 Tf 0.09 0.12 0.18 rg 191.53 179.52 Td (19) Tj ET
-BT /F1 9 Tf 0.09 0.12 0.18 rg 204.04 179.52 Td (days) Tj ET
-BT /F1 9 Tf 0.09 0.12 0.18 rg 225.55 179.52 Td (after.) Tj ET
-0.73 0.78 0.87 RG 0.6 w 46 206.24 m 46 173.94 l S
-0.73 0.78 0.87 RG 0.6 w 68 206.24 m 68 173.94 l S
-0.73 0.78 0.87 RG 0.6 w 126 206.24 m 126 173.94 l S
-0.73 0.78 0.87 RG 0.6 w 549.28 206.24 m 549.28 173.94 l S
-0.73 0.78 0.87 RG 0.6 w 46 173.94 m 549.28 173.94 l S
-BT /F1 9 Tf 0.09 0.12 0.18 rg 51 159.37 Td (2) Tj ET
-BT /F2 9 Tf 0.09 0.4 0.67 rg 73 159.37 Td (Medium) Tj ET
-BT /F1 9 Tf 0.09 0.12 0.18 rg 131 159.37 Td (Notes) Tj ET
-BT /F1 9 Tf 0.09 0.12 0.18 rg 157.01 159.37 Td (under) Tj ET
-BT /F1 9 Tf 0.09 0.12 0.18 rg 182.53 159.37 Td (25) Tj ET
-BT /F1 9 Tf 0.09 0.12 0.18 rg 195.04 159.37 Td (words.) Tj ET
-BT /F1 9 Tf 0.09 0.12 0.18 rg 224.04 159.37 Td (4) Tj ET
-BT /F1 9 Tf 0.09 0.12 0.18 rg 231.55 159.37 Td (of) Tj ET
-BT /F1 9 Tf 0.09 0.12 0.18 rg 241.56 159.37 Td (22) Tj ET
-BT /F1 9 Tf 0.09 0.12 0.18 rg 254.07 159.37 Td (notes) Tj ET
-BT /F1 9 Tf 0.09 0.12 0.18 rg 278.58 159.37 Td (are) Tj ET
-BT /F1 9 Tf 0.09 0.12 0.18 rg 294.09 159.37 Td (under) Tj ET
-BT /F1 9 Tf 0.09 0.12 0.18 rg 319.6 159.37 Td (25) Tj ET
-BT /F1 9 Tf 0.09 0.12 0.18 rg 332.11 159.37 Td (words,) Tj ET
-BT /F1 9 Tf 0.09 0.12 0.18 rg 361.12 159.37 Td (e.g.) Tj ET
-BT /F1 9 Tf 0.09 0.12 0.18 rg 378.64 159.37 Td (03/10.) Tj ET
-0.73 0.78 0.87 RG 0.6 w 46 173.94 m 46 153.79 l S
-0.73 0.78 0.87 RG 0.6 w 68 173.94 m 68 153.79 l S
-0.73 0.78 0.87 RG 0.6 w 126 173.94 m 126 153.79 l S
-0.73 0.78 0.87 RG 0.6 w 549.28 173.94 m 549.28 153.79 l S
-0.73 0.78 0.87 RG 0.6 w 46 153.79 m 549.28 153.79 l S
-BT /F1 9.5 Tf 0.09 0.12 0.18 rg 46 136.39 Td (Records:) Tj ET
-BT /F1 9.5 Tf 0.09 0.12 0.18 rg 86.65 136.39 Td (5) Tj ET
-BT /F1 9.5 Tf 0.09 0.12 0.18 rg 94.57 136.39 Td (of) Tj ET
-BT /F1 9.5 Tf 0.09 0.12 0.18 rg 105.14 136.39 Td (22) Tj ET
-BT /F1 9.5 Tf 0.09 0.12 0.18 rg 118.34 136.39 Td (notes) Tj ET
-BT /F1 9.5 Tf 0.09 0.12 0.18 rg 144.22 136.39 Td (were) Tj ET
-BT /F1 9.5 Tf 0.09 0.12 0.18 rg 167.45 136.39 Td (entered) Tj ET
-BT /F1 9.5 Tf 0.09 0.12 0.18 rg 202.3 136.39 Td (more) Tj ET
-BT /F1 9.5 Tf 0.09 0.12 0.18 rg 226.59 136.39 Td (than) Tj ET
-BT /F1 9.5 Tf 0.09 0.12 0.18 rg 247.71 136.39 Td (7) Tj ET
-BT /F1 9.5 Tf 0.09 0.12 0.18 rg 255.64 136.39 Td (days) Tj ET
-BT /F1 9.5 Tf 0.09 0.12 0.18 rg 278.34 136.39 Td (after) Tj ET
-BT /F1 9.5 Tf 0.09 0.12 0.18 rg 299.99 136.39 Td (the) Tj ET
-BT /F1 9.5 Tf 0.09 0.12 0.18 rg 315.84 136.39 Td (session.) Tj ET
-0.96 0.97 0.98 rg 46 68.49 503.28 58 re f
-0.71 0.28 0.03 rg 46 68.49 4 58 re f
-BT /F2 10 Tf 0.71 0.28 0.03 rg 60 110.49 Td (Conclusion) Tj ET
-BT /F1 10 Tf 0.09 0.12 0.18 rg 60 94.49 Td (Notes entered more than 7 days late: 5 of 22 notes were entered more than 7 days after the session. Notes) Tj ET
-BT /F1 10 Tf 0.09 0.12 0.18 rg 60 80.49 Td (under 25 words: 4 of 22 notes are under 25 words, e.g.) Tj ET
-BT /F1 7.5 Tf 0.09 0.12 0.18 rg 278.46 28 Td (Page 3 of 4) Tj ET
+0.09 0.12 0.18 RG 1.2 w 46 777.89 m 549.28 777.89 l S
+BT /F2 9 Tf 0.09 0.12 0.18 rg 46 764.89 Td (PART 1 · AUDIT OF THE SUPPORT WORK) Tj ET
+BT /F1 8.5 Tf 0.29 0.33 0.41 rg 235.51 764.89 Td (What the file shows, with the evidence) Tj ET
+BT /F2 11 Tf 0.09 0.12 0.18 rg 46 746.89 Td (Why these scores) Tj ET
+0.9 0.93 0.96 rg 46 720.89 503.28 18 re f
+0.73 0.78 0.87 RG 0.6 w 46 738.89 m 549.28 738.89 l S
+BT /F2 8.5 Tf 0.09 0.12 0.18 rg 51 726.39 Td (Area) Tj ET
+BT /F2 8.5 Tf 0.09 0.12 0.18 rg 151 726.39 Td (Score) Tj ET
+BT /F2 8.5 Tf 0.09 0.12 0.18 rg 195 726.39 Td (Evidence) Tj ET
+0.73 0.78 0.87 RG 0.6 w 46 738.89 m 46 720.89 l S
+0.73 0.78 0.87 RG 0.6 w 146 738.89 m 146 720.89 l S
+0.73 0.78 0.87 RG 0.6 w 190 738.89 m 190 720.89 l S
+0.73 0.78 0.87 RG 0.6 w 549.28 738.89 m 549.28 720.89 l S
+0.73 0.78 0.87 RG 0.6 w 46 720.89 m 549.28 720.89 l S
+0.99 0.94 0.84 rg 146 689.94 44 30.95 re f
+BT /F2 8.5 Tf 0.09 0.12 0.18 rg 51 706.9 Td (Risk) Tj ET
+BT /F2 8.5 Tf 0.09 0.12 0.18 rg 71.32 706.9 Td (assessed) Tj ET
+BT /F2 8.5 Tf 0.71 0.28 0.03 rg 151 706.9 Td (2/4) Tj ET
+BT /F1 8.5 Tf 0.09 0.12 0.18 rg 195 706.9 Td (STAR) Tj ET
+BT /F1 8.5 Tf 0.09 0.12 0.18 rg 220.03 706.9 Td (scored) Tj ET
+BT /F1 8.5 Tf 0.09 0.12 0.18 rg 247.9 706.9 Td (on) Tj ET
+BT /F1 8.5 Tf 0.09 0.12 0.18 rg 259.72 706.9 Td (4) Tj ET
+BT /F1 8.5 Tf 0.09 0.12 0.18 rg 266.81 706.9 Td (Aug,) Tj ET
+BT /F1 8.5 Tf 0.09 0.12 0.18 rg 286.66 706.9 Td (but) Tj ET
+BT /F1 8.5 Tf 0.09 0.12 0.18 rg 300.83 706.9 Td (mental) Tj ET
+BT /F1 8.5 Tf 0.09 0.12 0.18 rg 328.71 706.9 Td (health) Tj ET
+BT /F1 8.5 Tf 0.09 0.12 0.18 rg 354.22 706.9 Td (\(4\)) Tj ET
+BT /F1 8.5 Tf 0.09 0.12 0.18 rg 366.97 706.9 Td (has) Tj ET
+BT /F1 8.5 Tf 0.09 0.12 0.18 rg 383.04 706.9 Td (had) Tj ET
+BT /F1 8.5 Tf 0.09 0.12 0.18 rg 399.58 706.9 Td (no) Tj ET
+BT /F1 8.5 Tf 0.09 0.12 0.18 rg 411.39 706.9 Td (review) Tj ET
+BT /F1 8.5 Tf 0.09 0.12 0.18 rg 438.31 706.9 Td (since) Tj ET
+BT /F1 8.5 Tf 0.09 0.12 0.18 rg 460.51 706.9 Td (then,) Tj ET
+BT /F1 8.5 Tf 0.09 0.12 0.18 rg 481.78 706.9 Td (despite) Tj ET
+BT /F1 8.5 Tf 0.09 0.12 0.18 rg 511.55 706.9 Td (low) Tj ET
+BT /F1 8.5 Tf 0.09 0.12 0.18 rg 195 695.43 Td (mood) Tj ET
+BT /F1 8.5 Tf 0.09 0.12 0.18 rg 218.62 695.43 Td (recorded) Tj ET
+BT /F1 8.5 Tf 0.09 0.12 0.18 rg 254.53 695.43 Td (on) Tj ET
+BT /F1 8.5 Tf 0.09 0.12 0.18 rg 266.34 695.43 Td (12) Tj ET
+BT /F1 8.5 Tf 0.09 0.12 0.18 rg 278.16 695.43 Td (Oct.) Tj ET
+0.73 0.78 0.87 RG 0.6 w 46 720.89 m 46 689.94 l S
+0.73 0.78 0.87 RG 0.6 w 146 720.89 m 146 689.94 l S
+0.73 0.78 0.87 RG 0.6 w 190 720.89 m 190 689.94 l S
+0.73 0.78 0.87 RG 0.6 w 549.28 720.89 m 549.28 689.94 l S
+0.73 0.78 0.87 RG 0.6 w 46 689.94 m 549.28 689.94 l S
+0.99 0.94 0.84 rg 146 658.99 44 30.95 re f
+BT /F2 8.5 Tf 0.09 0.12 0.18 rg 51 675.95 Td (Person-centred) Tj ET
+BT /F2 8.5 Tf 0.71 0.28 0.03 rg 151 675.95 Td (2/4) Tj ET
+BT /F1 8.5 Tf 0.09 0.12 0.18 rg 195 675.95 Td (Notes) Tj ET
+BT /F1 8.5 Tf 0.09 0.12 0.18 rg 219.57 675.95 Td (use) Tj ET
+BT /F1 8.5 Tf 0.09 0.12 0.18 rg 235.63 675.95 Td (A.B.'s) Tj ET
+BT /F1 8.5 Tf 0.09 0.12 0.18 rg 259.93 675.95 Td (own) Tj ET
+BT /F1 8.5 Tf 0.09 0.12 0.18 rg 277.88 675.95 Td (words) Tj ET
+BT /F1 8.5 Tf 0.09 0.12 0.18 rg 302.92 675.95 Td (about) Tj ET
+BT /F1 8.5 Tf 0.09 0.12 0.18 rg 326.55 675.95 Td (wanting) Tj ET
+BT /F1 8.5 Tf 0.09 0.12 0.18 rg 358.2 675.95 Td (to) Tj ET
+BT /F1 8.5 Tf 0.09 0.12 0.18 rg 367.65 675.95 Td (see) Tj ET
+BT /F1 8.5 Tf 0.09 0.12 0.18 rg 383.72 675.95 Td (their) Tj ET
+BT /F1 8.5 Tf 0.09 0.12 0.18 rg 402.61 675.95 Td (daughter,) Tj ET
+BT /F1 8.5 Tf 0.09 0.12 0.18 rg 440.89 675.95 Td (but) Tj ET
+BT /F1 8.5 Tf 0.09 0.12 0.18 rg 455.07 675.95 Td (the) Tj ET
+BT /F1 8.5 Tf 0.09 0.12 0.18 rg 469.24 675.95 Td (support) Tj ET
+BT /F1 8.5 Tf 0.09 0.12 0.18 rg 499.95 675.95 Td (plan) Tj ET
+BT /F1 8.5 Tf 0.09 0.12 0.18 rg 518.38 675.95 Td (goals) Tj ET
+BT /F1 8.5 Tf 0.09 0.12 0.18 rg 195 664.48 Td (are) Tj ET
+BT /F1 8.5 Tf 0.09 0.12 0.18 rg 209.65 664.48 Td (generic.) Tj ET
+0.73 0.78 0.87 RG 0.6 w 46 689.94 m 46 658.99 l S
+0.73 0.78 0.87 RG 0.6 w 146 689.94 m 146 658.99 l S
+0.73 0.78 0.87 RG 0.6 w 190 689.94 m 190 658.99 l S
+0.73 0.78 0.87 RG 0.6 w 549.28 689.94 m 549.28 658.99 l S
+0.73 0.78 0.87 RG 0.6 w 46 658.99 m 549.28 658.99 l S
+0.99 0.94 0.84 rg 146 639.51 44 19.48 re f
+BT /F2 8.5 Tf 0.09 0.12 0.18 rg 51 645 Td (Support) Tj ET
+BT /F2 8.5 Tf 0.09 0.12 0.18 rg 85.94 645 Td (delivered) Tj ET
+BT /F2 8.5 Tf 0.71 0.28 0.03 rg 151 645 Td (2/4) Tj ET
+BT /F1 8.5 Tf 0.09 0.12 0.18 rg 195 645 Td (Weekly) Tj ET
+BT /F1 8.5 Tf 0.09 0.12 0.18 rg 225.23 645 Td (in) Tj ET
+BT /F1 8.5 Tf 0.09 0.12 0.18 rg 234.2 645 Td (August,) Tj ET
+BT /F1 8.5 Tf 0.09 0.12 0.18 rg 265.39 645 Td (then) Tj ET
+BT /F1 8.5 Tf 0.09 0.12 0.18 rg 284.29 645 Td (2-week) Tj ET
+BT /F1 8.5 Tf 0.09 0.12 0.18 rg 314.05 645 Td (gaps) Tj ET
+BT /F1 8.5 Tf 0.09 0.12 0.18 rg 334.84 645 Td (in) Tj ET
+BT /F1 8.5 Tf 0.09 0.12 0.18 rg 343.82 645 Td (September) Tj ET
+BT /F1 8.5 Tf 0.09 0.12 0.18 rg 387.75 645 Td (and) Tj ET
+BT /F1 8.5 Tf 0.09 0.12 0.18 rg 404.3 645 Td (none) Tj ET
+BT /F1 8.5 Tf 0.09 0.12 0.18 rg 425.56 645 Td (in) Tj ET
+BT /F1 8.5 Tf 0.09 0.12 0.18 rg 434.54 645 Td (the) Tj ET
+BT /F1 8.5 Tf 0.09 0.12 0.18 rg 448.72 645 Td (weeks) Tj ET
+BT /F1 8.5 Tf 0.09 0.12 0.18 rg 475.17 645 Td (of) Tj ET
+BT /F1 8.5 Tf 0.09 0.12 0.18 rg 484.62 645 Td (13) Tj ET
+BT /F1 8.5 Tf 0.09 0.12 0.18 rg 496.44 645 Td (and) Tj ET
+BT /F1 8.5 Tf 0.09 0.12 0.18 rg 512.98 645 Td (20) Tj ET
+BT /F1 8.5 Tf 0.09 0.12 0.18 rg 524.79 645 Td (Oct.) Tj ET
+0.73 0.78 0.87 RG 0.6 w 46 658.99 m 46 639.51 l S
+0.73 0.78 0.87 RG 0.6 w 146 658.99 m 146 639.51 l S
+0.73 0.78 0.87 RG 0.6 w 190 658.99 m 190 639.51 l S
+0.73 0.78 0.87 RG 0.6 w 549.28 658.99 m 549.28 639.51 l S
+0.73 0.78 0.87 RG 0.6 w 46 639.51 m 549.28 639.51 l S
+0.98 0.88 0.87 rg 146 608.56 44 30.95 re f
+BT /F2 8.5 Tf 0.09 0.12 0.18 rg 51 625.53 Td (Outcome-based) Tj ET
+BT /F2 8.5 Tf 0.71 0.14 0.09 rg 151 625.53 Td (1/4) Tj ET
+BT /F1 8.5 Tf 0.09 0.12 0.18 rg 195 625.53 Td (One) Tj ET
+BT /F1 8.5 Tf 0.09 0.12 0.18 rg 213.43 625.53 Td (result) Tj ET
+BT /F1 8.5 Tf 0.09 0.12 0.18 rg 236.57 625.53 Td (in) Tj ET
+BT /F1 8.5 Tf 0.09 0.12 0.18 rg 245.55 625.53 Td (four) Tj ET
+BT /F1 8.5 Tf 0.09 0.12 0.18 rg 262.56 625.53 Td (months:) Tj ET
+BT /F1 8.5 Tf 0.09 0.12 0.18 rg 295.16 625.53 Td (GP) Tj ET
+BT /F1 8.5 Tf 0.09 0.12 0.18 rg 309.8 625.53 Td (registration) Tj ET
+BT /F1 8.5 Tf 0.09 0.12 0.18 rg 354.21 625.53 Td (on) Tj ET
+BT /F1 8.5 Tf 0.09 0.12 0.18 rg 366.02 625.53 Td (19) Tj ET
+BT /F1 8.5 Tf 0.09 0.12 0.18 rg 377.84 625.53 Td (Aug.) Tj ET
+BT /F1 8.5 Tf 0.09 0.12 0.18 rg 397.68 625.53 Td (No) Tj ET
+BT /F1 8.5 Tf 0.09 0.12 0.18 rg 410.91 625.53 Td (referral,) Tj ET
+BT /F1 8.5 Tf 0.09 0.12 0.18 rg 442.55 625.53 Td (claim) Tj ET
+BT /F1 8.5 Tf 0.09 0.12 0.18 rg 464.75 625.53 Td (or) Tj ET
+BT /F1 8.5 Tf 0.09 0.12 0.18 rg 474.67 625.53 Td (budget) Tj ET
+BT /F1 8.5 Tf 0.09 0.12 0.18 rg 503.02 625.53 Td (on) Tj ET
+BT /F1 8.5 Tf 0.09 0.12 0.18 rg 514.84 625.53 Td (the) Tj ET
+BT /F1 8.5 Tf 0.09 0.12 0.18 rg 529.02 625.53 Td (two) Tj ET
+BT /F1 8.5 Tf 0.09 0.12 0.18 rg 195 614.05 Td (highest) Tj ET
+BT /F1 8.5 Tf 0.09 0.12 0.18 rg 224.77 614.05 Td (risks.) Tj ET
+0.73 0.78 0.87 RG 0.6 w 46 639.51 m 46 608.56 l S
+0.73 0.78 0.87 RG 0.6 w 146 639.51 m 146 608.56 l S
+0.73 0.78 0.87 RG 0.6 w 190 639.51 m 190 608.56 l S
+0.73 0.78 0.87 RG 0.6 w 549.28 639.51 m 549.28 608.56 l S
+0.73 0.78 0.87 RG 0.6 w 46 608.56 m 549.28 608.56 l S
+0.98 0.88 0.87 rg 146 577.61 44 30.95 re f
+BT /F2 8.5 Tf 0.09 0.12 0.18 rg 51 594.58 Td (Honest) Tj ET
+BT /F2 8.5 Tf 0.09 0.12 0.18 rg 82.17 594.58 Td (records) Tj ET
+BT /F2 8.5 Tf 0.71 0.14 0.09 rg 151 594.58 Td (0/4) Tj ET
+BT /F1 8.5 Tf 0.09 0.12 0.18 rg 195 594.58 Td (Six) Tj ET
+BT /F1 8.5 Tf 0.09 0.12 0.18 rg 209.17 594.58 Td (Sep–Oct) Tj ET
+BT /F1 8.5 Tf 0.09 0.12 0.18 rg 244.61 594.58 Td (notes) Tj ET
+BT /F1 8.5 Tf 0.09 0.12 0.18 rg 267.76 594.58 Td (were) Tj ET
+BT /F1 8.5 Tf 0.09 0.12 0.18 rg 288.54 594.58 Td (created) Tj ET
+BT /F1 8.5 Tf 0.09 0.12 0.18 rg 319.25 594.58 Td (on) Tj ET
+BT /F1 8.5 Tf 0.09 0.12 0.18 rg 331.07 594.58 Td (20–21) Tj ET
+BT /F1 8.5 Tf 0.09 0.12 0.18 rg 357.06 594.58 Td (Nov,) Tj ET
+BT /F1 8.5 Tf 0.09 0.12 0.18 rg 376.9 594.58 Td (after) Tj ET
+BT /F1 8.5 Tf 0.09 0.12 0.18 rg 396.27 594.58 Td (the) Tj ET
+BT /F1 8.5 Tf 0.09 0.12 0.18 rg 410.45 594.58 Td (council's) Tj ET
+BT /F1 8.5 Tf 0.09 0.12 0.18 rg 445.14 594.58 Td (request,) Tj ET
+BT /F1 8.5 Tf 0.09 0.12 0.18 rg 478.21 594.58 Td (with) Tj ET
+BT /F1 8.5 Tf 0.09 0.12 0.18 rg 495.69 594.58 Td (no) Tj ET
+BT /F1 8.5 Tf 0.09 0.12 0.18 rg 507.5 594.58 Td (LATE) Tj ET
+BT /F1 8.5 Tf 0.09 0.12 0.18 rg 195 583.1 Td (ENTRY) Tj ET
+BT /F1 8.5 Tf 0.09 0.12 0.18 rg 226.17 583.1 Td (label.) Tj ET
+0.73 0.78 0.87 RG 0.6 w 46 608.56 m 46 577.61 l S
+0.73 0.78 0.87 RG 0.6 w 146 608.56 m 146 577.61 l S
+0.73 0.78 0.87 RG 0.6 w 190 608.56 m 190 577.61 l S
+0.73 0.78 0.87 RG 0.6 w 549.28 608.56 m 549.28 577.61 l S
+0.73 0.78 0.87 RG 0.6 w 46 577.61 m 549.28 577.61 l S
+BT /F2 11 Tf 0.09 0.12 0.18 rg 46 557.61 Td (Contact record – sessions each week) Tj ET
+0.86 0.91 0.96 RG 0.6 w 46 501.61 m 549.28 501.61 l S
+0.93 0.95 0.97 RG 0.5 w 46 524.61 m 549.28 524.61 l S
+0.71 0.14 0.09 rg 54.39 501.61 25.16 3 re f
+BT /F2 6.5 Tf 0.71 0.14 0.09 rg 59.21 507.61 Td (none) Tj ET
+BT /F1 6.5 Tf 0.29 0.33 0.41 rg 58.84 491.61 Td (21/09) Tj ET
+0.18 0.49 0.29 rg 96.33 501.61 25.16 23 re f
+BT /F2 7 Tf 0.29 0.33 0.41 rg 106.96 527.61 Td (1) Tj ET
+BT /F1 6.5 Tf 0.29 0.33 0.41 rg 100.78 491.61 Td (28/09) Tj ET
+0.6 0.67 0.75 rg 138.27 501.61 25.16 23 re f
+BT /F2 7 Tf 0.29 0.33 0.41 rg 148.9 527.61 Td (1) Tj ET
+BT /F1 6.5 Tf 0.29 0.33 0.41 rg 142.72 491.61 Td (05/10) Tj ET
+0.18 0.49 0.29 rg 180.21 501.61 25.16 23 re f
+BT /F2 7 Tf 0.29 0.33 0.41 rg 190.84 527.61 Td (1) Tj ET
+BT /F1 6.5 Tf 0.29 0.33 0.41 rg 184.66 491.61 Td (12/10) Tj ET
+0.71 0.14 0.09 rg 222.15 501.61 25.16 3 re f
+BT /F2 6.5 Tf 0.71 0.14 0.09 rg 226.97 507.61 Td (none) Tj ET
+BT /F1 6.5 Tf 0.29 0.33 0.41 rg 226.6 491.61 Td (19/10) Tj ET
+0.6 0.67 0.75 rg 264.09 501.61 25.16 23 re f
+BT /F2 7 Tf 0.29 0.33 0.41 rg 274.72 527.61 Td (1) Tj ET
+BT /F1 6.5 Tf 0.29 0.33 0.41 rg 268.54 491.61 Td (26/10) Tj ET
+0.18 0.49 0.29 rg 306.03 501.61 25.16 23 re f
+BT /F2 7 Tf 0.29 0.33 0.41 rg 316.66 527.61 Td (1) Tj ET
+BT /F1 6.5 Tf 0.29 0.33 0.41 rg 310.48 491.61 Td (02/11) Tj ET
+0.71 0.14 0.09 rg 347.97 501.61 25.16 3 re f
+BT /F2 6.5 Tf 0.71 0.14 0.09 rg 352.79 507.61 Td (none) Tj ET
+BT /F1 6.5 Tf 0.29 0.33 0.41 rg 352.42 491.61 Td (09/11) Tj ET
+0.18 0.49 0.29 rg 389.91 501.61 25.16 23 re f
+BT /F2 7 Tf 0.29 0.33 0.41 rg 400.54 527.61 Td (1) Tj ET
+BT /F1 6.5 Tf 0.29 0.33 0.41 rg 394.36 491.61 Td (16/11) Tj ET
+0.18 0.49 0.29 rg 431.85 501.61 25.16 23 re f
+BT /F2 7 Tf 0.29 0.33 0.41 rg 442.48 527.61 Td (1) Tj ET
+BT /F1 6.5 Tf 0.29 0.33 0.41 rg 436.3 491.61 Td (23/11) Tj ET
+0.6 0.67 0.75 rg 473.79 501.61 25.16 23 re f
+BT /F2 7 Tf 0.29 0.33 0.41 rg 484.42 527.61 Td (1) Tj ET
+BT /F1 6.5 Tf 0.29 0.33 0.41 rg 478.24 491.61 Td (30/11) Tj ET
+0.71 0.14 0.09 rg 515.73 501.61 25.16 3 re f
+BT /F2 6.5 Tf 0.71 0.14 0.09 rg 520.55 507.61 Td (none) Tj ET
+BT /F1 6.5 Tf 0.29 0.33 0.41 rg 520.18 491.61 Td (07/12) Tj ET
+0.18 0.49 0.29 rg 46 480.61 7 7 re f
+BT /F1 7.5 Tf 0.29 0.33 0.41 rg 56 481.11 Td (Face to face) Tj ET
+0.6 0.67 0.75 rg 116 480.61 7 7 re f
+BT /F1 7.5 Tf 0.29 0.33 0.41 rg 126 481.11 Td (Phone, text or other) Tj ET
+0.71 0.14 0.09 rg 216 482.61 7 3 re f
+BT /F1 7.5 Tf 0.29 0.33 0.41 rg 226 481.11 Td (No contact recorded that week \(week starting shown below each bar\)) Tj ET
+0.9 0.93 0.96 rg 46 453.61 503.28 18 re f
+0.73 0.78 0.87 RG 0.6 w 46 471.61 m 549.28 471.61 l S
+BT /F2 8.5 Tf 0.09 0.12 0.18 rg 51 459.11 Td (Sessions) Tj ET
+BT /F2 8.5 Tf 0.09 0.12 0.18 rg 151.66 459.11 Td (Face to face) Tj ET
+BT /F2 8.5 Tf 0.09 0.12 0.18 rg 252.31 459.11 Td (Longest gap) Tj ET
+BT /F2 8.5 Tf 0.09 0.12 0.18 rg 352.97 459.11 Td (Written same day) Tj ET
+BT /F2 8.5 Tf 0.09 0.12 0.18 rg 453.62 459.11 Td (Typical delay) Tj ET
+0.73 0.78 0.87 RG 0.6 w 46 471.61 m 46 453.61 l S
+0.73 0.78 0.87 RG 0.6 w 146.66 471.61 m 146.66 453.61 l S
+0.73 0.78 0.87 RG 0.6 w 247.31 471.61 m 247.31 453.61 l S
+0.73 0.78 0.87 RG 0.6 w 347.97 471.61 m 347.97 453.61 l S
+0.73 0.78 0.87 RG 0.6 w 448.62 471.61 m 448.62 453.61 l S
+0.73 0.78 0.87 RG 0.6 w 549.28 471.61 m 549.28 453.61 l S
+0.73 0.78 0.87 RG 0.6 w 46 453.61 m 549.28 453.61 l S
+BT /F2 8.5 Tf 0.09 0.12 0.18 rg 51 439.63 Td (14) Tj ET
+BT /F2 8.5 Tf 0.09 0.12 0.18 rg 151.66 439.63 Td (11) Tj ET
+BT /F2 8.5 Tf 0.09 0.12 0.18 rg 163.47 439.63 Td (\(79%\)) Tj ET
+BT /F2 8.5 Tf 0.71 0.14 0.09 rg 252.31 439.63 Td (15) Tj ET
+BT /F2 8.5 Tf 0.71 0.14 0.09 rg 264.13 439.63 Td (days) Tj ET
+BT /F2 8.5 Tf 0.71 0.14 0.09 rg 285.86 439.63 Td (from) Tj ET
+BT /F2 8.5 Tf 0.71 0.14 0.09 rg 252.31 428.15 Td (12/10/2026) Tj ET
+BT /F2 8.5 Tf 0.71 0.28 0.03 rg 352.97 439.63 Td (8) Tj ET
+BT /F2 8.5 Tf 0.71 0.28 0.03 rg 360.06 439.63 Td (of) Tj ET
+BT /F2 8.5 Tf 0.71 0.28 0.03 rg 370.44 439.63 Td (14) Tj ET
+BT /F2 8.5 Tf 0.71 0.28 0.03 rg 382.26 439.63 Td (\(57%\)) Tj ET
+BT /F2 8.5 Tf 0.09 0.12 0.18 rg 453.62 439.63 Td (0) Tj ET
+BT /F2 8.5 Tf 0.09 0.12 0.18 rg 460.71 439.63 Td (days) Tj ET
+0.73 0.78 0.87 RG 0.6 w 46 453.61 m 46 422.66 l S
+0.73 0.78 0.87 RG 0.6 w 146.66 453.61 m 146.66 422.66 l S
+0.73 0.78 0.87 RG 0.6 w 247.31 453.61 m 247.31 422.66 l S
+0.73 0.78 0.87 RG 0.6 w 347.97 453.61 m 347.97 422.66 l S
+0.73 0.78 0.87 RG 0.6 w 448.62 453.61 m 448.62 422.66 l S
+0.73 0.78 0.87 RG 0.6 w 549.28 453.61 m 549.28 422.66 l S
+0.73 0.78 0.87 RG 0.6 w 46 422.66 m 549.28 422.66 l S
+BT /F2 11 Tf 0.09 0.12 0.18 rg 46 402.66 Td (Risk assessment vs support delivered) Tj ET
+0.9 0.93 0.96 rg 46 376.66 503.28 18 re f
+0.73 0.78 0.87 RG 0.6 w 46 394.66 m 549.28 394.66 l S
+BT /F2 8.5 Tf 0.09 0.12 0.18 rg 51 382.16 Td (Risk \(score\)) Tj ET
+BT /F2 8.5 Tf 0.09 0.12 0.18 rg 191 382.16 Td (What the notes show) Tj ET
+BT /F2 8.5 Tf 0.09 0.12 0.18 rg 494.28 382.16 Td (Link) Tj ET
+0.73 0.78 0.87 RG 0.6 w 46 394.66 m 46 376.66 l S
+0.73 0.78 0.87 RG 0.6 w 186 394.66 m 186 376.66 l S
+0.73 0.78 0.87 RG 0.6 w 489.28 394.66 m 489.28 376.66 l S
+0.73 0.78 0.87 RG 0.6 w 549.28 394.66 m 549.28 376.66 l S
+0.73 0.78 0.87 RG 0.6 w 46 376.66 m 549.28 376.66 l S
+0.99 0.94 0.84 rg 489.28 344.36 60 32.3 re f
+BT /F1 9 Tf 0.09 0.12 0.18 rg 51 362.09 Td (Mental) Tj ET
+BT /F1 9 Tf 0.09 0.12 0.18 rg 80.51 362.09 Td (health) Tj ET
+BT /F1 9 Tf 0.09 0.12 0.18 rg 107.53 362.09 Td (–) Tj ET
+BT /F1 9 Tf 0.09 0.12 0.18 rg 115.03 362.09 Td (low) Tj ET
+BT /F1 9 Tf 0.09 0.12 0.18 rg 131.04 362.09 Td (mood) Tj ET
+BT /F1 9 Tf 0.09 0.12 0.18 rg 156.05 362.09 Td (\(7\)) Tj ET
+BT /F1 9 Tf 0.09 0.12 0.18 rg 191 362.09 Td (Low) Tj ET
+BT /F1 9 Tf 0.09 0.12 0.18 rg 210.01 362.09 Td (mood) Tj ET
+BT /F1 9 Tf 0.09 0.12 0.18 rg 235.02 362.09 Td (recorded) Tj ET
+BT /F1 9 Tf 0.09 0.12 0.18 rg 273.04 362.09 Td (on) Tj ET
+BT /F1 9 Tf 0.09 0.12 0.18 rg 285.55 362.09 Td (12) Tj ET
+BT /F1 9 Tf 0.09 0.12 0.18 rg 298.06 362.09 Td (Oct.) Tj ET
+BT /F1 9 Tf 0.09 0.12 0.18 rg 317.06 362.09 Td (Mind) Tj ET
+BT /F1 9 Tf 0.09 0.12 0.18 rg 339.07 362.09 Td (signposted) Tj ET
+BT /F1 9 Tf 0.09 0.12 0.18 rg 385.09 362.09 Td (but) Tj ET
+BT /F1 9 Tf 0.09 0.12 0.18 rg 400.11 362.09 Td (no) Tj ET
+BT /F1 9 Tf 0.09 0.12 0.18 rg 412.62 362.09 Td (GP) Tj ET
+BT /F1 9 Tf 0.09 0.12 0.18 rg 428.12 362.09 Td (appointment) Tj ET
+BT /F1 9 Tf 0.09 0.12 0.18 rg 191 349.94 Td (or) Tj ET
+BT /F1 9 Tf 0.09 0.12 0.18 rg 201.5 349.94 Td (referral) Tj ET
+BT /F1 9 Tf 0.09 0.12 0.18 rg 232.51 349.94 Td (made.) Tj ET
+BT /F2 9 Tf 0.71 0.28 0.03 rg 494.28 362.09 Td (Partly) Tj ET
+0.73 0.78 0.87 RG 0.6 w 46 376.66 m 46 344.36 l S
+0.73 0.78 0.87 RG 0.6 w 186 376.66 m 186 344.36 l S
+0.73 0.78 0.87 RG 0.6 w 489.28 376.66 m 489.28 344.36 l S
+0.73 0.78 0.87 RG 0.6 w 549.28 376.66 m 549.28 344.36 l S
+0.73 0.78 0.87 RG 0.6 w 46 344.36 m 549.28 344.36 l S
+0.98 0.88 0.87 rg 489.28 312.06 60 32.3 re f
+BT /F1 9 Tf 0.09 0.12 0.18 rg 51 329.79 Td (Money) Tj ET
+BT /F1 9 Tf 0.09 0.12 0.18 rg 80.51 329.79 Td (–) Tj ET
+BT /F1 9 Tf 0.09 0.12 0.18 rg 88.02 329.79 Td (rent) Tj ET
+BT /F1 9 Tf 0.09 0.12 0.18 rg 106.03 329.79 Td (arrears) Tj ET
+BT /F1 9 Tf 0.09 0.12 0.18 rg 137.03 329.79 Td (\(6\)) Tj ET
+BT /F1 9 Tf 0.09 0.12 0.18 rg 191 329.79 Td (Arrears) Tj ET
+BT /F1 9 Tf 0.09 0.12 0.18 rg 223 329.79 Td (mentioned) Tj ET
+BT /F1 9 Tf 0.09 0.12 0.18 rg 267.53 329.79 Td (in) Tj ET
+BT /F1 9 Tf 0.09 0.12 0.18 rg 277.03 329.79 Td (three) Tj ET
+BT /F1 9 Tf 0.09 0.12 0.18 rg 300.04 329.79 Td (notes.) Tj ET
+BT /F1 9 Tf 0.09 0.12 0.18 rg 327.06 329.79 Td (No) Tj ET
+BT /F1 9 Tf 0.09 0.12 0.18 rg 341.07 329.79 Td (budget) Tj ET
+BT /F1 9 Tf 0.09 0.12 0.18 rg 371.09 329.79 Td (written) Tj ET
+BT /F1 9 Tf 0.09 0.12 0.18 rg 400.1 329.79 Td (and) Tj ET
+BT /F1 9 Tf 0.09 0.12 0.18 rg 417.61 329.79 Td (no) Tj ET
+BT /F1 9 Tf 0.09 0.12 0.18 rg 430.12 329.79 Td (benefits) Tj ET
+BT /F1 9 Tf 0.09 0.12 0.18 rg 191 317.64 Td (check.) Tj ET
+BT /F2 9 Tf 0.71 0.14 0.09 rg 494.28 329.79 Td (GAP) Tj ET
+0.73 0.78 0.87 RG 0.6 w 46 344.36 m 46 312.06 l S
+0.73 0.78 0.87 RG 0.6 w 186 344.36 m 186 312.06 l S
+0.73 0.78 0.87 RG 0.6 w 489.28 344.36 m 489.28 312.06 l S
+0.73 0.78 0.87 RG 0.6 w 549.28 344.36 m 549.28 312.06 l S
+0.73 0.78 0.87 RG 0.6 w 46 312.06 m 549.28 312.06 l S
+0.86 0.95 0.9 rg 489.28 291.91 60 20.15 re f
+BT /F1 9 Tf 0.09 0.12 0.18 rg 51 297.49 Td (Physical) Tj ET
+BT /F1 9 Tf 0.09 0.12 0.18 rg 87.01 297.49 Td (health) Tj ET
+BT /F1 9 Tf 0.09 0.12 0.18 rg 114.03 297.49 Td (\(4\)) Tj ET
+BT /F1 9 Tf 0.09 0.12 0.18 rg 191 297.49 Td (Registered) Tj ET
+BT /F1 9 Tf 0.09 0.12 0.18 rg 237.02 297.49 Td (with) Tj ET
+BT /F1 9 Tf 0.09 0.12 0.18 rg 255.52 297.49 Td (a) Tj ET
+BT /F1 9 Tf 0.09 0.12 0.18 rg 263.03 297.49 Td (GP) Tj ET
+BT /F1 9 Tf 0.09 0.12 0.18 rg 278.53 297.49 Td (on) Tj ET
+BT /F1 9 Tf 0.09 0.12 0.18 rg 291.04 297.49 Td (19) Tj ET
+BT /F1 9 Tf 0.09 0.12 0.18 rg 303.55 297.49 Td (Aug;) Tj ET
+BT /F1 9 Tf 0.09 0.12 0.18 rg 324.57 297.49 Td (surgery) Tj ET
+BT /F1 9 Tf 0.09 0.12 0.18 rg 357.08 297.49 Td (named) Tj ET
+BT /F1 9 Tf 0.09 0.12 0.18 rg 387.09 297.49 Td (in) Tj ET
+BT /F1 9 Tf 0.09 0.12 0.18 rg 396.6 297.49 Td (the) Tj ET
+BT /F1 9 Tf 0.09 0.12 0.18 rg 411.61 297.49 Td (note.) Tj ET
+BT /F2 9 Tf 0.18 0.62 0.42 rg 494.28 297.49 Td (Linked) Tj ET
+0.73 0.78 0.87 RG 0.6 w 46 312.06 m 46 291.91 l S
+0.73 0.78 0.87 RG 0.6 w 186 312.06 m 186 291.91 l S
+0.73 0.78 0.87 RG 0.6 w 489.28 312.06 m 489.28 291.91 l S
+0.73 0.78 0.87 RG 0.6 w 549.28 312.06 m 549.28 291.91 l S
+0.73 0.78 0.87 RG 0.6 w 46 291.91 m 549.28 291.91 l S
+BT /F2 11 Tf 0.09 0.12 0.18 rg 46 271.91 Td (Session-by-session review \(6 notes read in full\)) Tj ET
+0.9 0.93 0.96 rg 46 245.91 503.28 18 re f
+0.73 0.78 0.87 RG 0.6 w 46 263.91 m 549.28 263.91 l S
+BT /F2 8.5 Tf 0.09 0.12 0.18 rg 51 251.41 Td (Session / written) Tj ET
+BT /F2 8.5 Tf 0.09 0.12 0.18 rg 133 251.41 Td (Mode) Tj ET
+BT /F2 8.5 Tf 0.09 0.12 0.18 rg 189 251.41 Td (Risk) Tj ET
+BT /F2 8.5 Tf 0.09 0.12 0.18 rg 269 251.41 Td (Reached) Tj ET
+BT /F2 8.5 Tf 0.09 0.12 0.18 rg 323 251.41 Td (What the note says, and what's missing) Tj ET
+0.73 0.78 0.87 RG 0.6 w 46 263.91 m 46 245.91 l S
+0.73 0.78 0.87 RG 0.6 w 128 263.91 m 128 245.91 l S
+0.73 0.78 0.87 RG 0.6 w 184 263.91 m 184 245.91 l S
+0.73 0.78 0.87 RG 0.6 w 264 263.91 m 264 245.91 l S
+0.73 0.78 0.87 RG 0.6 w 318 263.91 m 318 245.91 l S
+0.73 0.78 0.87 RG 0.6 w 549.28 263.91 m 549.28 245.91 l S
+0.73 0.78 0.87 RG 0.6 w 46 245.91 m 549.28 245.91 l S
+0.93 0.95 0.97 rg 264 216.31 54 29.6 re f
+BT /F1 8 Tf 0.09 0.12 0.18 rg 51 232.51 Td (01/09/2026) Tj ET
+BT /F1 8 Tf 0.09 0.12 0.18 rg 93.26 232.51 Td (/) Tj ET
+BT /F1 8 Tf 0.09 0.12 0.18 rg 51 221.71 Td (21/11/2026) Tj ET
+BT /F1 8 Tf 0.09 0.12 0.18 rg 133 232.51 Td (Face) Tj ET
+BT /F1 8 Tf 0.09 0.12 0.18 rg 153.01 232.51 Td (to) Tj ET
+BT /F1 8 Tf 0.09 0.12 0.18 rg 161.9 232.51 Td (face) Tj ET
+BT /F1 8 Tf 0.09 0.12 0.18 rg 189 232.51 Td (Money) Tj ET
+BT /F1 8 Tf 0.09 0.12 0.18 rg 215.23 232.51 Td (–) Tj ET
+BT /F1 8 Tf 0.09 0.12 0.18 rg 221.9 232.51 Td (rent) Tj ET
+BT /F1 8 Tf 0.09 0.12 0.18 rg 189 221.71 Td (arrears) Tj ET
+BT /F2 8 Tf 0.4 0.44 0.52 rg 269 232.51 Td (Activity) Tj ET
+BT /F1 8 Tf 0.09 0.12 0.18 rg 323 232.51 Td ('Discussed) Tj ET
+BT /F1 8 Tf 0.09 0.12 0.18 rg 363.65 232.51 Td (rent) Tj ET
+BT /F1 8 Tf 0.09 0.12 0.18 rg 379.66 232.51 Td (arrears) Tj ET
+BT /F1 8 Tf 0.09 0.12 0.18 rg 407.22 232.51 Td (and) Tj ET
+BT /F1 8 Tf 0.09 0.12 0.18 rg 422.78 232.51 Td (budgeting,) Tj ET
+BT /F1 8 Tf 0.09 0.12 0.18 rg 462.37 232.51 Td (A.B.) Tj ET
+BT /F1 8 Tf 0.09 0.12 0.18 rg 479.71 232.51 Td (to) Tj ET
+BT /F1 8 Tf 0.09 0.12 0.18 rg 488.61 232.51 Td (think) Tj ET
+BT /F1 8 Tf 0.09 0.12 0.18 rg 507.73 232.51 Td (about) Tj ET
+BT /F1 8 Tf 0.09 0.12 0.18 rg 529.97 232.51 Td (it') Tj ET
+BT /F1 8 Tf 0.09 0.12 0.18 rg 537.72 232.51 Td (–) Tj ET
+BT /F1 8 Tf 0.09 0.12 0.18 rg 323 221.71 Td (Written) Tj ET
+BT /F1 8 Tf 0.09 0.12 0.18 rg 350.56 221.71 Td (81) Tj ET
+BT /F1 8 Tf 0.09 0.12 0.18 rg 361.68 221.71 Td (days) Tj ET
+BT /F1 8 Tf 0.09 0.12 0.18 rg 380.8 221.71 Td (later.) Tj ET
+BT /F1 8 Tf 0.09 0.12 0.18 rg 400.81 221.71 Td (No) Tj ET
+BT /F1 8 Tf 0.09 0.12 0.18 rg 413.26 221.71 Td (amount,) Tj ET
+BT /F1 8 Tf 0.09 0.12 0.18 rg 444.38 221.71 Td (no) Tj ET
+BT /F1 8 Tf 0.09 0.12 0.18 rg 455.5 221.71 Td (plan,) Tj ET
+BT /F1 8 Tf 0.09 0.12 0.18 rg 475.07 221.71 Td (no) Tj ET
+BT /F1 8 Tf 0.09 0.12 0.18 rg 486.19 221.71 Td (next) Tj ET
+BT /F1 8 Tf 0.09 0.12 0.18 rg 503.54 221.71 Td (step.) Tj ET
+0.73 0.78 0.87 RG 0.6 w 46 245.91 m 46 216.31 l S
+0.73 0.78 0.87 RG 0.6 w 128 245.91 m 128 216.31 l S
+0.73 0.78 0.87 RG 0.6 w 184 245.91 m 184 216.31 l S
+0.73 0.78 0.87 RG 0.6 w 264 245.91 m 264 216.31 l S
+0.73 0.78 0.87 RG 0.6 w 318 245.91 m 318 216.31 l S
+0.73 0.78 0.87 RG 0.6 w 549.28 245.91 m 549.28 216.31 l S
+0.73 0.78 0.87 RG 0.6 w 46 216.31 m 549.28 216.31 l S
+0.93 0.95 0.97 rg 264 186.71 54 29.6 re f
+BT /F1 8 Tf 0.09 0.12 0.18 rg 51 202.91 Td (15/09/2026) Tj ET
+BT /F1 8 Tf 0.09 0.12 0.18 rg 93.26 202.91 Td (/) Tj ET
+BT /F1 8 Tf 0.09 0.12 0.18 rg 51 192.11 Td (21/11/2026) Tj ET
+BT /F1 8 Tf 0.09 0.12 0.18 rg 133 202.91 Td (Face) Tj ET
+BT /F1 8 Tf 0.09 0.12 0.18 rg 153.01 202.91 Td (to) Tj ET
+BT /F1 8 Tf 0.09 0.12 0.18 rg 161.9 202.91 Td (face) Tj ET
+BT /F1 8 Tf 0.09 0.12 0.18 rg 189 202.91 Td (Mental) Tj ET
+BT /F1 8 Tf 0.09 0.12 0.18 rg 215.23 202.91 Td (health) Tj ET
+BT /F2 8 Tf 0.4 0.44 0.52 rg 269 202.91 Td (Need) Tj ET
+BT /F1 8 Tf 0.09 0.12 0.18 rg 323 202.91 Td ('A.B.) Tj ET
+BT /F1 8 Tf 0.09 0.12 0.18 rg 341.87 202.91 Td (said) Tj ET
+BT /F1 8 Tf 0.09 0.12 0.18 rg 358.77 202.91 Td (they) Tj ET
+BT /F1 8 Tf 0.09 0.12 0.18 rg 376.11 202.91 Td (feel) Tj ET
+BT /F1 8 Tf 0.09 0.12 0.18 rg 391.23 202.91 Td (low) Tj ET
+BT /F1 8 Tf 0.09 0.12 0.18 rg 405.46 202.91 Td (most) Tj ET
+BT /F1 8 Tf 0.09 0.12 0.18 rg 425.02 202.91 Td (days') Tj ET
+BT /F1 8 Tf 0.09 0.12 0.18 rg 445.66 202.91 Td (–) Tj ET
+BT /F1 8 Tf 0.09 0.12 0.18 rg 452.34 202.91 Td (States) Tj ET
+BT /F1 8 Tf 0.09 0.12 0.18 rg 477.24 202.91 Td (the) Tj ET
+BT /F1 8 Tf 0.09 0.12 0.18 rg 490.58 202.91 Td (problem) Tj ET
+BT /F1 8 Tf 0.09 0.12 0.18 rg 521.7 202.91 Td (only.) Tj ET
+BT /F1 8 Tf 0.09 0.12 0.18 rg 323 192.11 Td (Typed) Tj ET
+BT /F1 8 Tf 0.09 0.12 0.18 rg 347.46 192.11 Td (in) Tj ET
+BT /F1 8 Tf 0.09 0.12 0.18 rg 355.9 192.11 Td (the) Tj ET
+BT /F1 8 Tf 0.09 0.12 0.18 rg 369.25 192.11 Td (same) Tj ET
+BT /F1 8 Tf 0.09 0.12 0.18 rg 391.03 192.11 Td (sitting) Tj ET
+BT /F1 8 Tf 0.09 0.12 0.18 rg 414.15 192.11 Td (as) Tj ET
+BT /F1 8 Tf 0.09 0.12 0.18 rg 424.82 192.11 Td (four) Tj ET
+BT /F1 8 Tf 0.09 0.12 0.18 rg 440.83 192.11 Td (others.) Tj ET
+0.73 0.78 0.87 RG 0.6 w 46 216.31 m 46 186.71 l S
+0.73 0.78 0.87 RG 0.6 w 128 216.31 m 128 186.71 l S
+0.73 0.78 0.87 RG 0.6 w 184 216.31 m 184 186.71 l S
+0.73 0.78 0.87 RG 0.6 w 264 216.31 m 264 186.71 l S
+0.73 0.78 0.87 RG 0.6 w 318 216.31 m 318 186.71 l S
+0.73 0.78 0.87 RG 0.6 w 549.28 216.31 m 549.28 186.71 l S
+0.73 0.78 0.87 RG 0.6 w 46 186.71 m 549.28 186.71 l S
+0.93 0.95 0.97 rg 264 157.11 54 29.6 re f
+BT /F1 8 Tf 0.09 0.12 0.18 rg 51 173.31 Td (12/10/2026) Tj ET
+BT /F1 8 Tf 0.09 0.12 0.18 rg 93.26 173.31 Td (/) Tj ET
+BT /F1 8 Tf 0.09 0.12 0.18 rg 51 162.51 Td (20/11/2026) Tj ET
+BT /F1 8 Tf 0.09 0.12 0.18 rg 133 173.31 Td (Face) Tj ET
+BT /F1 8 Tf 0.09 0.12 0.18 rg 153.01 173.31 Td (to) Tj ET
+BT /F1 8 Tf 0.09 0.12 0.18 rg 161.9 173.31 Td (face) Tj ET
+BT /F1 8 Tf 0.09 0.12 0.18 rg 189 173.31 Td (Mental) Tj ET
+BT /F1 8 Tf 0.09 0.12 0.18 rg 215.23 173.31 Td (health) Tj ET
+BT /F2 8 Tf 0.4 0.44 0.52 rg 269 173.31 Td (Activity) Tj ET
+BT /F1 8 Tf 0.09 0.12 0.18 rg 323 173.31 Td ('Signposted) Tj ET
+BT /F1 8 Tf 0.09 0.12 0.18 rg 366.78 173.31 Td (to) Tj ET
+BT /F1 8 Tf 0.09 0.12 0.18 rg 375.67 173.31 Td (Mind,) Tj ET
+BT /F1 8 Tf 0.09 0.12 0.18 rg 397.46 173.31 Td (gave) Tj ET
+BT /F1 8 Tf 0.09 0.12 0.18 rg 417.02 173.31 Td (leaflet') Tj ET
+BT /F1 8 Tf 0.09 0.12 0.18 rg 442.12 173.31 Td (–) Tj ET
+BT /F1 8 Tf 0.09 0.12 0.18 rg 448.79 173.31 Td (No) Tj ET
+BT /F1 8 Tf 0.09 0.12 0.18 rg 461.24 173.31 Td (GP) Tj ET
+BT /F1 8 Tf 0.09 0.12 0.18 rg 475.02 173.31 Td (appointment) Tj ET
+BT /F1 8 Tf 0.09 0.12 0.18 rg 521.27 173.31 Td (or) Tj ET
+BT /F1 8 Tf 0.09 0.12 0.18 rg 323 162.51 Td (referral) Tj ET
+BT /F1 8 Tf 0.09 0.12 0.18 rg 350.56 162.51 Td (made;) Tj ET
+BT /F1 8 Tf 0.09 0.12 0.18 rg 375.02 162.51 Td (no) Tj ET
+BT /F1 8 Tf 0.09 0.12 0.18 rg 386.14 162.51 Td (follow-up) Tj ET
+BT /F1 8 Tf 0.09 0.12 0.18 rg 420.37 162.51 Td (recorded.) Tj ET
+0.73 0.78 0.87 RG 0.6 w 46 186.71 m 46 157.11 l S
+0.73 0.78 0.87 RG 0.6 w 128 186.71 m 128 157.11 l S
+0.73 0.78 0.87 RG 0.6 w 184 186.71 m 184 157.11 l S
+0.73 0.78 0.87 RG 0.6 w 264 186.71 m 264 157.11 l S
+0.73 0.78 0.87 RG 0.6 w 318 186.71 m 318 157.11 l S
+0.73 0.78 0.87 RG 0.6 w 549.28 186.71 m 549.28 157.11 l S
+0.73 0.78 0.87 RG 0.6 w 46 157.11 m 549.28 157.11 l S
+0.93 0.95 0.97 rg 264 116.71 54 40.4 re f
+BT /F1 8 Tf 0.09 0.12 0.18 rg 51 143.71 Td (03/11/2026) Tj ET
+BT /F1 8 Tf 0.09 0.12 0.18 rg 133 143.71 Td (Face) Tj ET
+BT /F1 8 Tf 0.09 0.12 0.18 rg 153.01 143.71 Td (to) Tj ET
+BT /F1 8 Tf 0.09 0.12 0.18 rg 161.9 143.71 Td (face) Tj ET
+BT /F1 8 Tf 0.09 0.12 0.18 rg 189 143.71 Td (Money) Tj ET
+BT /F1 8 Tf 0.09 0.12 0.18 rg 215.23 143.71 Td (–) Tj ET
+BT /F1 8 Tf 0.09 0.12 0.18 rg 221.9 143.71 Td (rent) Tj ET
+BT /F1 8 Tf 0.09 0.12 0.18 rg 189 132.91 Td (arrears) Tj ET
+BT /F2 8 Tf 0.4 0.44 0.52 rg 269 143.71 Td (Activity) Tj ET
+BT /F1 8 Tf 0.09 0.12 0.18 rg 323 143.71 Td ('Looked) Tj ET
+BT /F1 8 Tf 0.09 0.12 0.18 rg 352.99 143.71 Td (at) Tj ET
+BT /F1 8 Tf 0.09 0.12 0.18 rg 361.89 143.71 Td (UC) Tj ET
+BT /F1 8 Tf 0.09 0.12 0.18 rg 375.66 143.71 Td (statement) Tj ET
+BT /F1 8 Tf 0.09 0.12 0.18 rg 413.02 143.71 Td (together,) Tj ET
+BT /F1 8 Tf 0.09 0.12 0.18 rg 446.82 143.71 Td (arrears) Tj ET
+BT /F1 8 Tf 0.09 0.12 0.18 rg 474.38 143.71 Td (now) Tj ET
+BT /F1 8 Tf 0.09 0.12 0.18 rg 491.27 143.71 Td (£412') Tj ET
+BT /F1 8 Tf 0.09 0.12 0.18 rg 512.82 143.71 Td (–) Tj ET
+BT /F1 8 Tf 0.09 0.12 0.18 rg 519.49 143.71 Td (Good) Tj ET
+BT /F1 8 Tf 0.09 0.12 0.18 rg 323 132.91 Td (detail) Tj ET
+BT /F1 8 Tf 0.09 0.12 0.18 rg 344.34 132.91 Td (and) Tj ET
+BT /F1 8 Tf 0.09 0.12 0.18 rg 359.91 132.91 Td (same) Tj ET
+BT /F1 8 Tf 0.09 0.12 0.18 rg 381.7 132.91 Td (day.) Tj ET
+BT /F1 8 Tf 0.09 0.12 0.18 rg 399.04 132.91 Td (Needs) Tj ET
+BT /F1 8 Tf 0.09 0.12 0.18 rg 424.38 132.91 Td (the) Tj ET
+BT /F1 8 Tf 0.09 0.12 0.18 rg 437.73 132.91 Td (action) Tj ET
+BT /F1 8 Tf 0.09 0.12 0.18 rg 461.3 132.91 Td (taken:) Tj ET
+BT /F1 8 Tf 0.09 0.12 0.18 rg 485.31 132.91 Td (claim,) Tj ET
+BT /F1 8 Tf 0.09 0.12 0.18 rg 508.42 132.91 Td (DHP) Tj ET
+BT /F1 8 Tf 0.09 0.12 0.18 rg 527.54 132.91 Td (or) Tj ET
+BT /F1 8 Tf 0.09 0.12 0.18 rg 323 122.11 Td (budget.) Tj ET
+0.73 0.78 0.87 RG 0.6 w 46 157.11 m 46 116.71 l S
+0.73 0.78 0.87 RG 0.6 w 128 157.11 m 128 116.71 l S
+0.73 0.78 0.87 RG 0.6 w 184 157.11 m 184 116.71 l S
+0.73 0.78 0.87 RG 0.6 w 264 157.11 m 264 116.71 l S
+0.73 0.78 0.87 RG 0.6 w 318 157.11 m 318 116.71 l S
+0.73 0.78 0.87 RG 0.6 w 549.28 157.11 m 549.28 116.71 l S
+0.73 0.78 0.87 RG 0.6 w 46 116.71 m 549.28 116.71 l S
+0.89 0.95 0.9 rg 264 87.11 54 29.6 re f
+BT /F1 8 Tf 0.09 0.12 0.18 rg 51 103.31 Td (17/11/2026) Tj ET
+BT /F1 8 Tf 0.09 0.12 0.18 rg 93.26 103.31 Td (/) Tj ET
+BT /F1 8 Tf 0.09 0.12 0.18 rg 51 92.51 Td (18/11/2026) Tj ET
+BT /F1 8 Tf 0.09 0.12 0.18 rg 133 103.31 Td (Face) Tj ET
+BT /F1 8 Tf 0.09 0.12 0.18 rg 153.01 103.31 Td (to) Tj ET
+BT /F1 8 Tf 0.09 0.12 0.18 rg 161.9 103.31 Td (face) Tj ET
+BT /F1 8 Tf 0.09 0.12 0.18 rg 189 103.31 Td (Physical) Tj ET
+BT /F1 8 Tf 0.09 0.12 0.18 rg 221.01 103.31 Td (health) Tj ET
+BT /F2 8 Tf 0.18 0.62 0.42 rg 269 103.31 Td (Outcome) Tj ET
+BT /F1 8 Tf 0.09 0.12 0.18 rg 323 103.31 Td ('Attended) Tj ET
+BT /F1 8 Tf 0.09 0.12 0.18 rg 358.78 103.31 Td (GP) Tj ET
+BT /F1 8 Tf 0.09 0.12 0.18 rg 372.56 103.31 Td (with) Tj ET
+BT /F1 8 Tf 0.09 0.12 0.18 rg 389.01 103.31 Td (A.B.,) Tj ET
+BT /F1 8 Tf 0.09 0.12 0.18 rg 408.58 103.31 Td (inhaler) Tj ET
+BT /F1 8 Tf 0.09 0.12 0.18 rg 434.81 103.31 Td (prescribed,) Tj ET
+BT /F1 8 Tf 0.09 0.12 0.18 rg 476.6 103.31 Td (breathing) Tj ET
+BT /F1 8 Tf 0.09 0.12 0.18 rg 512.18 103.31 Td (better') Tj ET
+BT /F1 8 Tf 0.09 0.12 0.18 rg 536.38 103.31 Td (–) Tj ET
+BT /F1 8 Tf 0.09 0.12 0.18 rg 323 92.51 Td (A) Tj ET
+BT /F1 8 Tf 0.09 0.12 0.18 rg 330.56 92.51 Td (real) Tj ET
+BT /F1 8 Tf 0.09 0.12 0.18 rg 346.12 92.51 Td (outcome) Tj ET
+BT /F1 8 Tf 0.09 0.12 0.18 rg 379.02 92.51 Td (with) Tj ET
+BT /F1 8 Tf 0.09 0.12 0.18 rg 395.47 92.51 Td (proof.) Tj ET
+BT /F1 8 Tf 0.09 0.12 0.18 rg 418.15 92.51 Td (This) Tj ET
+BT /F1 8 Tf 0.09 0.12 0.18 rg 435.49 92.51 Td (is) Tj ET
+BT /F1 8 Tf 0.09 0.12 0.18 rg 443.49 92.51 Td (the) Tj ET
+BT /F1 8 Tf 0.09 0.12 0.18 rg 456.83 92.51 Td (standard) Tj ET
+BT /F1 8 Tf 0.09 0.12 0.18 rg 490.18 92.51 Td (for) Tj ET
+BT /F1 8 Tf 0.09 0.12 0.18 rg 501.74 92.51 Td (every) Tj ET
+BT /F1 8 Tf 0.09 0.12 0.18 rg 523.53 92.51 Td (risk.) Tj ET
+0.73 0.78 0.87 RG 0.6 w 46 116.71 m 46 87.11 l S
+0.73 0.78 0.87 RG 0.6 w 128 116.71 m 128 87.11 l S
+0.73 0.78 0.87 RG 0.6 w 184 116.71 m 184 87.11 l S
+0.73 0.78 0.87 RG 0.6 w 264 116.71 m 264 87.11 l S
+0.73 0.78 0.87 RG 0.6 w 318 116.71 m 318 87.11 l S
+0.73 0.78 0.87 RG 0.6 w 549.28 116.71 m 549.28 87.11 l S
+0.73 0.78 0.87 RG 0.6 w 46 87.11 m 549.28 87.11 l S
+BT /F1 7.5 Tf 0.09 0.12 0.18 rg 278.46 28 Td (Page 3 of 6) Tj ET
 endstream
 endobj
 11 0 obj
 << /Type /Page /Parent 2 0 R /MediaBox [0 0 595.28 841.89] /Resources << /Font << /F1 3 0 R /F2 4 0 R /F3 5 0 R >> >> /Contents 10 0 R >>
 endobj
 12 0 obj
-<< /Length 15474 >>
+<< /Length 29176 >>
 stream
 BT /F1 8 Tf 0.29 0.33 0.41 rg 46 811.89 Td (SAMPLE HOUSING LTD \(EXAMPLE\)) Tj ET
 BT /F1 8 Tf 0.29 0.33 0.41 rg 456.38 811.89 Td (CONFIDENTIAL – STAFF) Tj ET
 0.09 0.12 0.18 RG 0.6 w 46 804.89 m 549.28 804.89 l S
-BT /F2 11 Tf 0.09 0.12 0.18 rg 46 775.89 Td (This file is ready to send when:) Tj ET
-BT /F1 9.5 Tf 0.09 0.12 0.18 rg 54 760.49 Td ([) Tj ET
-BT /F1 9.5 Tf 0.09 0.12 0.18 rg 59.28 760.49 Td (]) Tj ET
-BT /F1 9.5 Tf 0.09 0.12 0.18 rg 64.56 760.49 Td (Risk) Tj ET
-BT /F1 9.5 Tf 0.09 0.12 0.18 rg 85.67 760.49 Td (assessment) Tj ET
-BT /F1 9.5 Tf 0.09 0.12 0.18 rg 139 760.49 Td (–) Tj ET
-BT /F1 9.5 Tf 0.09 0.12 0.18 rg 146.92 760.49 Td (every) Tj ET
-BT /F1 9.5 Tf 0.09 0.12 0.18 rg 172.79 760.49 Td (risk) Tj ET
-BT /F1 9.5 Tf 0.09 0.12 0.18 rg 190.2 760.49 Td (scored) Tj ET
-BT /F1 9.5 Tf 0.09 0.12 0.18 rg 221.35 760.49 Td (and) Tj ET
-BT /F1 9.5 Tf 0.09 0.12 0.18 rg 239.84 760.49 Td (described,) Tj ET
-BT /F1 9.5 Tf 0.09 0.12 0.18 rg 286.3 760.49 Td (a) Tj ET
-BT /F1 9.5 Tf 0.09 0.12 0.18 rg 294.23 760.49 Td (specific) Tj ET
-BT /F1 9.5 Tf 0.09 0.12 0.18 rg 328.54 760.49 Td (plan) Tj ET
-BT /F1 9.5 Tf 0.09 0.12 0.18 rg 349.14 760.49 Td (for) Tj ET
-BT /F1 9.5 Tf 0.09 0.12 0.18 rg 362.86 760.49 Td (every) Tj ET
-BT /F1 9.5 Tf 0.09 0.12 0.18 rg 388.73 760.49 Td (5+,) Tj ET
-BT /F1 9.5 Tf 0.09 0.12 0.18 rg 404.84 760.49 Td (signed) Tj ET
-BT /F1 9.5 Tf 0.09 0.12 0.18 rg 435.47 760.49 Td (and) Tj ET
-BT /F1 9.5 Tf 0.09 0.12 0.18 rg 453.96 760.49 Td (dated) Tj ET
-BT /F1 9.5 Tf 0.09 0.12 0.18 rg 480.37 760.49 Td (with) Tj ET
-BT /F1 9.5 Tf 0.09 0.12 0.18 rg 499.9 760.49 Td (the) Tj ET
-BT /F1 9.5 Tf 0.09 0.12 0.18 rg 54 747.19 Td (resident) Tj ET
-BT /F1 9.5 Tf 0.09 0.12 0.18 rg 54 731.89 Td ([) Tj ET
-BT /F1 9.5 Tf 0.09 0.12 0.18 rg 59.28 731.89 Td (]) Tj ET
-BT /F1 9.5 Tf 0.09 0.12 0.18 rg 64.56 731.89 Td (Late) Tj ET
-BT /F1 9.5 Tf 0.09 0.12 0.18 rg 85.69 731.89 Td (entries) Tj ET
-BT /F1 9.5 Tf 0.09 0.12 0.18 rg 116.84 731.89 Td (–) Tj ET
-BT /F1 9.5 Tf 0.09 0.12 0.18 rg 124.77 731.89 Td (anything) Tj ET
-BT /F1 9.5 Tf 0.09 0.12 0.18 rg 163.32 731.89 Td (added) Tj ET
-BT /F1 9.5 Tf 0.09 0.12 0.18 rg 192.37 731.89 Td (now) Tj ET
-BT /F1 9.5 Tf 0.09 0.12 0.18 rg 212.43 731.89 Td (is) Tj ET
-BT /F1 9.5 Tf 0.09 0.12 0.18 rg 221.93 731.89 Td (headed) Tj ET
-BT /F1 9.5 Tf 0.09 0.12 0.18 rg 256.26 731.89 Td (LATE) Tj ET
-BT /F1 9.5 Tf 0.09 0.12 0.18 rg 282.67 731.89 Td (ENTRY) Tj ET
-BT /F1 9.5 Tf 0.09 0.12 0.18 rg 317.5 731.89 Td (with) Tj ET
-BT /F1 9.5 Tf 0.09 0.12 0.18 rg 337.03 731.89 Td (today's) Tj ET
-BT /F1 9.5 Tf 0.09 0.12 0.18 rg 369.48 731.89 Td (date,) Tj ET
-BT /F1 9.5 Tf 0.09 0.12 0.18 rg 393.25 731.89 Td (your) Tj ET
-BT /F1 9.5 Tf 0.09 0.12 0.18 rg 414.36 731.89 Td (name) Tj ET
-BT /F1 9.5 Tf 0.09 0.12 0.18 rg 440.76 731.89 Td (and) Tj ET
-BT /F1 9.5 Tf 0.09 0.12 0.18 rg 459.25 731.89 Td (the) Tj ET
-BT /F1 9.5 Tf 0.09 0.12 0.18 rg 475.1 731.89 Td (reason) Tj ET
-BT /F1 9.5 Tf 0.09 0.12 0.18 rg 54 716.59 Td ([) Tj ET
-BT /F1 9.5 Tf 0.09 0.12 0.18 rg 59.28 716.59 Td (]) Tj ET
-BT /F1 9.5 Tf 0.09 0.12 0.18 rg 64.56 716.59 Td (Signed) Tj ET
-BT /F1 9.5 Tf 0.09 0.12 0.18 rg 96.78 716.59 Td (off) Tj ET
-BT /F1 9.5 Tf 0.09 0.12 0.18 rg 109.98 716.59 Td (–) Tj ET
-BT /F1 9.5 Tf 0.09 0.12 0.18 rg 117.91 716.59 Td (your) Tj ET
-BT /F1 9.5 Tf 0.09 0.12 0.18 rg 139.03 716.59 Td (manager) Tj ET
-BT /F1 9.5 Tf 0.09 0.12 0.18 rg 179.15 716.59 Td (has) Tj ET
-BT /F1 9.5 Tf 0.09 0.12 0.18 rg 197.11 716.59 Td (checked) Tj ET
-BT /F1 9.5 Tf 0.09 0.12 0.18 rg 235.13 716.59 Td (the) Tj ET
-BT /F1 9.5 Tf 0.09 0.12 0.18 rg 250.97 716.59 Td (file) Tj ET
-BT /F1 9.5 Tf 0.09 0.12 0.18 rg 265.76 716.59 Td (on) Tj ET
-BT /F1 9.5 Tf 0.09 0.12 0.18 rg 278.96 716.59 Td (Mon) Tj ET
-BT /F1 9.5 Tf 0.09 0.12 0.18 rg 300.08 716.59 Td (21) Tj ET
-BT /F1 9.5 Tf 0.09 0.12 0.18 rg 313.28 716.59 Td (Dec) Tj ET
-BT /F2 11 Tf 0.09 0.12 0.18 rg 46 692.69 Td (Outcome actions – what must change for each resident \(do these first\)) Tj ET
-0.9 0.93 0.96 rg 46 666.69 503.28 18 re f
-0.73 0.78 0.87 RG 0.6 w 46 684.69 m 549.28 684.69 l S
-BT /F2 8.5 Tf 0.09 0.12 0.18 rg 51 672.19 Td (Action) Tj ET
-BT /F2 8.5 Tf 0.09 0.12 0.18 rg 458.28 672.19 Td (By) Tj ET
-0.73 0.78 0.87 RG 0.6 w 46 684.69 m 46 666.69 l S
-0.73 0.78 0.87 RG 0.6 w 453.28 684.69 m 453.28 666.69 l S
-0.73 0.78 0.87 RG 0.6 w 549.28 684.69 m 549.28 666.69 l S
-0.73 0.78 0.87 RG 0.6 w 46 666.69 m 549.28 666.69 l S
-BT /F2 9 Tf 0.09 0.12 0.18 rg 51 652.12 Td (A.B.) Tj ET
-BT /F1 9 Tf 0.09 0.12 0.18 rg 71.5 652.12 Td (–) Tj ET
-BT /F2 9 Tf 0.09 0.12 0.18 rg 79.01 652.12 Td (Money) Tj ET
-BT /F2 9 Tf 0.09 0.12 0.18 rg 110.01 652.12 Td (–) Tj ET
-BT /F2 9 Tf 0.09 0.12 0.18 rg 117.52 652.12 Td (rent) Tj ET
-BT /F2 9 Tf 0.09 0.12 0.18 rg 137.02 652.12 Td (arrears) Tj ET
-BT /F2 9 Tf 0.09 0.12 0.18 rg 170.04 652.12 Td (\(6\):) Tj ET
-BT /F1 9 Tf 0.09 0.12 0.18 rg 186.54 652.12 Td (Income) Tj ET
-BT /F1 9 Tf 0.09 0.12 0.18 rg 218.55 652.12 Td (check) Tj ET
-BT /F1 9 Tf 0.09 0.12 0.18 rg 244.56 652.12 Td (done) Tj ET
-BT /F1 9 Tf 0.09 0.12 0.18 rg 267.08 652.12 Td (and) Tj ET
-BT /F1 9 Tf 0.09 0.12 0.18 rg 284.6 652.12 Td (any) Tj ET
-BT /F1 9 Tf 0.09 0.12 0.18 rg 301.61 652.12 Td (missing) Tj ET
-BT /F1 9 Tf 0.09 0.12 0.18 rg 334.61 652.12 Td (benefit) Tj ET
-BT /F1 9 Tf 0.09 0.12 0.18 rg 364.13 652.12 Td (claimed) Tj ET
-BT /F1 9 Tf 0.09 0.12 0.18 rg 397.64 652.12 Td (together;) Tj ET
-BT /F1 9 Tf 0.09 0.12 0.18 rg 435.66 652.12 Td (a) Tj ET
-BT /F1 9 Tf 0.09 0.12 0.18 rg 51 639.97 Td (written) Tj ET
-BT /F1 9 Tf 0.09 0.12 0.18 rg 80.01 639.97 Td (budget) Tj ET
-BT /F1 9 Tf 0.09 0.12 0.18 rg 110.03 639.97 Td (agreed.) Tj ET
-BT /F1 9 Tf 0.09 0.12 0.18 rg 143.05 639.97 Td (Save) Tj ET
-BT /F1 9 Tf 0.09 0.12 0.18 rg 166.07 639.97 Td (the) Tj ET
-BT /F1 9 Tf 0.09 0.12 0.18 rg 181.08 639.97 Td (claim) Tj ET
-BT /F1 9 Tf 0.09 0.12 0.18 rg 204.58 639.97 Td (reference) Tj ET
-BT /F1 9 Tf 0.09 0.12 0.18 rg 245.09 639.97 Td (and) Tj ET
-BT /F1 9 Tf 0.09 0.12 0.18 rg 262.61 639.97 Td (signed) Tj ET
-BT /F1 9 Tf 0.09 0.12 0.18 rg 291.62 639.97 Td (budget.) Tj ET
-BT /F2 9 Tf 0.09 0.12 0.18 rg 458.28 652.12 Td (Thu) Tj ET
-BT /F2 9 Tf 0.09 0.12 0.18 rg 477.28 652.12 Td (10) Tj ET
-BT /F2 9 Tf 0.09 0.12 0.18 rg 489.79 652.12 Td (Dec) Tj ET
-0.73 0.78 0.87 RG 0.6 w 46 666.69 m 46 634.39 l S
-0.73 0.78 0.87 RG 0.6 w 453.28 666.69 m 453.28 634.39 l S
-0.73 0.78 0.87 RG 0.6 w 549.28 666.69 m 549.28 634.39 l S
-0.73 0.78 0.87 RG 0.6 w 46 634.39 m 549.28 634.39 l S
-BT /F2 9 Tf 0.09 0.12 0.18 rg 51 619.82 Td (A.B.) Tj ET
-BT /F1 9 Tf 0.09 0.12 0.18 rg 71.5 619.82 Td (–) Tj ET
-BT /F2 9 Tf 0.09 0.12 0.18 rg 79.01 619.82 Td (Mental) Tj ET
-BT /F2 9 Tf 0.09 0.12 0.18 rg 110.01 619.82 Td (health) Tj ET
-BT /F2 9 Tf 0.09 0.12 0.18 rg 139.02 619.82 Td (–) Tj ET
-BT /F2 9 Tf 0.09 0.12 0.18 rg 146.53 619.82 Td (low) Tj ET
-BT /F2 9 Tf 0.09 0.12 0.18 rg 164.03 619.82 Td (mood) Tj ET
-BT /F2 9 Tf 0.09 0.12 0.18 rg 191.03 619.82 Td (\(7\):) Tj ET
-BT /F1 9 Tf 0.09 0.12 0.18 rg 207.53 619.82 Td (GP) Tj ET
-BT /F1 9 Tf 0.09 0.12 0.18 rg 223.04 619.82 Td (appointment) Tj ET
-BT /F1 9 Tf 0.09 0.12 0.18 rg 275.06 619.82 Td (booked) Tj ET
-BT /F1 9 Tf 0.09 0.12 0.18 rg 307.09 619.82 Td (or) Tj ET
-BT /F1 9 Tf 0.09 0.12 0.18 rg 317.59 619.82 Td (a) Tj ET
-BT /F1 9 Tf 0.09 0.12 0.18 rg 325.1 619.82 Td (talking) Tj ET
-BT /F1 9 Tf 0.09 0.12 0.18 rg 353.61 619.82 Td (therapies) Tj ET
-BT /F1 9 Tf 0.09 0.12 0.18 rg 393.13 619.82 Td (referral) Tj ET
-BT /F1 9 Tf 0.09 0.12 0.18 rg 424.13 619.82 Td (made) Tj ET
-BT /F1 9 Tf 0.09 0.12 0.18 rg 51 607.67 Td (together.) Tj ET
-BT /F1 9 Tf 0.09 0.12 0.18 rg 89.03 607.67 Td (Save) Tj ET
-BT /F1 9 Tf 0.09 0.12 0.18 rg 112.04 607.67 Td (the) Tj ET
-BT /F1 9 Tf 0.09 0.12 0.18 rg 127.05 607.67 Td (appointment) Tj ET
-BT /F1 9 Tf 0.09 0.12 0.18 rg 179.08 607.67 Td (letter) Tj ET
-BT /F1 9 Tf 0.09 0.12 0.18 rg 201.59 607.67 Td (or) Tj ET
-BT /F1 9 Tf 0.09 0.12 0.18 rg 212.09 607.67 Td (referral) Tj ET
-BT /F1 9 Tf 0.09 0.12 0.18 rg 243.1 607.67 Td (confirmation.) Tj ET
-BT /F2 9 Tf 0.09 0.12 0.18 rg 458.28 619.82 Td (Fri) Tj ET
-BT /F2 9 Tf 0.09 0.12 0.18 rg 472.28 619.82 Td (11) Tj ET
-BT /F2 9 Tf 0.09 0.12 0.18 rg 484.79 619.82 Td (Dec) Tj ET
-0.73 0.78 0.87 RG 0.6 w 46 634.39 m 46 602.09 l S
-0.73 0.78 0.87 RG 0.6 w 453.28 634.39 m 453.28 602.09 l S
-0.73 0.78 0.87 RG 0.6 w 549.28 634.39 m 549.28 602.09 l S
-0.73 0.78 0.87 RG 0.6 w 46 602.09 m 549.28 602.09 l S
-BT /F2 11 Tf 0.09 0.12 0.18 rg 46 582.09 Td (Record fixes) Tj ET
-0.9 0.93 0.96 rg 46 556.09 503.28 18 re f
-0.73 0.78 0.87 RG 0.6 w 46 574.09 m 549.28 574.09 l S
-BT /F2 8.5 Tf 0.09 0.12 0.18 rg 51 561.59 Td (Action) Tj ET
-BT /F2 8.5 Tf 0.09 0.12 0.18 rg 458.28 561.59 Td (By) Tj ET
-0.73 0.78 0.87 RG 0.6 w 46 574.09 m 46 556.09 l S
-0.73 0.78 0.87 RG 0.6 w 453.28 574.09 m 453.28 556.09 l S
-0.73 0.78 0.87 RG 0.6 w 549.28 574.09 m 549.28 556.09 l S
-0.73 0.78 0.87 RG 0.6 w 46 556.09 m 549.28 556.09 l S
-BT /F2 9 Tf 0.09 0.12 0.18 rg 51 541.52 Td (A.B.) Tj ET
-BT /F1 9 Tf 0.09 0.12 0.18 rg 71.5 541.52 Td (–) Tj ET
-BT /F1 9 Tf 0.09 0.12 0.18 rg 79.01 541.52 Td (Review) Tj ET
-BT /F1 9 Tf 0.09 0.12 0.18 rg 111.01 541.52 Td (the) Tj ET
-BT /F1 9 Tf 0.09 0.12 0.18 rg 126.02 541.52 Td (STAR) Tj ET
-BT /F1 9 Tf 0.09 0.12 0.18 rg 152.53 541.52 Td (mental) Tj ET
-BT /F1 9 Tf 0.09 0.12 0.18 rg 182.04 541.52 Td (health) Tj ET
-BT /F1 9 Tf 0.09 0.12 0.18 rg 209.06 541.52 Td (and) Tj ET
-BT /F1 9 Tf 0.09 0.12 0.18 rg 226.57 541.52 Td (money) Tj ET
-BT /F1 9 Tf 0.09 0.12 0.18 rg 256.08 541.52 Td (areas) Tj ET
-BT /F1 9 Tf 0.09 0.12 0.18 rg 458.28 541.52 Td (Wed) Tj ET
-BT /F1 9 Tf 0.09 0.12 0.18 rg 479.29 541.52 Td (9) Tj ET
-BT /F1 9 Tf 0.09 0.12 0.18 rg 486.79 541.52 Td (Dec) Tj ET
-0.73 0.78 0.87 RG 0.6 w 46 556.09 m 46 535.94 l S
-0.73 0.78 0.87 RG 0.6 w 453.28 556.09 m 453.28 535.94 l S
-0.73 0.78 0.87 RG 0.6 w 549.28 556.09 m 549.28 535.94 l S
-0.73 0.78 0.87 RG 0.6 w 46 535.94 m 549.28 535.94 l S
-BT /F2 9 Tf 0.09 0.12 0.18 rg 51 521.37 Td (C.D.) Tj ET
-BT /F1 9 Tf 0.09 0.12 0.18 rg 71.5 521.37 Td (–) Tj ET
-BT /F1 9 Tf 0.09 0.12 0.18 rg 79.01 521.37 Td (Stop) Tj ET
-BT /F1 9 Tf 0.09 0.12 0.18 rg 100.02 521.37 Td (late) Tj ET
-BT /F1 9 Tf 0.09 0.12 0.18 rg 117.03 521.37 Td (write-ups.) Tj ET
-BT /F1 9 Tf 0.09 0.12 0.18 rg 158.54 521.37 Td (Anything) Tj ET
-BT /F1 9 Tf 0.09 0.12 0.18 rg 196.06 521.37 Td (still) Tj ET
-BT /F1 9 Tf 0.09 0.12 0.18 rg 211.56 521.37 Td (missing) Tj ET
-BT /F1 9 Tf 0.09 0.12 0.18 rg 244.56 521.37 Td (is) Tj ET
-BT /F1 9 Tf 0.09 0.12 0.18 rg 253.56 521.37 Td (added) Tj ET
-BT /F1 9 Tf 0.09 0.12 0.18 rg 281.09 521.37 Td (as) Tj ET
-BT /F1 9 Tf 0.09 0.12 0.18 rg 293.09 521.37 Td (a) Tj ET
-BT /F1 9 Tf 0.09 0.12 0.18 rg 300.6 521.37 Td (LATE) Tj ET
-BT /F1 9 Tf 0.09 0.12 0.18 rg 325.61 521.37 Td (ENTRY) Tj ET
-BT /F1 9 Tf 0.09 0.12 0.18 rg 358.61 521.37 Td (note.) Tj ET
-BT /F1 9 Tf 0.09 0.12 0.18 rg 458.28 521.37 Td (Thu) Tj ET
-BT /F1 9 Tf 0.09 0.12 0.18 rg 476.29 521.37 Td (10) Tj ET
-BT /F1 9 Tf 0.09 0.12 0.18 rg 488.8 521.37 Td (Dec) Tj ET
-0.73 0.78 0.87 RG 0.6 w 46 535.94 m 46 515.79 l S
-0.73 0.78 0.87 RG 0.6 w 453.28 535.94 m 453.28 515.79 l S
-0.73 0.78 0.87 RG 0.6 w 549.28 535.94 m 549.28 515.79 l S
-0.73 0.78 0.87 RG 0.6 w 46 515.79 m 549.28 515.79 l S
-BT /F2 9 Tf 0.09 0.12 0.18 rg 51 501.22 Td (C.D.) Tj ET
-BT /F1 9 Tf 0.09 0.12 0.18 rg 71.5 501.22 Td (–) Tj ET
-BT /F1 9 Tf 0.09 0.12 0.18 rg 79.01 501.22 Td (Notes) Tj ET
-BT /F1 9 Tf 0.09 0.12 0.18 rg 105.02 501.22 Td (need) Tj ET
-BT /F1 9 Tf 0.09 0.12 0.18 rg 127.54 501.22 Td (enough) Tj ET
-BT /F1 9 Tf 0.09 0.12 0.18 rg 160.06 501.22 Td (detail:) Tj ET
-BT /F1 9 Tf 0.09 0.12 0.18 rg 186.58 501.22 Td (who,) Tj ET
-BT /F1 9 Tf 0.09 0.12 0.18 rg 208.09 501.22 Td (what) Tj ET
-BT /F1 9 Tf 0.09 0.12 0.18 rg 229.6 501.22 Td (was) Tj ET
-BT /F1 9 Tf 0.09 0.12 0.18 rg 248.1 501.22 Td (discussed,) Tj ET
-BT /F1 9 Tf 0.09 0.12 0.18 rg 293.12 501.22 Td (what) Tj ET
-BT /F1 9 Tf 0.09 0.12 0.18 rg 314.63 501.22 Td (happens) Tj ET
-BT /F1 9 Tf 0.09 0.12 0.18 rg 351.65 501.22 Td (next.) Tj ET
-BT /F1 9 Tf 0.09 0.12 0.18 rg 458.28 501.22 Td (Fri) Tj ET
-BT /F1 9 Tf 0.09 0.12 0.18 rg 471.28 501.22 Td (11) Tj ET
-BT /F1 9 Tf 0.09 0.12 0.18 rg 483.79 501.22 Td (Dec) Tj ET
-0.73 0.78 0.87 RG 0.6 w 46 515.79 m 46 495.64 l S
-0.73 0.78 0.87 RG 0.6 w 453.28 515.79 m 453.28 495.64 l S
-0.73 0.78 0.87 RG 0.6 w 549.28 515.79 m 549.28 495.64 l S
-0.73 0.78 0.87 RG 0.6 w 46 495.64 m 549.28 495.64 l S
-BT /F3 9.5 Tf 0.09 0.12 0.18 rg 46 472.24 Td (A) Tj ET
-BT /F3 9.5 Tf 0.09 0.12 0.18 rg 54.98 472.24 Td (good) Tj ET
-BT /F3 9.5 Tf 0.09 0.12 0.18 rg 78.75 472.24 Td (note) Tj ET
-BT /F3 9.5 Tf 0.09 0.12 0.18 rg 99.87 472.24 Td (says) Tj ET
-BT /F3 9.5 Tf 0.09 0.12 0.18 rg 122.05 472.24 Td (what) Tj ET
-BT /F3 9.5 Tf 0.09 0.12 0.18 rg 144.75 472.24 Td (you) Tj ET
-BT /F3 9.5 Tf 0.09 0.12 0.18 rg 162.71 472.24 Td (did,) Tj ET
-BT /F3 9.5 Tf 0.09 0.12 0.18 rg 180.66 472.24 Td (who) Tj ET
-BT /F3 9.5 Tf 0.09 0.12 0.18 rg 200.73 472.24 Td (was) Tj ET
-BT /F3 9.5 Tf 0.09 0.12 0.18 rg 220.26 472.24 Td (involved,) Tj ET
-BT /F3 9.5 Tf 0.09 0.12 0.18 rg 260.39 472.24 Td (what) Tj ET
-BT /F3 9.5 Tf 0.09 0.12 0.18 rg 283.09 472.24 Td (changed) Tj ET
-BT /F3 9.5 Tf 0.09 0.12 0.18 rg 322.17 472.24 Td (for) Tj ET
-BT /F3 9.5 Tf 0.09 0.12 0.18 rg 335.9 472.24 Td (the) Tj ET
-BT /F3 9.5 Tf 0.09 0.12 0.18 rg 351.75 472.24 Td (resident) Tj ET
-BT /F3 9.5 Tf 0.09 0.12 0.18 rg 388.18 472.24 Td (and) Tj ET
-BT /F3 9.5 Tf 0.09 0.12 0.18 rg 406.67 472.24 Td (what) Tj ET
-BT /F3 9.5 Tf 0.09 0.12 0.18 rg 429.37 472.24 Td (happens) Tj ET
-BT /F3 9.5 Tf 0.09 0.12 0.18 rg 468.46 472.24 Td (next.) Tj ET
-BT /F3 9.5 Tf 0.09 0.12 0.18 rg 491.69 472.24 Td (It) Tj ET
-BT /F3 9.5 Tf 0.09 0.12 0.18 rg 499.62 472.24 Td (links) Tj ET
-BT /F3 9.5 Tf 0.09 0.12 0.18 rg 521.26 472.24 Td (to) Tj ET
-BT /F3 9.5 Tf 0.09 0.12 0.18 rg 531.82 472.24 Td (a) Tj ET
-BT /F3 9.5 Tf 0.09 0.12 0.18 rg 46 458.94 Td (risk) Tj ET
-BT /F3 9.5 Tf 0.09 0.12 0.18 rg 63.41 458.94 Td (or) Tj ET
-BT /F3 9.5 Tf 0.09 0.12 0.18 rg 74.5 458.94 Td (goal,) Tj ET
-BT /F3 9.5 Tf 0.09 0.12 0.18 rg 97.74 458.94 Td (is) Tj ET
-BT /F3 9.5 Tf 0.09 0.12 0.18 rg 107.24 458.94 Td (written) Tj ET
-BT /F3 9.5 Tf 0.09 0.12 0.18 rg 137.86 458.94 Td (on) Tj ET
-BT /F3 9.5 Tf 0.09 0.12 0.18 rg 151.06 458.94 Td (the) Tj ET
-BT /F3 9.5 Tf 0.09 0.12 0.18 rg 166.91 458.94 Td (day,) Tj ET
-BT /F3 9.5 Tf 0.09 0.12 0.18 rg 187.5 458.94 Td (and) Tj ET
-BT /F3 9.5 Tf 0.09 0.12 0.18 rg 205.99 458.94 Td (is) Tj ET
-BT /F3 9.5 Tf 0.09 0.12 0.18 rg 215.49 458.94 Td (signed.) Tj ET
-0.73 0.78 0.87 RG 0.6 w 46 439.04 m 46 412.04 l S
-0.73 0.78 0.87 RG 0.6 w 378.16 439.04 m 378.16 412.04 l S
-0.73 0.78 0.87 RG 0.6 w 413.39 439.04 m 413.39 412.04 l S
-0.73 0.78 0.87 RG 0.6 w 493.92 439.04 m 493.92 412.04 l S
-0.73 0.78 0.87 RG 0.6 w 549.28 439.04 m 549.28 412.04 l S
-0.73 0.78 0.87 RG 0.6 w 46 439.04 m 549.28 439.04 l S
-0.73 0.78 0.87 RG 0.6 w 46 412.04 m 549.28 412.04 l S
-BT /F1 9 Tf 0.09 0.12 0.18 rg 51 428.04 Td (Signed \(worker\)) Tj ET
-BT /F1 9 Tf 0.09 0.12 0.18 rg 418.39 428.04 Td (Date) Tj ET
-0.73 0.78 0.87 RG 0.6 w 46 412.04 m 46 385.04 l S
-0.73 0.78 0.87 RG 0.6 w 378.16 412.04 m 378.16 385.04 l S
-0.73 0.78 0.87 RG 0.6 w 413.39 412.04 m 413.39 385.04 l S
-0.73 0.78 0.87 RG 0.6 w 493.92 412.04 m 493.92 385.04 l S
-0.73 0.78 0.87 RG 0.6 w 549.28 412.04 m 549.28 385.04 l S
-0.73 0.78 0.87 RG 0.6 w 46 412.04 m 549.28 412.04 l S
-0.73 0.78 0.87 RG 0.6 w 46 385.04 m 549.28 385.04 l S
-BT /F1 9 Tf 0.09 0.12 0.18 rg 51 401.04 Td (Reviewed by \(manager\)) Tj ET
-BT /F1 9 Tf 0.09 0.12 0.18 rg 418.39 401.04 Td (Date) Tj ET
-BT /F1 7.5 Tf 0.09 0.12 0.18 rg 278.46 28 Td (Page 4 of 4) Tj ET
+0.9 0.93 0.96 rg 46 769.89 503.28 18 re f
+0.73 0.78 0.87 RG 0.6 w 46 787.89 m 549.28 787.89 l S
+BT /F2 8.5 Tf 0.09 0.12 0.18 rg 51 775.39 Td (Session / written) Tj ET
+BT /F2 8.5 Tf 0.09 0.12 0.18 rg 133 775.39 Td (Mode) Tj ET
+BT /F2 8.5 Tf 0.09 0.12 0.18 rg 189 775.39 Td (Risk) Tj ET
+BT /F2 8.5 Tf 0.09 0.12 0.18 rg 269 775.39 Td (Reached) Tj ET
+BT /F2 8.5 Tf 0.09 0.12 0.18 rg 323 775.39 Td (What the note says, and what's missing) Tj ET
+0.73 0.78 0.87 RG 0.6 w 46 787.89 m 46 769.89 l S
+0.73 0.78 0.87 RG 0.6 w 128 787.89 m 128 769.89 l S
+0.73 0.78 0.87 RG 0.6 w 184 787.89 m 184 769.89 l S
+0.73 0.78 0.87 RG 0.6 w 264 787.89 m 264 769.89 l S
+0.73 0.78 0.87 RG 0.6 w 318 787.89 m 318 769.89 l S
+0.73 0.78 0.87 RG 0.6 w 549.28 787.89 m 549.28 769.89 l S
+0.73 0.78 0.87 RG 0.6 w 46 769.89 m 549.28 769.89 l S
+0.93 0.95 0.97 rg 264 740.29 54 29.6 re f
+BT /F1 8 Tf 0.09 0.12 0.18 rg 51 756.49 Td (01/12/2026) Tj ET
+BT /F1 8 Tf 0.09 0.12 0.18 rg 133 756.49 Td (Phone) Tj ET
+BT /F1 8 Tf 0.09 0.12 0.18 rg 189 756.49 Td (none) Tj ET
+BT /F2 8 Tf 0.4 0.44 0.52 rg 269 756.49 Td (Need) Tj ET
+BT /F1 8 Tf 0.09 0.12 0.18 rg 323 756.49 Td ('Welfare) Tj ET
+BT /F1 8 Tf 0.09 0.12 0.18 rg 354.31 756.49 Td (call,) Tj ET
+BT /F1 8 Tf 0.09 0.12 0.18 rg 370.76 756.49 Td (A.B.) Tj ET
+BT /F1 8 Tf 0.09 0.12 0.18 rg 388.1 756.49 Td (is) Tj ET
+BT /F1 8 Tf 0.09 0.12 0.18 rg 396.1 756.49 Td (fine') Tj ET
+BT /F1 8 Tf 0.09 0.12 0.18 rg 412.75 756.49 Td (–) Tj ET
+BT /F1 8 Tf 0.09 0.12 0.18 rg 419.42 756.49 Td (Says) Tj ET
+BT /F1 8 Tf 0.09 0.12 0.18 rg 439.43 756.49 Td (nothing) Tj ET
+BT /F1 8 Tf 0.09 0.12 0.18 rg 467.9 756.49 Td (about) Tj ET
+BT /F1 8 Tf 0.09 0.12 0.18 rg 490.14 756.49 Td (what) Tj ET
+BT /F1 8 Tf 0.09 0.12 0.18 rg 509.26 756.49 Td (was) Tj ET
+BT /F1 8 Tf 0.09 0.12 0.18 rg 323 745.69 Td (discussed.) Tj ET
+BT /F1 8 Tf 0.09 0.12 0.18 rg 363.02 745.69 Td (Welfare) Tj ET
+BT /F1 8 Tf 0.09 0.12 0.18 rg 392.8 745.69 Td (checks) Tj ET
+BT /F1 8 Tf 0.09 0.12 0.18 rg 419.92 745.69 Td (need) Tj ET
+BT /F1 8 Tf 0.09 0.12 0.18 rg 439.94 745.69 Td (content.) Tj ET
+0.73 0.78 0.87 RG 0.6 w 46 769.89 m 46 740.29 l S
+0.73 0.78 0.87 RG 0.6 w 128 769.89 m 128 740.29 l S
+0.73 0.78 0.87 RG 0.6 w 184 769.89 m 184 740.29 l S
+0.73 0.78 0.87 RG 0.6 w 264 769.89 m 264 740.29 l S
+0.73 0.78 0.87 RG 0.6 w 318 769.89 m 318 740.29 l S
+0.73 0.78 0.87 RG 0.6 w 549.28 769.89 m 549.28 740.29 l S
+0.73 0.78 0.87 RG 0.6 w 46 740.29 m 549.28 740.29 l S
+BT /F1 8.5 Tf 0.71 0.14 0.09 rg 46 726.09 Td (1) Tj ET
+BT /F1 8.5 Tf 0.71 0.14 0.09 rg 53.09 726.09 Td (of) Tj ET
+BT /F1 8.5 Tf 0.71 0.14 0.09 rg 62.54 726.09 Td (6) Tj ET
+BT /F1 8.5 Tf 0.71 0.14 0.09 rg 69.63 726.09 Td (notes) Tj ET
+BT /F1 8.5 Tf 0.71 0.14 0.09 rg 92.78 726.09 Td (reach) Tj ET
+BT /F1 8.5 Tf 0.71 0.14 0.09 rg 116.41 726.09 Td (an) Tj ET
+BT /F1 8.5 Tf 0.71 0.14 0.09 rg 128.22 726.09 Td (output) Tj ET
+BT /F1 8.5 Tf 0.71 0.14 0.09 rg 154.21 726.09 Td (or) Tj ET
+BT /F1 8.5 Tf 0.71 0.14 0.09 rg 164.13 726.09 Td (outcome.) Tj ET
+BT /F1 8.5 Tf 0.71 0.14 0.09 rg 201.46 726.09 Td (Most) Tj ET
+BT /F1 8.5 Tf 0.71 0.14 0.09 rg 222.24 726.09 Td (stop) Tj ET
+BT /F1 8.5 Tf 0.71 0.14 0.09 rg 240.67 726.09 Td (at) Tj ET
+BT /F1 8.5 Tf 0.71 0.14 0.09 rg 250.12 726.09 Td (the) Tj ET
+BT /F1 8.5 Tf 0.71 0.14 0.09 rg 264.3 726.09 Td (activity:) Tj ET
+BT /F1 8.5 Tf 0.71 0.14 0.09 rg 295 726.09 Td (the) Tj ET
+BT /F1 8.5 Tf 0.71 0.14 0.09 rg 309.18 726.09 Td (support) Tj ET
+BT /F1 8.5 Tf 0.71 0.14 0.09 rg 339.89 726.09 Td (is) Tj ET
+BT /F1 8.5 Tf 0.71 0.14 0.09 rg 348.39 726.09 Td (described,) Tj ET
+BT /F1 8.5 Tf 0.71 0.14 0.09 rg 389.96 726.09 Td (but) Tj ET
+BT /F1 8.5 Tf 0.71 0.14 0.09 rg 404.14 726.09 Td (not) Tj ET
+BT /F1 8.5 Tf 0.71 0.14 0.09 rg 418.32 726.09 Td (what) Tj ET
+BT /F1 8.5 Tf 0.71 0.14 0.09 rg 438.63 726.09 Td (came) Tj ET
+BT /F1 8.5 Tf 0.71 0.14 0.09 rg 461.78 726.09 Td (of) Tj ET
+BT /F1 8.5 Tf 0.71 0.14 0.09 rg 471.23 726.09 Td (it.) Tj ET
+BT /F2 11 Tf 0.09 0.12 0.18 rg 46 706.39 Td (Document check) Tj ET
+0.9 0.93 0.96 rg 46 680.39 503.28 18 re f
+0.73 0.78 0.87 RG 0.6 w 46 698.39 m 549.28 698.39 l S
+BT /F2 8.5 Tf 0.09 0.12 0.18 rg 51 685.89 Td (Document) Tj ET
+BT /F2 8.5 Tf 0.09 0.12 0.18 rg 171 685.89 Td (Status) Tj ET
+BT /F2 8.5 Tf 0.09 0.12 0.18 rg 241 685.89 Td (What we found) Tj ET
+0.73 0.78 0.87 RG 0.6 w 46 698.39 m 46 680.39 l S
+0.73 0.78 0.87 RG 0.6 w 166 698.39 m 166 680.39 l S
+0.73 0.78 0.87 RG 0.6 w 236 698.39 m 236 680.39 l S
+0.73 0.78 0.87 RG 0.6 w 549.28 698.39 m 549.28 680.39 l S
+0.73 0.78 0.87 RG 0.6 w 46 680.39 m 549.28 680.39 l S
+BT /F2 8.5 Tf 0.09 0.12 0.18 rg 51 666.4 Td (Support) Tj ET
+BT /F2 8.5 Tf 0.09 0.12 0.18 rg 85.94 666.4 Td (notes) Tj ET
+BT /F2 8.5 Tf 0.71 0.14 0.09 rg 171 666.4 Td (Unreliable) Tj ET
+BT /F1 8.5 Tf 0.09 0.12 0.18 rg 241 666.4 Td (Six) Tj ET
+BT /F1 8.5 Tf 0.09 0.12 0.18 rg 255.17 666.4 Td (notes) Tj ET
+BT /F1 8.5 Tf 0.09 0.12 0.18 rg 278.32 666.4 Td (for) Tj ET
+BT /F1 8.5 Tf 0.09 0.12 0.18 rg 290.61 666.4 Td (September) Tj ET
+BT /F1 8.5 Tf 0.09 0.12 0.18 rg 334.54 666.4 Td (and) Tj ET
+BT /F1 8.5 Tf 0.09 0.12 0.18 rg 351.08 666.4 Td (October) Tj ET
+BT /F1 8.5 Tf 0.09 0.12 0.18 rg 383.68 666.4 Td (were) Tj ET
+BT /F1 8.5 Tf 0.09 0.12 0.18 rg 404.46 666.4 Td (created) Tj ET
+BT /F1 8.5 Tf 0.09 0.12 0.18 rg 435.17 666.4 Td (on) Tj ET
+BT /F1 8.5 Tf 0.09 0.12 0.18 rg 446.99 666.4 Td (20–21) Tj ET
+BT /F1 8.5 Tf 0.09 0.12 0.18 rg 472.98 666.4 Td (November.) Tj ET
+0.73 0.78 0.87 RG 0.6 w 46 680.39 m 46 660.92 l S
+0.73 0.78 0.87 RG 0.6 w 166 680.39 m 166 660.92 l S
+0.73 0.78 0.87 RG 0.6 w 236 680.39 m 236 660.92 l S
+0.73 0.78 0.87 RG 0.6 w 549.28 680.39 m 549.28 660.92 l S
+0.73 0.78 0.87 RG 0.6 w 46 660.92 m 549.28 660.92 l S
+BT /F2 8.5 Tf 0.09 0.12 0.18 rg 51 646.93 Td (Risk) Tj ET
+BT /F2 8.5 Tf 0.09 0.12 0.18 rg 71.32 646.93 Td (assessment) Tj ET
+BT /F2 8.5 Tf 0.09 0.12 0.18 rg 122.34 646.93 Td (\(STAR\)) Tj ET
+BT /F2 8.5 Tf 0.71 0.28 0.03 rg 171 646.93 Td (Issues) Tj ET
+BT /F1 8.5 Tf 0.09 0.12 0.18 rg 241 646.93 Td (Mental) Tj ET
+BT /F1 8.5 Tf 0.09 0.12 0.18 rg 268.87 646.93 Td (health) Tj ET
+BT /F1 8.5 Tf 0.09 0.12 0.18 rg 294.39 646.93 Td (scored) Tj ET
+BT /F1 8.5 Tf 0.09 0.12 0.18 rg 322.26 646.93 Td (4) Tj ET
+BT /F1 8.5 Tf 0.09 0.12 0.18 rg 329.35 646.93 Td (with) Tj ET
+BT /F1 8.5 Tf 0.09 0.12 0.18 rg 346.83 646.93 Td (no) Tj ET
+BT /F1 8.5 Tf 0.09 0.12 0.18 rg 358.64 646.93 Td (review) Tj ET
+BT /F1 8.5 Tf 0.09 0.12 0.18 rg 385.56 646.93 Td (since) Tj ET
+BT /F1 8.5 Tf 0.09 0.12 0.18 rg 407.76 646.93 Td (August.) Tj ET
+0.73 0.78 0.87 RG 0.6 w 46 660.92 m 46 641.44 l S
+0.73 0.78 0.87 RG 0.6 w 166 660.92 m 166 641.44 l S
+0.73 0.78 0.87 RG 0.6 w 236 660.92 m 236 641.44 l S
+0.73 0.78 0.87 RG 0.6 w 549.28 660.92 m 549.28 641.44 l S
+0.73 0.78 0.87 RG 0.6 w 46 641.44 m 549.28 641.44 l S
+BT /F2 8.5 Tf 0.09 0.12 0.18 rg 51 627.45 Td (Support) Tj ET
+BT /F2 8.5 Tf 0.09 0.12 0.18 rg 85.94 627.45 Td (plan) Tj ET
+BT /F2 8.5 Tf 0.18 0.62 0.42 rg 171 627.45 Td (OK) Tj ET
+BT /F1 8.5 Tf 0.09 0.12 0.18 rg 241 627.45 Td (Signed) Tj ET
+BT /F1 8.5 Tf 0.09 0.12 0.18 rg 269.82 627.45 Td (and) Tj ET
+BT /F1 8.5 Tf 0.09 0.12 0.18 rg 286.36 627.45 Td (in) Tj ET
+BT /F1 8.5 Tf 0.09 0.12 0.18 rg 295.34 627.45 Td (date.) Tj ET
+0.73 0.78 0.87 RG 0.6 w 46 641.44 m 46 621.96 l S
+0.73 0.78 0.87 RG 0.6 w 166 641.44 m 166 621.96 l S
+0.73 0.78 0.87 RG 0.6 w 236 641.44 m 236 621.96 l S
+0.73 0.78 0.87 RG 0.6 w 549.28 641.44 m 549.28 621.96 l S
+0.73 0.78 0.87 RG 0.6 w 46 621.96 m 549.28 621.96 l S
+BT /F2 11 Tf 0.09 0.12 0.18 rg 46 601.96 Td (What we found) Tj ET
+0.9 0.93 0.96 rg 46 575.96 503.28 18 re f
+0.73 0.78 0.87 RG 0.6 w 46 593.96 m 549.28 593.96 l S
+BT /F2 8.5 Tf 0.09 0.12 0.18 rg 51 581.46 Td (#) Tj ET
+BT /F2 8.5 Tf 0.09 0.12 0.18 rg 73 581.46 Td (Severity) Tj ET
+BT /F2 8.5 Tf 0.09 0.12 0.18 rg 131 581.46 Td (Finding) Tj ET
+0.73 0.78 0.87 RG 0.6 w 46 593.96 m 46 575.96 l S
+0.73 0.78 0.87 RG 0.6 w 68 593.96 m 68 575.96 l S
+0.73 0.78 0.87 RG 0.6 w 126 593.96 m 126 575.96 l S
+0.73 0.78 0.87 RG 0.6 w 549.28 593.96 m 549.28 575.96 l S
+0.73 0.78 0.87 RG 0.6 w 46 575.96 m 549.28 575.96 l S
+BT /F1 9 Tf 0.09 0.12 0.18 rg 51 561.39 Td (1) Tj ET
+BT /F2 9 Tf 0.71 0.14 0.09 rg 73 561.39 Td (Critical) Tj ET
+BT /F1 9 Tf 0.09 0.12 0.18 rg 131 561.39 Td (Notes) Tj ET
+BT /F1 9 Tf 0.09 0.12 0.18 rg 157.01 561.39 Td (created) Tj ET
+BT /F1 9 Tf 0.09 0.12 0.18 rg 189.53 561.39 Td (after) Tj ET
+BT /F1 9 Tf 0.09 0.12 0.18 rg 210.04 561.39 Td (the) Tj ET
+BT /F1 9 Tf 0.09 0.12 0.18 rg 225.05 561.39 Td (request) Tj ET
+BT /F1 9 Tf 0.09 0.12 0.18 rg 257.57 561.39 Td (are) Tj ET
+BT /F1 9 Tf 0.09 0.12 0.18 rg 273.07 561.39 Td (presented) Tj ET
+BT /F1 9 Tf 0.09 0.12 0.18 rg 315.6 561.39 Td (without) Tj ET
+BT /F1 9 Tf 0.09 0.12 0.18 rg 346.61 561.39 Td (a) Tj ET
+BT /F1 9 Tf 0.09 0.12 0.18 rg 354.12 561.39 Td (late-entry) Tj ET
+BT /F1 9 Tf 0.09 0.12 0.18 rg 394.13 561.39 Td (label.) Tj ET
+0.73 0.78 0.87 RG 0.6 w 46 575.96 m 46 555.81 l S
+0.73 0.78 0.87 RG 0.6 w 68 575.96 m 68 555.81 l S
+0.73 0.78 0.87 RG 0.6 w 126 575.96 m 126 555.81 l S
+0.73 0.78 0.87 RG 0.6 w 549.28 575.96 m 549.28 555.81 l S
+0.73 0.78 0.87 RG 0.6 w 46 555.81 m 549.28 555.81 l S
+BT /F1 9 Tf 0.09 0.12 0.18 rg 51 541.24 Td (2) Tj ET
+BT /F2 9 Tf 0.71 0.28 0.03 rg 73 541.24 Td (High) Tj ET
+BT /F1 9 Tf 0.09 0.12 0.18 rg 131 541.24 Td (No) Tj ET
+BT /F1 9 Tf 0.09 0.12 0.18 rg 145 541.24 Td (risk) Tj ET
+BT /F1 9 Tf 0.09 0.12 0.18 rg 161.5 541.24 Td (review) Tj ET
+BT /F1 9 Tf 0.09 0.12 0.18 rg 190 541.24 Td (after) Tj ET
+BT /F1 9 Tf 0.09 0.12 0.18 rg 210.52 541.24 Td (a) Tj ET
+BT /F1 9 Tf 0.09 0.12 0.18 rg 218.02 541.24 Td (recorded) Tj ET
+BT /F1 9 Tf 0.09 0.12 0.18 rg 256.04 541.24 Td (low-mood) Tj ET
+BT /F1 9 Tf 0.09 0.12 0.18 rg 297.55 541.24 Td (disclosure) Tj ET
+BT /F1 9 Tf 0.09 0.12 0.18 rg 340.56 541.24 Td (on) Tj ET
+BT /F1 9 Tf 0.09 0.12 0.18 rg 353.07 541.24 Td (12) Tj ET
+BT /F1 9 Tf 0.09 0.12 0.18 rg 365.58 541.24 Td (Oct.) Tj ET
+0.73 0.78 0.87 RG 0.6 w 46 555.81 m 46 535.67 l S
+0.73 0.78 0.87 RG 0.6 w 68 555.81 m 68 535.67 l S
+0.73 0.78 0.87 RG 0.6 w 126 555.81 m 126 535.67 l S
+0.73 0.78 0.87 RG 0.6 w 549.28 555.81 m 549.28 535.67 l S
+0.73 0.78 0.87 RG 0.6 w 46 535.67 m 549.28 535.67 l S
+BT /F1 9.5 Tf 0.09 0.12 0.18 rg 46 518.27 Td (Records:) Tj ET
+BT /F1 9.5 Tf 0.09 0.12 0.18 rg 86.65 518.27 Td (Six) Tj ET
+BT /F1 9.5 Tf 0.09 0.12 0.18 rg 102.49 518.27 Td (Sep–Oct) Tj ET
+BT /F1 9.5 Tf 0.09 0.12 0.18 rg 142.09 518.27 Td (notes) Tj ET
+BT /F1 9.5 Tf 0.09 0.12 0.18 rg 167.97 518.27 Td (were) Tj ET
+BT /F1 9.5 Tf 0.09 0.12 0.18 rg 191.2 518.27 Td (created) Tj ET
+BT /F1 9.5 Tf 0.09 0.12 0.18 rg 225.52 518.27 Td (on) Tj ET
+BT /F1 9.5 Tf 0.09 0.12 0.18 rg 238.73 518.27 Td (20–21) Tj ET
+BT /F1 9.5 Tf 0.09 0.12 0.18 rg 267.78 518.27 Td (Nov,) Tj ET
+BT /F1 9.5 Tf 0.09 0.12 0.18 rg 289.95 518.27 Td (five) Tj ET
+BT /F1 9.5 Tf 0.09 0.12 0.18 rg 307.37 518.27 Td (of) Tj ET
+BT /F1 9.5 Tf 0.09 0.12 0.18 rg 317.94 518.27 Td (them) Tj ET
+BT /F1 9.5 Tf 0.09 0.12 0.18 rg 341.7 518.27 Td (between) Tj ET
+BT /F1 9.5 Tf 0.09 0.12 0.18 rg 380.25 518.27 Td (09:10) Tj ET
+BT /F1 9.5 Tf 0.09 0.12 0.18 rg 406.66 518.27 Td (and) Tj ET
+BT /F1 9.5 Tf 0.09 0.12 0.18 rg 425.15 518.27 Td (10:02) Tj ET
+BT /F1 9.5 Tf 0.09 0.12 0.18 rg 451.56 518.27 Td (on) Tj ET
+BT /F1 9.5 Tf 0.09 0.12 0.18 rg 464.76 518.27 Td (21) Tj ET
+BT /F1 9.5 Tf 0.09 0.12 0.18 rg 477.97 518.27 Td (Nov,) Tj ET
+BT /F1 9.5 Tf 0.09 0.12 0.18 rg 500.14 518.27 Td (after) Tj ET
+BT /F1 9.5 Tf 0.09 0.12 0.18 rg 521.79 518.27 Td (the) Tj ET
+BT /F1 9.5 Tf 0.09 0.12 0.18 rg 46 504.97 Td (request.) Tj ET
+BT /F1 9.5 Tf 0.09 0.12 0.18 rg 82.96 504.97 Td (Nothing) Tj ET
+BT /F1 9.5 Tf 0.09 0.12 0.18 rg 118.34 504.97 Td (is) Tj ET
+BT /F1 9.5 Tf 0.09 0.12 0.18 rg 127.84 504.97 Td (signed.) Tj ET
+0.96 0.97 0.98 rg 46 437.07 503.28 58 re f
+0.71 0.14 0.09 rg 46 437.07 4 58 re f
+BT /F2 10 Tf 0.71 0.14 0.09 rg 60 479.07 Td (Conclusion) Tj ET
+BT /F1 10 Tf 0.09 0.12 0.18 rg 60 463.07 Td (Contact happened, but the highest risks have no result and the council will see notes created after it asked) Tj ET
+BT /F1 10 Tf 0.09 0.12 0.18 rg 60 449.07 Td (for them.) Tj ET
+0.09 0.12 0.18 RG 1.2 w 46 419.07 m 549.28 419.07 l S
+BT /F2 9 Tf 0.09 0.12 0.18 rg 46 406.07 Td (PART 2 · ACTION PLAN FOR A.B.) Tj ET
+BT /F1 8.5 Tf 0.29 0.33 0.41 rg 199.01 406.07 Td (What must change for the resident, and what must be fixed in the file) Tj ET
+BT /F2 11 Tf 0.09 0.12 0.18 rg 46 388.07 Td (Outcomes plan – where A.B. is now, the target and the next step) Tj ET
+BT /F1 7 Tf 0.54 0.58 0.65 rg 204.05 374.07 Td (1) Tj ET
+BT /F1 7 Tf 0.54 0.58 0.65 rg 236.64 374.07 Td (2) Tj ET
+BT /F1 7 Tf 0.54 0.58 0.65 rg 269.23 374.07 Td (3) Tj ET
+BT /F1 7 Tf 0.54 0.58 0.65 rg 301.81 374.07 Td (4) Tj ET
+BT /F1 7 Tf 0.54 0.58 0.65 rg 334.4 374.07 Td (5) Tj ET
+BT /F1 7 Tf 0.54 0.58 0.65 rg 366.99 374.07 Td (6) Tj ET
+BT /F1 7 Tf 0.54 0.58 0.65 rg 399.57 374.07 Td (7) Tj ET
+BT /F1 7 Tf 0.54 0.58 0.65 rg 432.16 374.07 Td (8) Tj ET
+BT /F1 7 Tf 0.54 0.58 0.65 rg 464.75 374.07 Td (9) Tj ET
+BT /F1 7 Tf 0.54 0.58 0.65 rg 495.39 374.07 Td (10) Tj ET
+BT /F2 8.5 Tf 0.09 0.12 0.18 rg 46 360.07 Td (Money – rent arrears \(6\)) Tj ET
+0.86 0.91 0.96 RG 2.5 w 206 363.07 m 499.28 363.07 l S
+0.86 0.91 0.96 RG 0.6 w 206 360.57 m 206 365.57 l S
+0.86 0.91 0.96 RG 0.6 w 238.59 360.57 m 238.59 365.57 l S
+0.86 0.91 0.96 RG 0.6 w 271.17 360.57 m 271.17 365.57 l S
+0.86 0.91 0.96 RG 0.6 w 303.76 360.57 m 303.76 365.57 l S
+0.86 0.91 0.96 RG 0.6 w 336.35 360.57 m 336.35 365.57 l S
+0.86 0.91 0.96 RG 0.6 w 368.93 360.57 m 368.93 365.57 l S
+0.86 0.91 0.96 RG 0.6 w 401.52 360.57 m 401.52 365.57 l S
+0.86 0.91 0.96 RG 0.6 w 434.11 360.57 m 434.11 365.57 l S
+0.86 0.91 0.96 RG 0.6 w 466.69 360.57 m 466.69 365.57 l S
+0.86 0.91 0.96 RG 0.6 w 499.28 360.57 m 499.28 365.57 l S
+0.62 0.83 0.71 RG 2.5 w 238.59 363.07 m 336.35 363.07 l S
+0.18 0.62 0.42 rg 340.35 363.07 m 340.35 365.27 338.56 367.07 336.35 367.07 c 334.14 367.07 332.35 365.27 332.35 363.07 c 332.35 360.86 334.14 359.07 336.35 359.07 c 338.56 359.07 340.35 360.86 340.35 363.07 c f
+0.71 0.14 0.09 rg 242.59 363.07 m 242.59 365.27 240.8 367.07 238.59 367.07 c 236.38 367.07 234.59 365.27 234.59 363.07 c 234.59 360.86 236.38 359.07 238.59 359.07 c 240.8 359.07 242.59 360.86 242.59 363.07 c f
+BT /F2 8.5 Tf 0.29 0.33 0.41 rg 509.28 360.07 Td (2 to 5) Tj ET
+BT /F2 7.5 Tf 0.09 0.12 0.18 rg 206 349.07 Td (Next:) Tj ET
+BT /F1 7.5 Tf 0.09 0.12 0.18 rg 226.84 349.07 Td (Income) Tj ET
+BT /F1 7.5 Tf 0.09 0.12 0.18 rg 253.51 349.07 Td (check) Tj ET
+BT /F1 7.5 Tf 0.09 0.12 0.18 rg 275.19 349.07 Td (done) Tj ET
+BT /F1 7.5 Tf 0.09 0.12 0.18 rg 293.95 349.07 Td (and) Tj ET
+BT /F1 7.5 Tf 0.09 0.12 0.18 rg 308.55 349.07 Td (any) Tj ET
+BT /F1 7.5 Tf 0.09 0.12 0.18 rg 322.72 349.07 Td (missing) Tj ET
+BT /F1 7.5 Tf 0.09 0.12 0.18 rg 350.22 349.07 Td (benefit) Tj ET
+BT /F1 7.5 Tf 0.09 0.12 0.18 rg 374.82 349.07 Td (claimed) Tj ET
+BT /F1 7.5 Tf 0.09 0.12 0.18 rg 402.75 349.07 Td (together;) Tj ET
+BT /F1 7.5 Tf 0.09 0.12 0.18 rg 434.43 349.07 Td (a) Tj ET
+BT /F1 7.5 Tf 0.09 0.12 0.18 rg 440.69 349.07 Td (written) Tj ET
+BT /F1 7.5 Tf 0.09 0.12 0.18 rg 464.86 349.07 Td (budget) Tj ET
+BT /F1 7.5 Tf 0.09 0.12 0.18 rg 489.88 349.07 Td (agreed) Tj ET
+BT /F1 7.5 Tf 0.09 0.12 0.18 rg 515.31 349.07 Td (·) Tj ET
+BT /F2 7.5 Tf 0.09 0.12 0.18 rg 519.48 349.07 Td (Save:) Tj ET
+BT /F1 7.5 Tf 0.09 0.12 0.18 rg 206 339.57 Td (the) Tj ET
+BT /F1 7.5 Tf 0.09 0.12 0.18 rg 218.51 339.57 Td (claim) Tj ET
+BT /F1 7.5 Tf 0.09 0.12 0.18 rg 238.09 339.57 Td (reference) Tj ET
+BT /F1 7.5 Tf 0.09 0.12 0.18 rg 271.86 339.57 Td (and) Tj ET
+BT /F1 7.5 Tf 0.09 0.12 0.18 rg 286.45 339.57 Td (signed) Tj ET
+BT /F1 7.5 Tf 0.09 0.12 0.18 rg 310.63 339.57 Td (budget) Tj ET
+BT /F1 7.5 Tf 0.09 0.12 0.18 rg 335.65 339.57 Td (·) Tj ET
+BT /F2 7.5 Tf 0.09 0.12 0.18 rg 339.82 339.57 Td (By) Tj ET
+BT /F2 7.5 Tf 0.09 0.12 0.18 rg 351.49 339.57 Td (Thu) Tj ET
+BT /F2 7.5 Tf 0.09 0.12 0.18 rg 367.32 339.57 Td (10) Tj ET
+BT /F2 7.5 Tf 0.09 0.12 0.18 rg 377.75 339.57 Td (Dec) Tj ET
+BT /F2 8.5 Tf 0.09 0.12 0.18 rg 46 319.07 Td (Mental health – low mood \(7\)) Tj ET
+0.86 0.91 0.96 RG 2.5 w 206 322.07 m 499.28 322.07 l S
+0.86 0.91 0.96 RG 0.6 w 206 319.57 m 206 324.57 l S
+0.86 0.91 0.96 RG 0.6 w 238.59 319.57 m 238.59 324.57 l S
+0.86 0.91 0.96 RG 0.6 w 271.17 319.57 m 271.17 324.57 l S
+0.86 0.91 0.96 RG 0.6 w 303.76 319.57 m 303.76 324.57 l S
+0.86 0.91 0.96 RG 0.6 w 336.35 319.57 m 336.35 324.57 l S
+0.86 0.91 0.96 RG 0.6 w 368.93 319.57 m 368.93 324.57 l S
+0.86 0.91 0.96 RG 0.6 w 401.52 319.57 m 401.52 324.57 l S
+0.86 0.91 0.96 RG 0.6 w 434.11 319.57 m 434.11 324.57 l S
+0.86 0.91 0.96 RG 0.6 w 466.69 319.57 m 466.69 324.57 l S
+0.86 0.91 0.96 RG 0.6 w 499.28 319.57 m 499.28 324.57 l S
+0.62 0.83 0.71 RG 2.5 w 271.17 322.07 m 368.93 322.07 l S
+0.18 0.62 0.42 rg 372.93 322.07 m 372.93 324.27 371.14 326.07 368.93 326.07 c 366.72 326.07 364.93 324.27 364.93 322.07 c 364.93 319.86 366.72 318.07 368.93 318.07 c 371.14 318.07 372.93 319.86 372.93 322.07 c f
+0.71 0.14 0.09 rg 275.17 322.07 m 275.17 324.27 273.38 326.07 271.17 326.07 c 268.96 326.07 267.17 324.27 267.17 322.07 c 267.17 319.86 268.96 318.07 271.17 318.07 c 273.38 318.07 275.17 319.86 275.17 322.07 c f
+BT /F2 8.5 Tf 0.29 0.33 0.41 rg 509.28 319.07 Td (3 to 6) Tj ET
+BT /F2 7.5 Tf 0.09 0.12 0.18 rg 206 308.07 Td (Next:) Tj ET
+BT /F1 7.5 Tf 0.09 0.12 0.18 rg 226.84 308.07 Td (GP) Tj ET
+BT /F1 7.5 Tf 0.09 0.12 0.18 rg 239.76 308.07 Td (appointment) Tj ET
+BT /F1 7.5 Tf 0.09 0.12 0.18 rg 283.12 308.07 Td (booked) Tj ET
+BT /F1 7.5 Tf 0.09 0.12 0.18 rg 309.8 308.07 Td (or) Tj ET
+BT /F1 7.5 Tf 0.09 0.12 0.18 rg 318.55 308.07 Td (a) Tj ET
+BT /F1 7.5 Tf 0.09 0.12 0.18 rg 324.81 308.07 Td (talking) Tj ET
+BT /F1 7.5 Tf 0.09 0.12 0.18 rg 348.57 308.07 Td (therapies) Tj ET
+BT /F1 7.5 Tf 0.09 0.12 0.18 rg 381.5 308.07 Td (referral) Tj ET
+BT /F1 7.5 Tf 0.09 0.12 0.18 rg 407.34 308.07 Td (made) Tj ET
+BT /F1 7.5 Tf 0.09 0.12 0.18 rg 428.18 308.07 Td (together) Tj ET
+BT /F1 7.5 Tf 0.09 0.12 0.18 rg 457.78 308.07 Td (·) Tj ET
+BT /F2 7.5 Tf 0.09 0.12 0.18 rg 461.95 308.07 Td (Save:) Tj ET
+BT /F1 7.5 Tf 0.09 0.12 0.18 rg 484.05 308.07 Td (the) Tj ET
+BT /F1 7.5 Tf 0.09 0.12 0.18 rg 496.56 308.07 Td (appointment) Tj ET
+BT /F1 7.5 Tf 0.09 0.12 0.18 rg 206 298.57 Td (letter) Tj ET
+BT /F1 7.5 Tf 0.09 0.12 0.18 rg 224.76 298.57 Td (or) Tj ET
+BT /F1 7.5 Tf 0.09 0.12 0.18 rg 233.51 298.57 Td (referral) Tj ET
+BT /F1 7.5 Tf 0.09 0.12 0.18 rg 259.35 298.57 Td (confirmation) Tj ET
+BT /F1 7.5 Tf 0.09 0.12 0.18 rg 302.28 298.57 Td (·) Tj ET
+BT /F2 7.5 Tf 0.09 0.12 0.18 rg 306.45 298.57 Td (By) Tj ET
+BT /F2 7.5 Tf 0.09 0.12 0.18 rg 318.12 298.57 Td (Fri) Tj ET
+BT /F2 7.5 Tf 0.09 0.12 0.18 rg 329.79 298.57 Td (11) Tj ET
+BT /F2 7.5 Tf 0.09 0.12 0.18 rg 340.21 298.57 Td (Dec) Tj ET
+BT /F2 8.5 Tf 0.09 0.12 0.18 rg 46 278.07 Td (Physical health \(4\)) Tj ET
+0.86 0.91 0.96 RG 2.5 w 206 281.07 m 499.28 281.07 l S
+0.86 0.91 0.96 RG 0.6 w 206 278.57 m 206 283.57 l S
+0.86 0.91 0.96 RG 0.6 w 238.59 278.57 m 238.59 283.57 l S
+0.86 0.91 0.96 RG 0.6 w 271.17 278.57 m 271.17 283.57 l S
+0.86 0.91 0.96 RG 0.6 w 303.76 278.57 m 303.76 283.57 l S
+0.86 0.91 0.96 RG 0.6 w 336.35 278.57 m 336.35 283.57 l S
+0.86 0.91 0.96 RG 0.6 w 368.93 278.57 m 368.93 283.57 l S
+0.86 0.91 0.96 RG 0.6 w 401.52 278.57 m 401.52 283.57 l S
+0.86 0.91 0.96 RG 0.6 w 434.11 278.57 m 434.11 283.57 l S
+0.86 0.91 0.96 RG 0.6 w 466.69 278.57 m 466.69 283.57 l S
+0.86 0.91 0.96 RG 0.6 w 499.28 278.57 m 499.28 283.57 l S
+0.62 0.83 0.71 RG 2.5 w 368.93 281.07 m 434.11 281.07 l S
+0.18 0.62 0.42 rg 438.11 281.07 m 438.11 283.27 436.32 285.07 434.11 285.07 c 431.9 285.07 430.11 283.27 430.11 281.07 c 430.11 278.86 431.9 277.07 434.11 277.07 c 436.32 277.07 438.11 278.86 438.11 281.07 c f
+0.71 0.14 0.09 rg 372.93 281.07 m 372.93 283.27 371.14 285.07 368.93 285.07 c 366.72 285.07 364.93 283.27 364.93 281.07 c 364.93 278.86 366.72 277.07 368.93 277.07 c 371.14 277.07 372.93 278.86 372.93 281.07 c f
+BT /F2 8.5 Tf 0.29 0.33 0.41 rg 509.28 278.07 Td (6 to 8) Tj ET
+BT /F2 7.5 Tf 0.29 0.33 0.41 rg 206 267.07 Td (Next:) Tj ET
+BT /F1 7.5 Tf 0.29 0.33 0.41 rg 226.84 267.07 Td (Keep) Tj ET
+BT /F1 7.5 Tf 0.29 0.33 0.41 rg 246.43 267.07 Td (going) Tj ET
+BT /F1 7.5 Tf 0.29 0.33 0.41 rg 266.86 267.07 Td (and) Tj ET
+BT /F1 7.5 Tf 0.29 0.33 0.41 rg 281.46 267.07 Td (record) Tj ET
+BT /F1 7.5 Tf 0.29 0.33 0.41 rg 304.8 267.07 Td (the) Tj ET
+BT /F1 7.5 Tf 0.29 0.33 0.41 rg 317.31 267.07 Td (result,) Tj ET
+BT /F1 7.5 Tf 0.29 0.33 0.41 rg 339.81 267.07 Td (with) Tj ET
+BT /F1 7.5 Tf 0.29 0.33 0.41 rg 355.23 267.07 Td (the) Tj ET
+BT /F1 7.5 Tf 0.29 0.33 0.41 rg 367.74 267.07 Td (resident's) Tj ET
+BT /F1 7.5 Tf 0.29 0.33 0.41 rg 401.69 267.07 Td (own) Tj ET
+BT /F1 7.5 Tf 0.29 0.33 0.41 rg 417.53 267.07 Td (words,) Tj ET
+BT /F1 7.5 Tf 0.29 0.33 0.41 rg 441.7 267.07 Td (at) Tj ET
+BT /F1 7.5 Tf 0.29 0.33 0.41 rg 450.04 267.07 Td (the) Tj ET
+BT /F1 7.5 Tf 0.29 0.33 0.41 rg 462.55 267.07 Td (next) Tj ET
+BT /F1 7.5 Tf 0.29 0.33 0.41 rg 478.81 267.07 Td (review) Tj ET
+BT /F1 7.5 Tf 0.29 0.33 0.41 rg 502.56 267.07 Td (·) Tj ET
+BT /F2 7.5 Tf 0.29 0.33 0.41 rg 506.73 267.07 Td (Save:) Tj ET
+BT /F1 7.5 Tf 0.29 0.33 0.41 rg 528.83 267.07 Td (the) Tj ET
+BT /F1 7.5 Tf 0.29 0.33 0.41 rg 206 257.57 Td (surgery) Tj ET
+BT /F1 7.5 Tf 0.29 0.33 0.41 rg 233.09 257.57 Td (name) Tj ET
+BT /F1 7.5 Tf 0.29 0.33 0.41 rg 253.93 257.57 Td (and) Tj ET
+BT /F1 7.5 Tf 0.29 0.33 0.41 rg 268.53 257.57 Td (appointment) Tj ET
+BT /F1 7.5 Tf 0.29 0.33 0.41 rg 311.88 257.57 Td (date) Tj ET
+BT /F1 7.5 Tf 0.29 0.33 0.41 rg 328.56 257.57 Td (·) Tj ET
+BT /F2 7.5 Tf 0.29 0.33 0.41 rg 332.73 257.57 Td (By) Tj ET
+BT /F2 7.5 Tf 0.29 0.33 0.41 rg 344.4 257.57 Td (Thu) Tj ET
+BT /F2 7.5 Tf 0.29 0.33 0.41 rg 360.24 257.57 Td (17) Tj ET
+BT /F2 7.5 Tf 0.29 0.33 0.41 rg 370.66 257.57 Td (Dec) Tj ET
+BT /F2 11 Tf 0.09 0.12 0.18 rg 46 229.07 Td (This file is ready to send when:) Tj ET
+BT /F1 9.5 Tf 0.09 0.12 0.18 rg 54 213.67 Td ([) Tj ET
+BT /F1 9.5 Tf 0.09 0.12 0.18 rg 59.28 213.67 Td (]) Tj ET
+BT /F1 9.5 Tf 0.09 0.12 0.18 rg 64.56 213.67 Td (Mental) Tj ET
+BT /F1 9.5 Tf 0.09 0.12 0.18 rg 95.71 213.67 Td (health) Tj ET
+BT /F1 9.5 Tf 0.09 0.12 0.18 rg 124.23 213.67 Td (–) Tj ET
+BT /F1 9.5 Tf 0.09 0.12 0.18 rg 132.16 213.67 Td (low) Tj ET
+BT /F1 9.5 Tf 0.09 0.12 0.18 rg 149.05 213.67 Td (mood) Tj ET
+BT /F1 9.5 Tf 0.09 0.12 0.18 rg 175.45 213.67 Td (\(7\)) Tj ET
+BT /F1 9.5 Tf 0.09 0.12 0.18 rg 189.7 213.67 Td (–) Tj ET
+BT /F1 9.5 Tf 0.09 0.12 0.18 rg 197.62 213.67 Td (a) Tj ET
+BT /F1 9.5 Tf 0.09 0.12 0.18 rg 205.54 213.67 Td (dated) Tj ET
+BT /F1 9.5 Tf 0.09 0.12 0.18 rg 231.95 213.67 Td (note) Tj ET
+BT /F1 9.5 Tf 0.09 0.12 0.18 rg 253.08 213.67 Td (showing) Tj ET
+BT /F1 9.5 Tf 0.09 0.12 0.18 rg 290.57 213.67 Td (what) Tj ET
+BT /F1 9.5 Tf 0.09 0.12 0.18 rg 313.27 213.67 Td (was) Tj ET
+BT /F1 9.5 Tf 0.09 0.12 0.18 rg 332.81 213.67 Td (done) Tj ET
+BT /F1 9.5 Tf 0.09 0.12 0.18 rg 356.58 213.67 Td (and) Tj ET
+BT /F1 9.5 Tf 0.09 0.12 0.18 rg 375.06 213.67 Td (the) Tj ET
+BT /F1 9.5 Tf 0.09 0.12 0.18 rg 390.91 213.67 Td (result) Tj ET
+BT /F1 9.5 Tf 0.09 0.12 0.18 rg 416.78 213.67 Td (\(name,) Tj ET
+BT /F1 9.5 Tf 0.09 0.12 0.18 rg 448.98 213.67 Td (date,) Tj ET
+BT /F1 9.5 Tf 0.09 0.12 0.18 rg 472.75 213.67 Td (reference\)) Tj ET
+BT /F1 9.5 Tf 0.09 0.12 0.18 rg 54 198.36 Td ([) Tj ET
+BT /F1 9.5 Tf 0.09 0.12 0.18 rg 59.28 198.36 Td (]) Tj ET
+BT /F1 9.5 Tf 0.09 0.12 0.18 rg 64.56 198.36 Td (Money) Tj ET
+BT /F1 9.5 Tf 0.09 0.12 0.18 rg 95.71 198.36 Td (–) Tj ET
+BT /F1 9.5 Tf 0.09 0.12 0.18 rg 103.64 198.36 Td (rent) Tj ET
+BT /F1 9.5 Tf 0.09 0.12 0.18 rg 122.65 198.36 Td (arrears) Tj ET
+BT /F1 9.5 Tf 0.09 0.12 0.18 rg 155.37 198.36 Td (\(6\)) Tj ET
+BT /F1 9.5 Tf 0.09 0.12 0.18 rg 169.62 198.36 Td (–) Tj ET
+BT /F1 9.5 Tf 0.09 0.12 0.18 rg 177.55 198.36 Td (a) Tj ET
+BT /F1 9.5 Tf 0.09 0.12 0.18 rg 185.47 198.36 Td (dated) Tj ET
+BT /F1 9.5 Tf 0.09 0.12 0.18 rg 211.88 198.36 Td (note) Tj ET
+BT /F1 9.5 Tf 0.09 0.12 0.18 rg 233.01 198.36 Td (showing) Tj ET
+BT /F1 9.5 Tf 0.09 0.12 0.18 rg 270.5 198.36 Td (what) Tj ET
+BT /F1 9.5 Tf 0.09 0.12 0.18 rg 293.2 198.36 Td (was) Tj ET
+BT /F1 9.5 Tf 0.09 0.12 0.18 rg 312.73 198.36 Td (done) Tj ET
+BT /F1 9.5 Tf 0.09 0.12 0.18 rg 336.5 198.36 Td (and) Tj ET
+BT /F1 9.5 Tf 0.09 0.12 0.18 rg 354.99 198.36 Td (the) Tj ET
+BT /F1 9.5 Tf 0.09 0.12 0.18 rg 370.83 198.36 Td (result) Tj ET
+BT /F1 9.5 Tf 0.09 0.12 0.18 rg 396.7 198.36 Td (\(name,) Tj ET
+BT /F1 9.5 Tf 0.09 0.12 0.18 rg 428.91 198.36 Td (date,) Tj ET
+BT /F1 9.5 Tf 0.09 0.12 0.18 rg 452.68 198.36 Td (reference\)) Tj ET
+BT /F1 9.5 Tf 0.09 0.12 0.18 rg 54 183.06 Td ([) Tj ET
+BT /F1 9.5 Tf 0.09 0.12 0.18 rg 59.28 183.06 Td (]) Tj ET
+BT /F1 9.5 Tf 0.09 0.12 0.18 rg 64.56 183.06 Td (Physical) Tj ET
+BT /F1 9.5 Tf 0.09 0.12 0.18 rg 102.57 183.06 Td (health) Tj ET
+BT /F1 9.5 Tf 0.09 0.12 0.18 rg 131.09 183.06 Td (–) Tj ET
+BT /F1 9.5 Tf 0.09 0.12 0.18 rg 139.02 183.06 Td (keep) Tj ET
+BT /F1 9.5 Tf 0.09 0.12 0.18 rg 162.25 183.06 Td (the) Tj ET
+BT /F1 9.5 Tf 0.09 0.12 0.18 rg 178.1 183.06 Td (proof) Tj ET
+BT /F1 9.5 Tf 0.09 0.12 0.18 rg 202.39 183.06 Td (\(letter,) Tj ET
+BT /F1 9.5 Tf 0.09 0.12 0.18 rg 231.95 183.06 Td (screenshot) Tj ET
+BT /F1 9.5 Tf 0.09 0.12 0.18 rg 281.06 183.06 Td (or) Tj ET
+BT /F1 9.5 Tf 0.09 0.12 0.18 rg 292.15 183.06 Td (reference\)) Tj ET
+BT /F1 9.5 Tf 0.09 0.12 0.18 rg 338.08 183.06 Td (in) Tj ET
+BT /F1 9.5 Tf 0.09 0.12 0.18 rg 348.11 183.06 Td (the) Tj ET
+BT /F1 9.5 Tf 0.09 0.12 0.18 rg 363.96 183.06 Td (file) Tj ET
+BT /F1 9.5 Tf 0.09 0.12 0.18 rg 54 167.76 Td ([) Tj ET
+BT /F1 9.5 Tf 0.09 0.12 0.18 rg 59.28 167.76 Td (]) Tj ET
+BT /F1 9.5 Tf 0.09 0.12 0.18 rg 64.56 167.76 Td (Risk) Tj ET
+BT /F1 9.5 Tf 0.09 0.12 0.18 rg 85.67 167.76 Td (assessment) Tj ET
+BT /F1 9.5 Tf 0.09 0.12 0.18 rg 139 167.76 Td (–) Tj ET
+BT /F1 9.5 Tf 0.09 0.12 0.18 rg 146.92 167.76 Td (every) Tj ET
+BT /F1 9.5 Tf 0.09 0.12 0.18 rg 172.79 167.76 Td (risk) Tj ET
+BT /F1 9.5 Tf 0.09 0.12 0.18 rg 190.2 167.76 Td (scored) Tj ET
+BT /F1 9.5 Tf 0.09 0.12 0.18 rg 221.35 167.76 Td (and) Tj ET
+BT /F1 9.5 Tf 0.09 0.12 0.18 rg 239.84 167.76 Td (described,) Tj ET
+BT /F1 9.5 Tf 0.09 0.12 0.18 rg 286.3 167.76 Td (a) Tj ET
+BT /F1 9.5 Tf 0.09 0.12 0.18 rg 294.23 167.76 Td (specific) Tj ET
+BT /F1 9.5 Tf 0.09 0.12 0.18 rg 328.54 167.76 Td (plan) Tj ET
+BT /F1 9.5 Tf 0.09 0.12 0.18 rg 349.14 167.76 Td (for) Tj ET
+BT /F1 9.5 Tf 0.09 0.12 0.18 rg 362.86 167.76 Td (every) Tj ET
+BT /F1 9.5 Tf 0.09 0.12 0.18 rg 388.73 167.76 Td (5+,) Tj ET
+BT /F1 9.5 Tf 0.09 0.12 0.18 rg 404.84 167.76 Td (signed) Tj ET
+BT /F1 9.5 Tf 0.09 0.12 0.18 rg 435.47 167.76 Td (and) Tj ET
+BT /F1 9.5 Tf 0.09 0.12 0.18 rg 453.96 167.76 Td (dated) Tj ET
+BT /F1 9.5 Tf 0.09 0.12 0.18 rg 480.37 167.76 Td (with) Tj ET
+BT /F1 9.5 Tf 0.09 0.12 0.18 rg 499.9 167.76 Td (the) Tj ET
+BT /F1 9.5 Tf 0.09 0.12 0.18 rg 54 154.46 Td (resident) Tj ET
+BT /F1 9.5 Tf 0.09 0.12 0.18 rg 54 139.16 Td ([) Tj ET
+BT /F1 9.5 Tf 0.09 0.12 0.18 rg 59.28 139.16 Td (]) Tj ET
+BT /F1 9.5 Tf 0.09 0.12 0.18 rg 64.56 139.16 Td (Late) Tj ET
+BT /F1 9.5 Tf 0.09 0.12 0.18 rg 85.69 139.16 Td (entries) Tj ET
+BT /F1 9.5 Tf 0.09 0.12 0.18 rg 116.84 139.16 Td (–) Tj ET
+BT /F1 9.5 Tf 0.09 0.12 0.18 rg 124.77 139.16 Td (anything) Tj ET
+BT /F1 9.5 Tf 0.09 0.12 0.18 rg 163.32 139.16 Td (added) Tj ET
+BT /F1 9.5 Tf 0.09 0.12 0.18 rg 192.37 139.16 Td (now) Tj ET
+BT /F1 9.5 Tf 0.09 0.12 0.18 rg 212.43 139.16 Td (is) Tj ET
+BT /F1 9.5 Tf 0.09 0.12 0.18 rg 221.93 139.16 Td (headed) Tj ET
+BT /F1 9.5 Tf 0.09 0.12 0.18 rg 256.26 139.16 Td (LATE) Tj ET
+BT /F1 9.5 Tf 0.09 0.12 0.18 rg 282.67 139.16 Td (ENTRY) Tj ET
+BT /F1 9.5 Tf 0.09 0.12 0.18 rg 317.5 139.16 Td (with) Tj ET
+BT /F1 9.5 Tf 0.09 0.12 0.18 rg 337.03 139.16 Td (today's) Tj ET
+BT /F1 9.5 Tf 0.09 0.12 0.18 rg 369.48 139.16 Td (date,) Tj ET
+BT /F1 9.5 Tf 0.09 0.12 0.18 rg 393.25 139.16 Td (your) Tj ET
+BT /F1 9.5 Tf 0.09 0.12 0.18 rg 414.36 139.16 Td (name) Tj ET
+BT /F1 9.5 Tf 0.09 0.12 0.18 rg 440.76 139.16 Td (and) Tj ET
+BT /F1 9.5 Tf 0.09 0.12 0.18 rg 459.25 139.16 Td (the) Tj ET
+BT /F1 9.5 Tf 0.09 0.12 0.18 rg 475.1 139.16 Td (reason) Tj ET
+BT /F1 9.5 Tf 0.09 0.12 0.18 rg 54 123.86 Td ([) Tj ET
+BT /F1 9.5 Tf 0.09 0.12 0.18 rg 59.28 123.86 Td (]) Tj ET
+BT /F1 9.5 Tf 0.09 0.12 0.18 rg 64.56 123.86 Td (Signed) Tj ET
+BT /F1 9.5 Tf 0.09 0.12 0.18 rg 96.78 123.86 Td (off) Tj ET
+BT /F1 9.5 Tf 0.09 0.12 0.18 rg 109.98 123.86 Td (–) Tj ET
+BT /F1 9.5 Tf 0.09 0.12 0.18 rg 117.91 123.86 Td (your) Tj ET
+BT /F1 9.5 Tf 0.09 0.12 0.18 rg 139.03 123.86 Td (manager) Tj ET
+BT /F1 9.5 Tf 0.09 0.12 0.18 rg 179.15 123.86 Td (has) Tj ET
+BT /F1 9.5 Tf 0.09 0.12 0.18 rg 197.11 123.86 Td (checked) Tj ET
+BT /F1 9.5 Tf 0.09 0.12 0.18 rg 235.13 123.86 Td (the) Tj ET
+BT /F1 9.5 Tf 0.09 0.12 0.18 rg 250.97 123.86 Td (file) Tj ET
+BT /F1 9.5 Tf 0.09 0.12 0.18 rg 265.76 123.86 Td (on) Tj ET
+BT /F1 9.5 Tf 0.09 0.12 0.18 rg 278.96 123.86 Td (Mon) Tj ET
+BT /F1 9.5 Tf 0.09 0.12 0.18 rg 300.08 123.86 Td (21) Tj ET
+BT /F1 9.5 Tf 0.09 0.12 0.18 rg 313.28 123.86 Td (Dec) Tj ET
+BT /F1 7.5 Tf 0.09 0.12 0.18 rg 278.46 28 Td (Page 4 of 6) Tj ET
 endstream
 endobj
 13 0 obj
 << /Type /Page /Parent 2 0 R /MediaBox [0 0 595.28 841.89] /Resources << /Font << /F1 3 0 R /F2 4 0 R /F3 5 0 R >> >> /Contents 12 0 R >>
 endobj
+14 0 obj
+<< /Length 24164 >>
+stream
+BT /F1 8 Tf 0.29 0.33 0.41 rg 46 811.89 Td (SAMPLE HOUSING LTD \(EXAMPLE\)) Tj ET
+BT /F1 8 Tf 0.29 0.33 0.41 rg 456.38 811.89 Td (CONFIDENTIAL – STAFF) Tj ET
+0.09 0.12 0.18 RG 0.6 w 46 804.89 m 549.28 804.89 l S
+0.96 0.97 0.98 rg 46 759.89 503.28 22 re f
+0.71 0.28 0.03 rg 46 759.89 4 22 re f
+BT /F2 11 Tf 0.09 0.12 0.18 rg 58 766.89 Td (C.D. · AMBER · 14/20 · Sam Taylor · from 18/06/2026 · 22 notes) Tj ET
+1 1 1 rg 0.86 0.91 0.96 RG 0.8 w 46 707.89 503.28 46 re B
+BT /F1 7.5 Tf 0.29 0.33 0.41 rg 63.77 740.89 Td (Risk assessed) Tj ET
+BT /F2 14 Tf 0.09 0.12 0.18 rg 78.21 721.89 Td (4/4) Tj ET
+0.86 0.91 0.96 RG 0.8 w 129.88 713.89 m 129.88 747.89 l S
+BT /F1 7.5 Tf 0.29 0.33 0.41 rg 146.19 740.89 Td (Person-centred) Tj ET
+BT /F2 14 Tf 0.09 0.12 0.18 rg 162.09 721.89 Td (2/4) Tj ET
+0.86 0.91 0.96 RG 0.8 w 213.76 713.89 m 213.76 747.89 l S
+BT /F1 7.5 Tf 0.29 0.33 0.41 rg 226.31 740.89 Td (Support delivered) Tj ET
+BT /F2 14 Tf 0.09 0.12 0.18 rg 245.97 721.89 Td (4/4) Tj ET
+0.86 0.91 0.96 RG 0.8 w 297.64 713.89 m 297.64 747.89 l S
+BT /F1 7.5 Tf 0.29 0.33 0.41 rg 312.9 740.89 Td (Outcome-based) Tj ET
+BT /F2 14 Tf 0.09 0.12 0.18 rg 329.85 721.89 Td (2/4) Tj ET
+0.86 0.91 0.96 RG 0.8 w 381.52 713.89 m 381.52 747.89 l S
+BT /F1 7.5 Tf 0.29 0.33 0.41 rg 398.04 740.89 Td (Honest records) Tj ET
+BT /F2 14 Tf 0.09 0.12 0.18 rg 413.73 721.89 Td (2/4) Tj ET
+0.99 0.94 0.84 rg 465.4 707.89 83.88 46 re f
+BT /F1 7.5 Tf 0.29 0.33 0.41 rg 499 741.89 Td (Total) Tj ET
+BT /F2 14 Tf 0.71 0.28 0.03 rg 489.83 725.89 Td (14/20) Tj ET
+BT /F2 8 Tf 0.71 0.28 0.03 rg 492.68 713.89 Td (AMBER) Tj ET
+BT /F1 8 Tf 0.54 0.58 0.65 rg 46 694.29 Td (Scores) Tj ET
+BT /F1 8 Tf 0.54 0.58 0.65 rg 73.12 694.29 Td (estimated) Tj ET
+BT /F1 8 Tf 0.54 0.58 0.65 rg 110.02 694.29 Td (from) Tj ET
+BT /F1 8 Tf 0.54 0.58 0.65 rg 128.25 694.29 Td (the) Tj ET
+BT /F1 8 Tf 0.54 0.58 0.65 rg 141.59 694.29 Td (automatic) Tj ET
+BT /F1 8 Tf 0.54 0.58 0.65 rg 178.5 694.29 Td (checks.) Tj ET
+BT /F1 8 Tf 0.54 0.58 0.65 rg 207.84 694.29 Td (An) Tj ET
+BT /F1 8 Tf 0.54 0.58 0.65 rg 219.85 694.29 Td (AI) Tj ET
+BT /F1 8 Tf 0.54 0.58 0.65 rg 229.63 694.29 Td (read) Tj ET
+BT /F1 8 Tf 0.54 0.58 0.65 rg 247.86 694.29 Td (\(Mild) Tj ET
+BT /F1 8 Tf 0.54 0.58 0.65 rg 267.42 694.29 Td (or) Tj ET
+BT /F1 8 Tf 0.54 0.58 0.65 rg 276.75 694.29 Td (Intense) Tj ET
+BT /F1 8 Tf 0.54 0.58 0.65 rg 305.22 694.29 Td (audit\)) Tj ET
+BT /F1 8 Tf 0.54 0.58 0.65 rg 327.45 694.29 Td (scores) Tj ET
+BT /F1 8 Tf 0.54 0.58 0.65 rg 353.23 694.29 Td (every) Tj ET
+BT /F1 8 Tf 0.54 0.58 0.65 rg 375.02 694.29 Td (area) Tj ET
+BT /F1 8 Tf 0.54 0.58 0.65 rg 393.25 694.29 Td (from) Tj ET
+BT /F1 8 Tf 0.54 0.58 0.65 rg 411.47 694.29 Td (the) Tj ET
+BT /F1 8 Tf 0.54 0.58 0.65 rg 424.82 694.29 Td (notes) Tj ET
+BT /F1 8 Tf 0.54 0.58 0.65 rg 446.61 694.29 Td (themselves.) Tj ET
+0.09 0.12 0.18 RG 1.2 w 46 676.69 m 549.28 676.69 l S
+BT /F2 9 Tf 0.09 0.12 0.18 rg 46 663.69 Td (PART 1 · AUDIT OF THE SUPPORT WORK) Tj ET
+BT /F1 8.5 Tf 0.29 0.33 0.41 rg 235.51 663.69 Td (What the file shows, with the evidence) Tj ET
+BT /F2 11 Tf 0.09 0.12 0.18 rg 46 645.69 Td (Why these scores) Tj ET
+0.9 0.93 0.96 rg 46 619.69 503.28 18 re f
+0.73 0.78 0.87 RG 0.6 w 46 637.69 m 549.28 637.69 l S
+BT /F2 8.5 Tf 0.09 0.12 0.18 rg 51 625.19 Td (Area) Tj ET
+BT /F2 8.5 Tf 0.09 0.12 0.18 rg 151 625.19 Td (Score) Tj ET
+BT /F2 8.5 Tf 0.09 0.12 0.18 rg 195 625.19 Td (Evidence) Tj ET
+0.73 0.78 0.87 RG 0.6 w 46 637.69 m 46 619.69 l S
+0.73 0.78 0.87 RG 0.6 w 146 637.69 m 146 619.69 l S
+0.73 0.78 0.87 RG 0.6 w 190 637.69 m 190 619.69 l S
+0.73 0.78 0.87 RG 0.6 w 549.28 637.69 m 549.28 619.69 l S
+0.73 0.78 0.87 RG 0.6 w 46 619.69 m 549.28 619.69 l S
+0.86 0.95 0.9 rg 146 600.21 44 19.48 re f
+BT /F2 8.5 Tf 0.09 0.12 0.18 rg 51 605.7 Td (Risk) Tj ET
+BT /F2 8.5 Tf 0.09 0.12 0.18 rg 71.32 605.7 Td (assessed) Tj ET
+BT /F2 8.5 Tf 0.18 0.62 0.42 rg 151 605.7 Td (4/4) Tj ET
+BT /F1 8.5 Tf 0.09 0.12 0.18 rg 195 605.7 Td (Every) Tj ET
+BT /F1 8.5 Tf 0.09 0.12 0.18 rg 219.09 605.7 Td (risk) Tj ET
+BT /F1 8.5 Tf 0.09 0.12 0.18 rg 234.67 605.7 Td (scored) Tj ET
+BT /F1 8.5 Tf 0.09 0.12 0.18 rg 262.54 605.7 Td (and) Tj ET
+BT /F1 8.5 Tf 0.09 0.12 0.18 rg 279.08 605.7 Td (described;) Tj ET
+BT /F1 8.5 Tf 0.09 0.12 0.18 rg 320.66 605.7 Td (specific) Tj ET
+BT /F1 8.5 Tf 0.09 0.12 0.18 rg 351.36 605.7 Td (plan) Tj ET
+BT /F1 8.5 Tf 0.09 0.12 0.18 rg 369.79 605.7 Td (for) Tj ET
+BT /F1 8.5 Tf 0.09 0.12 0.18 rg 382.07 605.7 Td (every) Tj ET
+BT /F1 8.5 Tf 0.09 0.12 0.18 rg 405.21 605.7 Td (5+;) Tj ET
+BT /F1 8.5 Tf 0.09 0.12 0.18 rg 419.63 605.7 Td (reviewed) Tj ET
+BT /F1 8.5 Tf 0.09 0.12 0.18 rg 456 605.7 Td (at) Tj ET
+BT /F1 8.5 Tf 0.09 0.12 0.18 rg 465.45 605.7 Td (3) Tj ET
+BT /F1 8.5 Tf 0.09 0.12 0.18 rg 472.54 605.7 Td (months) Tj ET
+0.73 0.78 0.87 RG 0.6 w 46 619.69 m 46 600.21 l S
+0.73 0.78 0.87 RG 0.6 w 146 619.69 m 146 600.21 l S
+0.73 0.78 0.87 RG 0.6 w 190 619.69 m 190 600.21 l S
+0.73 0.78 0.87 RG 0.6 w 549.28 619.69 m 549.28 600.21 l S
+0.73 0.78 0.87 RG 0.6 w 46 600.21 m 549.28 600.21 l S
+0.99 0.94 0.84 rg 146 580.74 44 19.48 re f
+BT /F2 8.5 Tf 0.09 0.12 0.18 rg 51 586.23 Td (Person-centred) Tj ET
+BT /F2 8.5 Tf 0.71 0.28 0.03 rg 151 586.23 Td (2/4) Tj ET
+BT /F1 8.5 Tf 0.09 0.12 0.18 rg 195 586.23 Td (Notes) Tj ET
+BT /F1 8.5 Tf 0.09 0.12 0.18 rg 219.57 586.23 Td (under) Tj ET
+BT /F1 8.5 Tf 0.09 0.12 0.18 rg 243.66 586.23 Td (25) Tj ET
+BT /F1 8.5 Tf 0.09 0.12 0.18 rg 255.48 586.23 Td (words.) Tj ET
+0.73 0.78 0.87 RG 0.6 w 46 600.21 m 46 580.74 l S
+0.73 0.78 0.87 RG 0.6 w 146 600.21 m 146 580.74 l S
+0.73 0.78 0.87 RG 0.6 w 190 600.21 m 190 580.74 l S
+0.73 0.78 0.87 RG 0.6 w 549.28 600.21 m 549.28 580.74 l S
+0.73 0.78 0.87 RG 0.6 w 46 580.74 m 549.28 580.74 l S
+0.86 0.95 0.9 rg 146 561.26 44 19.48 re f
+BT /F2 8.5 Tf 0.09 0.12 0.18 rg 51 566.75 Td (Support) Tj ET
+BT /F2 8.5 Tf 0.09 0.12 0.18 rg 85.94 566.75 Td (delivered) Tj ET
+BT /F2 8.5 Tf 0.18 0.62 0.42 rg 151 566.75 Td (4/4) Tj ET
+BT /F1 8.5 Tf 0.09 0.12 0.18 rg 195 566.75 Td (Weekly,) Tj ET
+BT /F1 8.5 Tf 0.09 0.12 0.18 rg 227.59 566.75 Td (on) Tj ET
+BT /F1 8.5 Tf 0.09 0.12 0.18 rg 239.4 566.75 Td (the) Tj ET
+BT /F1 8.5 Tf 0.09 0.12 0.18 rg 253.58 566.75 Td (highest) Tj ET
+BT /F1 8.5 Tf 0.09 0.12 0.18 rg 283.35 566.75 Td (risks,) Tj ET
+BT /F1 8.5 Tf 0.09 0.12 0.18 rg 305.54 566.75 Td (no) Tj ET
+BT /F1 8.5 Tf 0.09 0.12 0.18 rg 317.36 566.75 Td (gaps) Tj ET
+0.73 0.78 0.87 RG 0.6 w 46 580.74 m 46 561.26 l S
+0.73 0.78 0.87 RG 0.6 w 146 580.74 m 146 561.26 l S
+0.73 0.78 0.87 RG 0.6 w 190 580.74 m 190 561.26 l S
+0.73 0.78 0.87 RG 0.6 w 549.28 580.74 m 549.28 561.26 l S
+0.73 0.78 0.87 RG 0.6 w 46 561.26 m 549.28 561.26 l S
+0.99 0.94 0.84 rg 146 541.79 44 19.48 re f
+BT /F2 8.5 Tf 0.09 0.12 0.18 rg 51 547.28 Td (Outcome-based) Tj ET
+BT /F2 8.5 Tf 0.71 0.28 0.03 rg 151 547.28 Td (2/4) Tj ET
+BT /F1 8.5 Tf 0.09 0.12 0.18 rg 195 547.28 Td (No) Tj ET
+BT /F1 8.5 Tf 0.09 0.12 0.18 rg 208.23 547.28 Td (problem) Tj ET
+BT /F1 8.5 Tf 0.09 0.12 0.18 rg 241.29 547.28 Td (found) Tj ET
+BT /F1 8.5 Tf 0.09 0.12 0.18 rg 264.92 547.28 Td (by) Tj ET
+BT /F1 8.5 Tf 0.09 0.12 0.18 rg 276.26 547.28 Td (the) Tj ET
+BT /F1 8.5 Tf 0.09 0.12 0.18 rg 290.44 547.28 Td (automatic) Tj ET
+BT /F1 8.5 Tf 0.09 0.12 0.18 rg 329.65 547.28 Td (checks;) Tj ET
+BT /F1 8.5 Tf 0.09 0.12 0.18 rg 360.83 547.28 Td (read) Tj ET
+BT /F1 8.5 Tf 0.09 0.12 0.18 rg 380.2 547.28 Td (a) Tj ET
+BT /F1 8.5 Tf 0.09 0.12 0.18 rg 387.29 547.28 Td (sample) Tj ET
+BT /F1 8.5 Tf 0.09 0.12 0.18 rg 417.05 547.28 Td (of) Tj ET
+BT /F1 8.5 Tf 0.09 0.12 0.18 rg 426.5 547.28 Td (notes) Tj ET
+BT /F1 8.5 Tf 0.09 0.12 0.18 rg 449.65 547.28 Td (to) Tj ET
+BT /F1 8.5 Tf 0.09 0.12 0.18 rg 459.1 547.28 Td (confirm.) Tj ET
+0.73 0.78 0.87 RG 0.6 w 46 561.26 m 46 541.79 l S
+0.73 0.78 0.87 RG 0.6 w 146 561.26 m 146 541.79 l S
+0.73 0.78 0.87 RG 0.6 w 190 561.26 m 190 541.79 l S
+0.73 0.78 0.87 RG 0.6 w 549.28 561.26 m 549.28 541.79 l S
+0.73 0.78 0.87 RG 0.6 w 46 541.79 m 549.28 541.79 l S
+0.99 0.94 0.84 rg 146 522.31 44 19.48 re f
+BT /F2 8.5 Tf 0.09 0.12 0.18 rg 51 527.8 Td (Honest) Tj ET
+BT /F2 8.5 Tf 0.09 0.12 0.18 rg 82.17 527.8 Td (records) Tj ET
+BT /F2 8.5 Tf 0.71 0.28 0.03 rg 151 527.8 Td (2/4) Tj ET
+BT /F1 8.5 Tf 0.09 0.12 0.18 rg 195 527.8 Td (Notes) Tj ET
+BT /F1 8.5 Tf 0.09 0.12 0.18 rg 219.57 527.8 Td (entered) Tj ET
+BT /F1 8.5 Tf 0.09 0.12 0.18 rg 250.75 527.8 Td (more) Tj ET
+BT /F1 8.5 Tf 0.09 0.12 0.18 rg 272.48 527.8 Td (than) Tj ET
+BT /F1 8.5 Tf 0.09 0.12 0.18 rg 291.38 527.8 Td (7) Tj ET
+BT /F1 8.5 Tf 0.09 0.12 0.18 rg 298.47 527.8 Td (days) Tj ET
+BT /F1 8.5 Tf 0.09 0.12 0.18 rg 318.79 527.8 Td (late.) Tj ET
+0.73 0.78 0.87 RG 0.6 w 46 541.79 m 46 522.31 l S
+0.73 0.78 0.87 RG 0.6 w 146 541.79 m 146 522.31 l S
+0.73 0.78 0.87 RG 0.6 w 190 541.79 m 190 522.31 l S
+0.73 0.78 0.87 RG 0.6 w 549.28 541.79 m 549.28 522.31 l S
+0.73 0.78 0.87 RG 0.6 w 46 522.31 m 549.28 522.31 l S
+BT /F2 11 Tf 0.09 0.12 0.18 rg 46 502.31 Td (Contact record – sessions each week) Tj ET
+0.86 0.91 0.96 RG 0.6 w 46 446.31 m 549.28 446.31 l S
+0.93 0.95 0.97 RG 0.5 w 46 469.31 m 549.28 469.31 l S
+0.18 0.49 0.29 rg 54.39 446.31 25.16 23 re f
+BT /F2 7 Tf 0.29 0.33 0.41 rg 65.02 472.31 Td (1) Tj ET
+BT /F1 6.5 Tf 0.29 0.33 0.41 rg 58.84 436.31 Td (21/09) Tj ET
+0.18 0.49 0.29 rg 96.33 446.31 25.16 23 re f
+BT /F2 7 Tf 0.29 0.33 0.41 rg 106.96 472.31 Td (1) Tj ET
+BT /F1 6.5 Tf 0.29 0.33 0.41 rg 100.78 436.31 Td (28/09) Tj ET
+0.6 0.67 0.75 rg 138.27 446.31 25.16 23 re f
+BT /F2 7 Tf 0.29 0.33 0.41 rg 148.9 472.31 Td (1) Tj ET
+BT /F1 6.5 Tf 0.29 0.33 0.41 rg 142.72 436.31 Td (05/10) Tj ET
+0.18 0.49 0.29 rg 180.21 446.31 25.16 23 re f
+BT /F2 7 Tf 0.29 0.33 0.41 rg 190.84 472.31 Td (1) Tj ET
+BT /F1 6.5 Tf 0.29 0.33 0.41 rg 184.66 436.31 Td (12/10) Tj ET
+0.18 0.49 0.29 rg 222.15 446.31 25.16 23 re f
+BT /F2 7 Tf 0.29 0.33 0.41 rg 232.78 472.31 Td (1) Tj ET
+BT /F1 6.5 Tf 0.29 0.33 0.41 rg 226.6 436.31 Td (19/10) Tj ET
+0.18 0.49 0.29 rg 264.09 446.31 25.16 23 re f
+BT /F2 7 Tf 0.29 0.33 0.41 rg 274.72 472.31 Td (1) Tj ET
+BT /F1 6.5 Tf 0.29 0.33 0.41 rg 268.54 436.31 Td (26/10) Tj ET
+0.18 0.49 0.29 rg 306.03 446.31 25.16 23 re f
+BT /F2 7 Tf 0.29 0.33 0.41 rg 316.66 472.31 Td (1) Tj ET
+BT /F1 6.5 Tf 0.29 0.33 0.41 rg 310.48 436.31 Td (02/11) Tj ET
+0.6 0.67 0.75 rg 347.97 446.31 25.16 23 re f
+BT /F2 7 Tf 0.29 0.33 0.41 rg 358.6 472.31 Td (1) Tj ET
+BT /F1 6.5 Tf 0.29 0.33 0.41 rg 352.42 436.31 Td (09/11) Tj ET
+0.18 0.49 0.29 rg 389.91 446.31 25.16 23 re f
+BT /F2 7 Tf 0.29 0.33 0.41 rg 400.54 472.31 Td (1) Tj ET
+BT /F1 6.5 Tf 0.29 0.33 0.41 rg 394.36 436.31 Td (16/11) Tj ET
+0.18 0.49 0.29 rg 431.85 446.31 25.16 23 re f
+BT /F2 7 Tf 0.29 0.33 0.41 rg 442.48 472.31 Td (1) Tj ET
+BT /F1 6.5 Tf 0.29 0.33 0.41 rg 436.3 436.31 Td (23/11) Tj ET
+0.18 0.49 0.29 rg 473.79 446.31 25.16 23 re f
+BT /F2 7 Tf 0.29 0.33 0.41 rg 484.42 472.31 Td (1) Tj ET
+BT /F1 6.5 Tf 0.29 0.33 0.41 rg 478.24 436.31 Td (30/11) Tj ET
+0.71 0.14 0.09 rg 515.73 446.31 25.16 3 re f
+BT /F2 6.5 Tf 0.71 0.14 0.09 rg 520.55 452.31 Td (none) Tj ET
+BT /F1 6.5 Tf 0.29 0.33 0.41 rg 520.18 436.31 Td (07/12) Tj ET
+0.18 0.49 0.29 rg 46 425.31 7 7 re f
+BT /F1 7.5 Tf 0.29 0.33 0.41 rg 56 425.81 Td (Face to face) Tj ET
+0.6 0.67 0.75 rg 116 425.31 7 7 re f
+BT /F1 7.5 Tf 0.29 0.33 0.41 rg 126 425.81 Td (Phone, text or other) Tj ET
+0.71 0.14 0.09 rg 216 427.31 7 3 re f
+BT /F1 7.5 Tf 0.29 0.33 0.41 rg 226 425.81 Td (No contact recorded that week \(week starting shown below each bar\)) Tj ET
+0.9 0.93 0.96 rg 46 398.31 503.28 18 re f
+0.73 0.78 0.87 RG 0.6 w 46 416.31 m 549.28 416.31 l S
+BT /F2 8.5 Tf 0.09 0.12 0.18 rg 51 403.81 Td (Sessions) Tj ET
+BT /F2 8.5 Tf 0.09 0.12 0.18 rg 151.66 403.81 Td (Face to face) Tj ET
+BT /F2 8.5 Tf 0.09 0.12 0.18 rg 252.31 403.81 Td (Longest gap) Tj ET
+BT /F2 8.5 Tf 0.09 0.12 0.18 rg 352.97 403.81 Td (Written same day) Tj ET
+BT /F2 8.5 Tf 0.09 0.12 0.18 rg 453.62 403.81 Td (Typical delay) Tj ET
+0.73 0.78 0.87 RG 0.6 w 46 416.31 m 46 398.31 l S
+0.73 0.78 0.87 RG 0.6 w 146.66 416.31 m 146.66 398.31 l S
+0.73 0.78 0.87 RG 0.6 w 247.31 416.31 m 247.31 398.31 l S
+0.73 0.78 0.87 RG 0.6 w 347.97 416.31 m 347.97 398.31 l S
+0.73 0.78 0.87 RG 0.6 w 448.62 416.31 m 448.62 398.31 l S
+0.73 0.78 0.87 RG 0.6 w 549.28 416.31 m 549.28 398.31 l S
+0.73 0.78 0.87 RG 0.6 w 46 398.31 m 549.28 398.31 l S
+BT /F2 8.5 Tf 0.09 0.12 0.18 rg 51 384.33 Td (22) Tj ET
+BT /F2 8.5 Tf 0.09 0.12 0.18 rg 151.66 384.33 Td (18) Tj ET
+BT /F2 8.5 Tf 0.09 0.12 0.18 rg 163.47 384.33 Td (\(82%\)) Tj ET
+BT /F2 8.5 Tf 0.09 0.12 0.18 rg 252.31 384.33 Td (7) Tj ET
+BT /F2 8.5 Tf 0.09 0.12 0.18 rg 259.4 384.33 Td (days) Tj ET
+BT /F2 8.5 Tf 0.09 0.12 0.18 rg 281.14 384.33 Td (from) Tj ET
+BT /F2 8.5 Tf 0.09 0.12 0.18 rg 252.31 372.85 Td (06/07/2026) Tj ET
+BT /F2 8.5 Tf 0.09 0.12 0.18 rg 352.97 384.33 Td (16) Tj ET
+BT /F2 8.5 Tf 0.09 0.12 0.18 rg 364.78 384.33 Td (of) Tj ET
+BT /F2 8.5 Tf 0.09 0.12 0.18 rg 375.17 384.33 Td (22) Tj ET
+BT /F2 8.5 Tf 0.09 0.12 0.18 rg 386.99 384.33 Td (\(73%\)) Tj ET
+BT /F2 8.5 Tf 0.09 0.12 0.18 rg 453.62 384.33 Td (0) Tj ET
+BT /F2 8.5 Tf 0.09 0.12 0.18 rg 460.71 384.33 Td (days) Tj ET
+0.73 0.78 0.87 RG 0.6 w 46 398.31 m 46 367.36 l S
+0.73 0.78 0.87 RG 0.6 w 146.66 398.31 m 146.66 367.36 l S
+0.73 0.78 0.87 RG 0.6 w 247.31 398.31 m 247.31 367.36 l S
+0.73 0.78 0.87 RG 0.6 w 347.97 398.31 m 347.97 367.36 l S
+0.73 0.78 0.87 RG 0.6 w 448.62 398.31 m 448.62 367.36 l S
+0.73 0.78 0.87 RG 0.6 w 549.28 398.31 m 549.28 367.36 l S
+0.73 0.78 0.87 RG 0.6 w 46 367.36 m 549.28 367.36 l S
+BT /F2 11 Tf 0.09 0.12 0.18 rg 46 347.36 Td (Document check) Tj ET
+0.9 0.93 0.96 rg 46 321.36 503.28 18 re f
+0.73 0.78 0.87 RG 0.6 w 46 339.36 m 549.28 339.36 l S
+BT /F2 8.5 Tf 0.09 0.12 0.18 rg 51 326.86 Td (Document) Tj ET
+BT /F2 8.5 Tf 0.09 0.12 0.18 rg 171 326.86 Td (Status) Tj ET
+BT /F2 8.5 Tf 0.09 0.12 0.18 rg 241 326.86 Td (What we found) Tj ET
+0.73 0.78 0.87 RG 0.6 w 46 339.36 m 46 321.36 l S
+0.73 0.78 0.87 RG 0.6 w 166 339.36 m 166 321.36 l S
+0.73 0.78 0.87 RG 0.6 w 236 339.36 m 236 321.36 l S
+0.73 0.78 0.87 RG 0.6 w 549.28 339.36 m 549.28 321.36 l S
+0.73 0.78 0.87 RG 0.6 w 46 321.36 m 549.28 321.36 l S
+BT /F2 8.5 Tf 0.09 0.12 0.18 rg 51 307.38 Td (Support) Tj ET
+BT /F2 8.5 Tf 0.09 0.12 0.18 rg 85.94 307.38 Td (notes) Tj ET
+BT /F2 8.5 Tf 0.09 0.12 0.18 rg 110.98 307.38 Td (/) Tj ET
+BT /F2 8.5 Tf 0.09 0.12 0.18 rg 115.7 307.38 Td (logs) Tj ET
+BT /F2 8.5 Tf 0.18 0.62 0.42 rg 171 307.38 Td (OK) Tj ET
+BT /F1 8.5 Tf 0.09 0.12 0.18 rg 241 307.38 Td (5) Tj ET
+BT /F1 8.5 Tf 0.09 0.12 0.18 rg 248.09 307.38 Td (of) Tj ET
+BT /F1 8.5 Tf 0.09 0.12 0.18 rg 257.54 307.38 Td (22) Tj ET
+BT /F1 8.5 Tf 0.09 0.12 0.18 rg 269.36 307.38 Td (notes) Tj ET
+BT /F1 8.5 Tf 0.09 0.12 0.18 rg 292.51 307.38 Td (were) Tj ET
+BT /F1 8.5 Tf 0.09 0.12 0.18 rg 313.29 307.38 Td (entered) Tj ET
+BT /F1 8.5 Tf 0.09 0.12 0.18 rg 344.48 307.38 Td (more) Tj ET
+BT /F1 8.5 Tf 0.09 0.12 0.18 rg 366.21 307.38 Td (than) Tj ET
+BT /F1 8.5 Tf 0.09 0.12 0.18 rg 385.11 307.38 Td (7) Tj ET
+BT /F1 8.5 Tf 0.09 0.12 0.18 rg 392.2 307.38 Td (days) Tj ET
+BT /F1 8.5 Tf 0.09 0.12 0.18 rg 412.51 307.38 Td (after) Tj ET
+BT /F1 8.5 Tf 0.09 0.12 0.18 rg 431.88 307.38 Td (the) Tj ET
+BT /F1 8.5 Tf 0.09 0.12 0.18 rg 446.06 307.38 Td (session.) Tj ET
+BT /F1 8.5 Tf 0.09 0.12 0.18 rg 479.6 307.38 Td (4) Tj ET
+BT /F1 8.5 Tf 0.09 0.12 0.18 rg 486.69 307.38 Td (of) Tj ET
+BT /F1 8.5 Tf 0.09 0.12 0.18 rg 496.14 307.38 Td (22) Tj ET
+BT /F1 8.5 Tf 0.09 0.12 0.18 rg 507.96 307.38 Td (notes) Tj ET
+BT /F1 8.5 Tf 0.09 0.12 0.18 rg 531.11 307.38 Td (are) Tj ET
+BT /F1 8.5 Tf 0.09 0.12 0.18 rg 241 295.9 Td (under) Tj ET
+BT /F1 8.5 Tf 0.09 0.12 0.18 rg 265.1 295.9 Td (25) Tj ET
+BT /F1 8.5 Tf 0.09 0.12 0.18 rg 276.91 295.9 Td (words,) Tj ET
+BT /F1 8.5 Tf 0.09 0.12 0.18 rg 304.31 295.9 Td (e.g.) Tj ET
+0.73 0.78 0.87 RG 0.6 w 46 321.36 m 46 290.41 l S
+0.73 0.78 0.87 RG 0.6 w 166 321.36 m 166 290.41 l S
+0.73 0.78 0.87 RG 0.6 w 236 321.36 m 236 290.41 l S
+0.73 0.78 0.87 RG 0.6 w 549.28 321.36 m 549.28 290.41 l S
+0.73 0.78 0.87 RG 0.6 w 46 290.41 m 549.28 290.41 l S
+BT /F2 8.5 Tf 0.09 0.12 0.18 rg 51 276.43 Td (Risk) Tj ET
+BT /F2 8.5 Tf 0.09 0.12 0.18 rg 71.32 276.43 Td (assessment) Tj ET
+BT /F2 8.5 Tf 0.09 0.12 0.18 rg 122.34 276.43 Td (/) Tj ET
+BT /F2 8.5 Tf 0.09 0.12 0.18 rg 127.07 276.43 Td (STAR) Tj ET
+BT /F2 8.5 Tf 0.71 0.28 0.03 rg 171 276.43 Td (Issues) Tj ET
+BT /F1 8.5 Tf 0.09 0.12 0.18 rg 241 276.43 Td (No) Tj ET
+BT /F1 8.5 Tf 0.09 0.12 0.18 rg 254.23 276.43 Td (problems) Tj ET
+BT /F1 8.5 Tf 0.09 0.12 0.18 rg 291.54 276.43 Td (found) Tj ET
+BT /F1 8.5 Tf 0.09 0.12 0.18 rg 315.17 276.43 Td (by) Tj ET
+BT /F1 8.5 Tf 0.09 0.12 0.18 rg 326.51 276.43 Td (the) Tj ET
+BT /F1 8.5 Tf 0.09 0.12 0.18 rg 340.69 276.43 Td (automatic) Tj ET
+BT /F1 8.5 Tf 0.09 0.12 0.18 rg 379.9 276.43 Td (checks.) Tj ET
+0.73 0.78 0.87 RG 0.6 w 46 290.41 m 46 270.94 l S
+0.73 0.78 0.87 RG 0.6 w 166 290.41 m 166 270.94 l S
+0.73 0.78 0.87 RG 0.6 w 236 290.41 m 236 270.94 l S
+0.73 0.78 0.87 RG 0.6 w 549.28 290.41 m 549.28 270.94 l S
+0.73 0.78 0.87 RG 0.6 w 46 270.94 m 549.28 270.94 l S
+BT /F2 8.5 Tf 0.09 0.12 0.18 rg 51 256.95 Td (Support) Tj ET
+BT /F2 8.5 Tf 0.09 0.12 0.18 rg 85.94 256.95 Td (plan) Tj ET
+BT /F2 8.5 Tf 0.18 0.62 0.42 rg 171 256.95 Td (OK) Tj ET
+BT /F1 8.5 Tf 0.09 0.12 0.18 rg 241 256.95 Td (No) Tj ET
+BT /F1 8.5 Tf 0.09 0.12 0.18 rg 254.23 256.95 Td (problems) Tj ET
+BT /F1 8.5 Tf 0.09 0.12 0.18 rg 291.54 256.95 Td (found) Tj ET
+BT /F1 8.5 Tf 0.09 0.12 0.18 rg 315.17 256.95 Td (by) Tj ET
+BT /F1 8.5 Tf 0.09 0.12 0.18 rg 326.51 256.95 Td (the) Tj ET
+BT /F1 8.5 Tf 0.09 0.12 0.18 rg 340.69 256.95 Td (automatic) Tj ET
+BT /F1 8.5 Tf 0.09 0.12 0.18 rg 379.9 256.95 Td (checks.) Tj ET
+0.73 0.78 0.87 RG 0.6 w 46 270.94 m 46 251.46 l S
+0.73 0.78 0.87 RG 0.6 w 166 270.94 m 166 251.46 l S
+0.73 0.78 0.87 RG 0.6 w 236 270.94 m 236 251.46 l S
+0.73 0.78 0.87 RG 0.6 w 549.28 270.94 m 549.28 251.46 l S
+0.73 0.78 0.87 RG 0.6 w 46 251.46 m 549.28 251.46 l S
+BT /F2 8.5 Tf 0.09 0.12 0.18 rg 51 237.48 Td (Needs) Tj ET
+BT /F2 8.5 Tf 0.09 0.12 0.18 rg 78.87 237.48 Td (assessment) Tj ET
+BT /F2 8.5 Tf 0.18 0.62 0.42 rg 171 237.48 Td (OK) Tj ET
+BT /F1 8.5 Tf 0.09 0.12 0.18 rg 241 237.48 Td (No) Tj ET
+BT /F1 8.5 Tf 0.09 0.12 0.18 rg 254.23 237.48 Td (problems) Tj ET
+BT /F1 8.5 Tf 0.09 0.12 0.18 rg 291.54 237.48 Td (found) Tj ET
+BT /F1 8.5 Tf 0.09 0.12 0.18 rg 315.17 237.48 Td (by) Tj ET
+BT /F1 8.5 Tf 0.09 0.12 0.18 rg 326.51 237.48 Td (the) Tj ET
+BT /F1 8.5 Tf 0.09 0.12 0.18 rg 340.69 237.48 Td (automatic) Tj ET
+BT /F1 8.5 Tf 0.09 0.12 0.18 rg 379.9 237.48 Td (checks.) Tj ET
+0.73 0.78 0.87 RG 0.6 w 46 251.46 m 46 231.99 l S
+0.73 0.78 0.87 RG 0.6 w 166 251.46 m 166 231.99 l S
+0.73 0.78 0.87 RG 0.6 w 236 251.46 m 236 231.99 l S
+0.73 0.78 0.87 RG 0.6 w 549.28 251.46 m 549.28 231.99 l S
+0.73 0.78 0.87 RG 0.6 w 46 231.99 m 549.28 231.99 l S
+BT /F2 8.5 Tf 0.09 0.12 0.18 rg 51 218 Td (Licence) Tj ET
+BT /F2 8.5 Tf 0.18 0.62 0.42 rg 171 218 Td (OK) Tj ET
+BT /F1 8.5 Tf 0.09 0.12 0.18 rg 241 218 Td (No) Tj ET
+BT /F1 8.5 Tf 0.09 0.12 0.18 rg 254.23 218 Td (problems) Tj ET
+BT /F1 8.5 Tf 0.09 0.12 0.18 rg 291.54 218 Td (found) Tj ET
+BT /F1 8.5 Tf 0.09 0.12 0.18 rg 315.17 218 Td (by) Tj ET
+BT /F1 8.5 Tf 0.09 0.12 0.18 rg 326.51 218 Td (the) Tj ET
+BT /F1 8.5 Tf 0.09 0.12 0.18 rg 340.69 218 Td (automatic) Tj ET
+BT /F1 8.5 Tf 0.09 0.12 0.18 rg 379.9 218 Td (checks.) Tj ET
+0.73 0.78 0.87 RG 0.6 w 46 231.99 m 46 212.51 l S
+0.73 0.78 0.87 RG 0.6 w 166 231.99 m 166 212.51 l S
+0.73 0.78 0.87 RG 0.6 w 236 231.99 m 236 212.51 l S
+0.73 0.78 0.87 RG 0.6 w 549.28 231.99 m 549.28 212.51 l S
+0.73 0.78 0.87 RG 0.6 w 46 212.51 m 549.28 212.51 l S
+BT /F2 11 Tf 0.09 0.12 0.18 rg 46 192.51 Td (What we found) Tj ET
+0.9 0.93 0.96 rg 46 166.51 503.28 18 re f
+0.73 0.78 0.87 RG 0.6 w 46 184.51 m 549.28 184.51 l S
+BT /F2 8.5 Tf 0.09 0.12 0.18 rg 51 172.01 Td (#) Tj ET
+BT /F2 8.5 Tf 0.09 0.12 0.18 rg 73 172.01 Td (Severity) Tj ET
+BT /F2 8.5 Tf 0.09 0.12 0.18 rg 131 172.01 Td (Finding) Tj ET
+0.73 0.78 0.87 RG 0.6 w 46 184.51 m 46 166.51 l S
+0.73 0.78 0.87 RG 0.6 w 68 184.51 m 68 166.51 l S
+0.73 0.78 0.87 RG 0.6 w 126 184.51 m 126 166.51 l S
+0.73 0.78 0.87 RG 0.6 w 549.28 184.51 m 549.28 166.51 l S
+0.73 0.78 0.87 RG 0.6 w 46 166.51 m 549.28 166.51 l S
+BT /F1 9 Tf 0.09 0.12 0.18 rg 51 151.94 Td (1) Tj ET
+BT /F2 9 Tf 0.71 0.28 0.03 rg 73 151.94 Td (High) Tj ET
+BT /F1 9 Tf 0.09 0.12 0.18 rg 131 151.94 Td (Notes) Tj ET
+BT /F1 9 Tf 0.09 0.12 0.18 rg 157.01 151.94 Td (entered) Tj ET
+BT /F1 9 Tf 0.09 0.12 0.18 rg 190.03 151.94 Td (more) Tj ET
+BT /F1 9 Tf 0.09 0.12 0.18 rg 213.04 151.94 Td (than) Tj ET
+BT /F1 9 Tf 0.09 0.12 0.18 rg 233.05 151.94 Td (7) Tj ET
+BT /F1 9 Tf 0.09 0.12 0.18 rg 240.56 151.94 Td (days) Tj ET
+BT /F1 9 Tf 0.09 0.12 0.18 rg 262.07 151.94 Td (late.) Tj ET
+BT /F1 9 Tf 0.09 0.12 0.18 rg 281.58 151.94 Td (5) Tj ET
+BT /F1 9 Tf 0.09 0.12 0.18 rg 289.09 151.94 Td (of) Tj ET
+BT /F1 9 Tf 0.09 0.12 0.18 rg 299.09 151.94 Td (22) Tj ET
+BT /F1 9 Tf 0.09 0.12 0.18 rg 311.6 151.94 Td (notes) Tj ET
+BT /F1 9 Tf 0.09 0.12 0.18 rg 336.12 151.94 Td (were) Tj ET
+BT /F1 9 Tf 0.09 0.12 0.18 rg 358.12 151.94 Td (entered) Tj ET
+BT /F1 9 Tf 0.09 0.12 0.18 rg 391.15 151.94 Td (more) Tj ET
+BT /F1 9 Tf 0.09 0.12 0.18 rg 414.15 151.94 Td (than) Tj ET
+BT /F1 9 Tf 0.09 0.12 0.18 rg 434.17 151.94 Td (7) Tj ET
+BT /F1 9 Tf 0.09 0.12 0.18 rg 441.67 151.94 Td (days) Tj ET
+BT /F1 9 Tf 0.09 0.12 0.18 rg 463.18 151.94 Td (after) Tj ET
+BT /F1 9 Tf 0.09 0.12 0.18 rg 483.69 151.94 Td (the) Tj ET
+BT /F1 9 Tf 0.09 0.12 0.18 rg 498.7 151.94 Td (session.) Tj ET
+BT /F1 9 Tf 0.09 0.12 0.18 rg 131 139.79 Td (The) Tj ET
+BT /F1 9 Tf 0.09 0.12 0.18 rg 149.01 139.79 Td (latest) Tj ET
+BT /F1 9 Tf 0.09 0.12 0.18 rg 173.02 139.79 Td (was) Tj ET
+BT /F1 9 Tf 0.09 0.12 0.18 rg 191.53 139.79 Td (19) Tj ET
+BT /F1 9 Tf 0.09 0.12 0.18 rg 204.04 139.79 Td (days) Tj ET
+BT /F1 9 Tf 0.09 0.12 0.18 rg 225.55 139.79 Td (after.) Tj ET
+0.73 0.78 0.87 RG 0.6 w 46 166.51 m 46 134.21 l S
+0.73 0.78 0.87 RG 0.6 w 68 166.51 m 68 134.21 l S
+0.73 0.78 0.87 RG 0.6 w 126 166.51 m 126 134.21 l S
+0.73 0.78 0.87 RG 0.6 w 549.28 166.51 m 549.28 134.21 l S
+0.73 0.78 0.87 RG 0.6 w 46 134.21 m 549.28 134.21 l S
+BT /F1 9 Tf 0.09 0.12 0.18 rg 51 119.64 Td (2) Tj ET
+BT /F2 9 Tf 0.09 0.4 0.67 rg 73 119.64 Td (Medium) Tj ET
+BT /F1 9 Tf 0.09 0.12 0.18 rg 131 119.64 Td (Notes) Tj ET
+BT /F1 9 Tf 0.09 0.12 0.18 rg 157.01 119.64 Td (under) Tj ET
+BT /F1 9 Tf 0.09 0.12 0.18 rg 182.53 119.64 Td (25) Tj ET
+BT /F1 9 Tf 0.09 0.12 0.18 rg 195.04 119.64 Td (words.) Tj ET
+BT /F1 9 Tf 0.09 0.12 0.18 rg 224.04 119.64 Td (4) Tj ET
+BT /F1 9 Tf 0.09 0.12 0.18 rg 231.55 119.64 Td (of) Tj ET
+BT /F1 9 Tf 0.09 0.12 0.18 rg 241.56 119.64 Td (22) Tj ET
+BT /F1 9 Tf 0.09 0.12 0.18 rg 254.07 119.64 Td (notes) Tj ET
+BT /F1 9 Tf 0.09 0.12 0.18 rg 278.58 119.64 Td (are) Tj ET
+BT /F1 9 Tf 0.09 0.12 0.18 rg 294.09 119.64 Td (under) Tj ET
+BT /F1 9 Tf 0.09 0.12 0.18 rg 319.6 119.64 Td (25) Tj ET
+BT /F1 9 Tf 0.09 0.12 0.18 rg 332.11 119.64 Td (words,) Tj ET
+BT /F1 9 Tf 0.09 0.12 0.18 rg 361.12 119.64 Td (e.g.) Tj ET
+BT /F1 9 Tf 0.09 0.12 0.18 rg 378.64 119.64 Td (03/10.) Tj ET
+0.73 0.78 0.87 RG 0.6 w 46 134.21 m 46 114.06 l S
+0.73 0.78 0.87 RG 0.6 w 68 134.21 m 68 114.06 l S
+0.73 0.78 0.87 RG 0.6 w 126 134.21 m 126 114.06 l S
+0.73 0.78 0.87 RG 0.6 w 549.28 134.21 m 549.28 114.06 l S
+0.73 0.78 0.87 RG 0.6 w 46 114.06 m 549.28 114.06 l S
+BT /F1 9.5 Tf 0.09 0.12 0.18 rg 46 96.66 Td (Records:) Tj ET
+BT /F1 9.5 Tf 0.09 0.12 0.18 rg 86.65 96.66 Td (5) Tj ET
+BT /F1 9.5 Tf 0.09 0.12 0.18 rg 94.57 96.66 Td (of) Tj ET
+BT /F1 9.5 Tf 0.09 0.12 0.18 rg 105.14 96.66 Td (22) Tj ET
+BT /F1 9.5 Tf 0.09 0.12 0.18 rg 118.34 96.66 Td (notes) Tj ET
+BT /F1 9.5 Tf 0.09 0.12 0.18 rg 144.22 96.66 Td (were) Tj ET
+BT /F1 9.5 Tf 0.09 0.12 0.18 rg 167.45 96.66 Td (entered) Tj ET
+BT /F1 9.5 Tf 0.09 0.12 0.18 rg 202.3 96.66 Td (more) Tj ET
+BT /F1 9.5 Tf 0.09 0.12 0.18 rg 226.59 96.66 Td (than) Tj ET
+BT /F1 9.5 Tf 0.09 0.12 0.18 rg 247.71 96.66 Td (7) Tj ET
+BT /F1 9.5 Tf 0.09 0.12 0.18 rg 255.64 96.66 Td (days) Tj ET
+BT /F1 9.5 Tf 0.09 0.12 0.18 rg 278.34 96.66 Td (after) Tj ET
+BT /F1 9.5 Tf 0.09 0.12 0.18 rg 299.99 96.66 Td (the) Tj ET
+BT /F1 9.5 Tf 0.09 0.12 0.18 rg 315.84 96.66 Td (session.) Tj ET
+BT /F1 7.5 Tf 0.09 0.12 0.18 rg 278.46 28 Td (Page 5 of 6) Tj ET
+endstream
+endobj
+15 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595.28 841.89] /Resources << /Font << /F1 3 0 R /F2 4 0 R /F3 5 0 R >> >> /Contents 14 0 R >>
+endobj
+16 0 obj
+<< /Length 16145 >>
+stream
+BT /F1 8 Tf 0.29 0.33 0.41 rg 46 811.89 Td (SAMPLE HOUSING LTD \(EXAMPLE\)) Tj ET
+BT /F1 8 Tf 0.29 0.33 0.41 rg 456.38 811.89 Td (CONFIDENTIAL – STAFF) Tj ET
+0.09 0.12 0.18 RG 0.6 w 46 804.89 m 549.28 804.89 l S
+0.96 0.97 0.98 rg 46 727.89 503.28 58 re f
+0.71 0.28 0.03 rg 46 727.89 4 58 re f
+BT /F2 10 Tf 0.71 0.28 0.03 rg 60 769.89 Td (Conclusion) Tj ET
+BT /F1 10 Tf 0.09 0.12 0.18 rg 60 753.89 Td (Notes entered more than 7 days late: 5 of 22 notes were entered more than 7 days after the session. Notes) Tj ET
+BT /F1 10 Tf 0.09 0.12 0.18 rg 60 739.89 Td (under 25 words: 4 of 22 notes are under 25 words, e.g.) Tj ET
+0.09 0.12 0.18 RG 1.2 w 46 709.89 m 549.28 709.89 l S
+BT /F2 9 Tf 0.09 0.12 0.18 rg 46 696.89 Td (PART 2 · ACTION PLAN FOR C.D.) Tj ET
+BT /F1 8.5 Tf 0.29 0.33 0.41 rg 199.01 696.89 Td (What must change for the resident, and what must be fixed in the file) Tj ET
+BT /F2 11 Tf 0.09 0.12 0.18 rg 46 678.89 Td (This file is ready to send when:) Tj ET
+BT /F1 9.5 Tf 0.09 0.12 0.18 rg 54 663.49 Td ([) Tj ET
+BT /F1 9.5 Tf 0.09 0.12 0.18 rg 59.28 663.49 Td (]) Tj ET
+BT /F1 9.5 Tf 0.09 0.12 0.18 rg 64.56 663.49 Td (Risk) Tj ET
+BT /F1 9.5 Tf 0.09 0.12 0.18 rg 85.67 663.49 Td (assessment) Tj ET
+BT /F1 9.5 Tf 0.09 0.12 0.18 rg 139 663.49 Td (–) Tj ET
+BT /F1 9.5 Tf 0.09 0.12 0.18 rg 146.92 663.49 Td (every) Tj ET
+BT /F1 9.5 Tf 0.09 0.12 0.18 rg 172.79 663.49 Td (risk) Tj ET
+BT /F1 9.5 Tf 0.09 0.12 0.18 rg 190.2 663.49 Td (scored) Tj ET
+BT /F1 9.5 Tf 0.09 0.12 0.18 rg 221.35 663.49 Td (and) Tj ET
+BT /F1 9.5 Tf 0.09 0.12 0.18 rg 239.84 663.49 Td (described,) Tj ET
+BT /F1 9.5 Tf 0.09 0.12 0.18 rg 286.3 663.49 Td (a) Tj ET
+BT /F1 9.5 Tf 0.09 0.12 0.18 rg 294.23 663.49 Td (specific) Tj ET
+BT /F1 9.5 Tf 0.09 0.12 0.18 rg 328.54 663.49 Td (plan) Tj ET
+BT /F1 9.5 Tf 0.09 0.12 0.18 rg 349.14 663.49 Td (for) Tj ET
+BT /F1 9.5 Tf 0.09 0.12 0.18 rg 362.86 663.49 Td (every) Tj ET
+BT /F1 9.5 Tf 0.09 0.12 0.18 rg 388.73 663.49 Td (5+,) Tj ET
+BT /F1 9.5 Tf 0.09 0.12 0.18 rg 404.84 663.49 Td (signed) Tj ET
+BT /F1 9.5 Tf 0.09 0.12 0.18 rg 435.47 663.49 Td (and) Tj ET
+BT /F1 9.5 Tf 0.09 0.12 0.18 rg 453.96 663.49 Td (dated) Tj ET
+BT /F1 9.5 Tf 0.09 0.12 0.18 rg 480.37 663.49 Td (with) Tj ET
+BT /F1 9.5 Tf 0.09 0.12 0.18 rg 499.9 663.49 Td (the) Tj ET
+BT /F1 9.5 Tf 0.09 0.12 0.18 rg 54 650.19 Td (resident) Tj ET
+BT /F1 9.5 Tf 0.09 0.12 0.18 rg 54 634.89 Td ([) Tj ET
+BT /F1 9.5 Tf 0.09 0.12 0.18 rg 59.28 634.89 Td (]) Tj ET
+BT /F1 9.5 Tf 0.09 0.12 0.18 rg 64.56 634.89 Td (Late) Tj ET
+BT /F1 9.5 Tf 0.09 0.12 0.18 rg 85.69 634.89 Td (entries) Tj ET
+BT /F1 9.5 Tf 0.09 0.12 0.18 rg 116.84 634.89 Td (–) Tj ET
+BT /F1 9.5 Tf 0.09 0.12 0.18 rg 124.77 634.89 Td (anything) Tj ET
+BT /F1 9.5 Tf 0.09 0.12 0.18 rg 163.32 634.89 Td (added) Tj ET
+BT /F1 9.5 Tf 0.09 0.12 0.18 rg 192.37 634.89 Td (now) Tj ET
+BT /F1 9.5 Tf 0.09 0.12 0.18 rg 212.43 634.89 Td (is) Tj ET
+BT /F1 9.5 Tf 0.09 0.12 0.18 rg 221.93 634.89 Td (headed) Tj ET
+BT /F1 9.5 Tf 0.09 0.12 0.18 rg 256.26 634.89 Td (LATE) Tj ET
+BT /F1 9.5 Tf 0.09 0.12 0.18 rg 282.67 634.89 Td (ENTRY) Tj ET
+BT /F1 9.5 Tf 0.09 0.12 0.18 rg 317.5 634.89 Td (with) Tj ET
+BT /F1 9.5 Tf 0.09 0.12 0.18 rg 337.03 634.89 Td (today's) Tj ET
+BT /F1 9.5 Tf 0.09 0.12 0.18 rg 369.48 634.89 Td (date,) Tj ET
+BT /F1 9.5 Tf 0.09 0.12 0.18 rg 393.25 634.89 Td (your) Tj ET
+BT /F1 9.5 Tf 0.09 0.12 0.18 rg 414.36 634.89 Td (name) Tj ET
+BT /F1 9.5 Tf 0.09 0.12 0.18 rg 440.76 634.89 Td (and) Tj ET
+BT /F1 9.5 Tf 0.09 0.12 0.18 rg 459.25 634.89 Td (the) Tj ET
+BT /F1 9.5 Tf 0.09 0.12 0.18 rg 475.1 634.89 Td (reason) Tj ET
+BT /F1 9.5 Tf 0.09 0.12 0.18 rg 54 619.59 Td ([) Tj ET
+BT /F1 9.5 Tf 0.09 0.12 0.18 rg 59.28 619.59 Td (]) Tj ET
+BT /F1 9.5 Tf 0.09 0.12 0.18 rg 64.56 619.59 Td (Signed) Tj ET
+BT /F1 9.5 Tf 0.09 0.12 0.18 rg 96.78 619.59 Td (off) Tj ET
+BT /F1 9.5 Tf 0.09 0.12 0.18 rg 109.98 619.59 Td (–) Tj ET
+BT /F1 9.5 Tf 0.09 0.12 0.18 rg 117.91 619.59 Td (your) Tj ET
+BT /F1 9.5 Tf 0.09 0.12 0.18 rg 139.03 619.59 Td (manager) Tj ET
+BT /F1 9.5 Tf 0.09 0.12 0.18 rg 179.15 619.59 Td (has) Tj ET
+BT /F1 9.5 Tf 0.09 0.12 0.18 rg 197.11 619.59 Td (checked) Tj ET
+BT /F1 9.5 Tf 0.09 0.12 0.18 rg 235.13 619.59 Td (the) Tj ET
+BT /F1 9.5 Tf 0.09 0.12 0.18 rg 250.97 619.59 Td (file) Tj ET
+BT /F1 9.5 Tf 0.09 0.12 0.18 rg 265.76 619.59 Td (on) Tj ET
+BT /F1 9.5 Tf 0.09 0.12 0.18 rg 278.96 619.59 Td (Mon) Tj ET
+BT /F1 9.5 Tf 0.09 0.12 0.18 rg 300.08 619.59 Td (21) Tj ET
+BT /F1 9.5 Tf 0.09 0.12 0.18 rg 313.28 619.59 Td (Dec) Tj ET
+BT /F2 11 Tf 0.09 0.12 0.18 rg 46 595.69 Td (Outcome actions – what must change for each resident \(do these first\)) Tj ET
+0.9 0.93 0.96 rg 46 569.69 503.28 18 re f
+0.73 0.78 0.87 RG 0.6 w 46 587.69 m 549.28 587.69 l S
+BT /F2 8.5 Tf 0.09 0.12 0.18 rg 51 575.19 Td (Action) Tj ET
+BT /F2 8.5 Tf 0.09 0.12 0.18 rg 458.28 575.19 Td (By) Tj ET
+0.73 0.78 0.87 RG 0.6 w 46 587.69 m 46 569.69 l S
+0.73 0.78 0.87 RG 0.6 w 453.28 587.69 m 453.28 569.69 l S
+0.73 0.78 0.87 RG 0.6 w 549.28 587.69 m 549.28 569.69 l S
+0.73 0.78 0.87 RG 0.6 w 46 569.69 m 549.28 569.69 l S
+BT /F2 9 Tf 0.09 0.12 0.18 rg 51 555.12 Td (A.B.) Tj ET
+BT /F1 9 Tf 0.09 0.12 0.18 rg 71.5 555.12 Td (–) Tj ET
+BT /F2 9 Tf 0.09 0.12 0.18 rg 79.01 555.12 Td (Money) Tj ET
+BT /F2 9 Tf 0.09 0.12 0.18 rg 110.01 555.12 Td (–) Tj ET
+BT /F2 9 Tf 0.09 0.12 0.18 rg 117.52 555.12 Td (rent) Tj ET
+BT /F2 9 Tf 0.09 0.12 0.18 rg 137.02 555.12 Td (arrears) Tj ET
+BT /F2 9 Tf 0.09 0.12 0.18 rg 170.04 555.12 Td (\(6\):) Tj ET
+BT /F1 9 Tf 0.09 0.12 0.18 rg 186.54 555.12 Td (Income) Tj ET
+BT /F1 9 Tf 0.09 0.12 0.18 rg 218.55 555.12 Td (check) Tj ET
+BT /F1 9 Tf 0.09 0.12 0.18 rg 244.56 555.12 Td (done) Tj ET
+BT /F1 9 Tf 0.09 0.12 0.18 rg 267.08 555.12 Td (and) Tj ET
+BT /F1 9 Tf 0.09 0.12 0.18 rg 284.6 555.12 Td (any) Tj ET
+BT /F1 9 Tf 0.09 0.12 0.18 rg 301.61 555.12 Td (missing) Tj ET
+BT /F1 9 Tf 0.09 0.12 0.18 rg 334.61 555.12 Td (benefit) Tj ET
+BT /F1 9 Tf 0.09 0.12 0.18 rg 364.13 555.12 Td (claimed) Tj ET
+BT /F1 9 Tf 0.09 0.12 0.18 rg 397.64 555.12 Td (together;) Tj ET
+BT /F1 9 Tf 0.09 0.12 0.18 rg 435.66 555.12 Td (a) Tj ET
+BT /F1 9 Tf 0.09 0.12 0.18 rg 51 542.97 Td (written) Tj ET
+BT /F1 9 Tf 0.09 0.12 0.18 rg 80.01 542.97 Td (budget) Tj ET
+BT /F1 9 Tf 0.09 0.12 0.18 rg 110.03 542.97 Td (agreed.) Tj ET
+BT /F1 9 Tf 0.09 0.12 0.18 rg 143.05 542.97 Td (Save) Tj ET
+BT /F1 9 Tf 0.09 0.12 0.18 rg 166.07 542.97 Td (the) Tj ET
+BT /F1 9 Tf 0.09 0.12 0.18 rg 181.08 542.97 Td (claim) Tj ET
+BT /F1 9 Tf 0.09 0.12 0.18 rg 204.58 542.97 Td (reference) Tj ET
+BT /F1 9 Tf 0.09 0.12 0.18 rg 245.09 542.97 Td (and) Tj ET
+BT /F1 9 Tf 0.09 0.12 0.18 rg 262.61 542.97 Td (signed) Tj ET
+BT /F1 9 Tf 0.09 0.12 0.18 rg 291.62 542.97 Td (budget.) Tj ET
+BT /F2 9 Tf 0.09 0.12 0.18 rg 458.28 555.12 Td (Thu) Tj ET
+BT /F2 9 Tf 0.09 0.12 0.18 rg 477.28 555.12 Td (10) Tj ET
+BT /F2 9 Tf 0.09 0.12 0.18 rg 489.79 555.12 Td (Dec) Tj ET
+0.73 0.78 0.87 RG 0.6 w 46 569.69 m 46 537.39 l S
+0.73 0.78 0.87 RG 0.6 w 453.28 569.69 m 453.28 537.39 l S
+0.73 0.78 0.87 RG 0.6 w 549.28 569.69 m 549.28 537.39 l S
+0.73 0.78 0.87 RG 0.6 w 46 537.39 m 549.28 537.39 l S
+BT /F2 9 Tf 0.09 0.12 0.18 rg 51 522.82 Td (A.B.) Tj ET
+BT /F1 9 Tf 0.09 0.12 0.18 rg 71.5 522.82 Td (–) Tj ET
+BT /F2 9 Tf 0.09 0.12 0.18 rg 79.01 522.82 Td (Mental) Tj ET
+BT /F2 9 Tf 0.09 0.12 0.18 rg 110.01 522.82 Td (health) Tj ET
+BT /F2 9 Tf 0.09 0.12 0.18 rg 139.02 522.82 Td (–) Tj ET
+BT /F2 9 Tf 0.09 0.12 0.18 rg 146.53 522.82 Td (low) Tj ET
+BT /F2 9 Tf 0.09 0.12 0.18 rg 164.03 522.82 Td (mood) Tj ET
+BT /F2 9 Tf 0.09 0.12 0.18 rg 191.03 522.82 Td (\(7\):) Tj ET
+BT /F1 9 Tf 0.09 0.12 0.18 rg 207.53 522.82 Td (GP) Tj ET
+BT /F1 9 Tf 0.09 0.12 0.18 rg 223.04 522.82 Td (appointment) Tj ET
+BT /F1 9 Tf 0.09 0.12 0.18 rg 275.06 522.82 Td (booked) Tj ET
+BT /F1 9 Tf 0.09 0.12 0.18 rg 307.09 522.82 Td (or) Tj ET
+BT /F1 9 Tf 0.09 0.12 0.18 rg 317.59 522.82 Td (a) Tj ET
+BT /F1 9 Tf 0.09 0.12 0.18 rg 325.1 522.82 Td (talking) Tj ET
+BT /F1 9 Tf 0.09 0.12 0.18 rg 353.61 522.82 Td (therapies) Tj ET
+BT /F1 9 Tf 0.09 0.12 0.18 rg 393.13 522.82 Td (referral) Tj ET
+BT /F1 9 Tf 0.09 0.12 0.18 rg 424.13 522.82 Td (made) Tj ET
+BT /F1 9 Tf 0.09 0.12 0.18 rg 51 510.67 Td (together.) Tj ET
+BT /F1 9 Tf 0.09 0.12 0.18 rg 89.03 510.67 Td (Save) Tj ET
+BT /F1 9 Tf 0.09 0.12 0.18 rg 112.04 510.67 Td (the) Tj ET
+BT /F1 9 Tf 0.09 0.12 0.18 rg 127.05 510.67 Td (appointment) Tj ET
+BT /F1 9 Tf 0.09 0.12 0.18 rg 179.08 510.67 Td (letter) Tj ET
+BT /F1 9 Tf 0.09 0.12 0.18 rg 201.59 510.67 Td (or) Tj ET
+BT /F1 9 Tf 0.09 0.12 0.18 rg 212.09 510.67 Td (referral) Tj ET
+BT /F1 9 Tf 0.09 0.12 0.18 rg 243.1 510.67 Td (confirmation.) Tj ET
+BT /F2 9 Tf 0.09 0.12 0.18 rg 458.28 522.82 Td (Fri) Tj ET
+BT /F2 9 Tf 0.09 0.12 0.18 rg 472.28 522.82 Td (11) Tj ET
+BT /F2 9 Tf 0.09 0.12 0.18 rg 484.79 522.82 Td (Dec) Tj ET
+0.73 0.78 0.87 RG 0.6 w 46 537.39 m 46 505.09 l S
+0.73 0.78 0.87 RG 0.6 w 453.28 537.39 m 453.28 505.09 l S
+0.73 0.78 0.87 RG 0.6 w 549.28 537.39 m 549.28 505.09 l S
+0.73 0.78 0.87 RG 0.6 w 46 505.09 m 549.28 505.09 l S
+BT /F2 11 Tf 0.09 0.12 0.18 rg 46 485.09 Td (Record fixes) Tj ET
+0.9 0.93 0.96 rg 46 459.09 503.28 18 re f
+0.73 0.78 0.87 RG 0.6 w 46 477.09 m 549.28 477.09 l S
+BT /F2 8.5 Tf 0.09 0.12 0.18 rg 51 464.59 Td (Action) Tj ET
+BT /F2 8.5 Tf 0.09 0.12 0.18 rg 458.28 464.59 Td (By) Tj ET
+0.73 0.78 0.87 RG 0.6 w 46 477.09 m 46 459.09 l S
+0.73 0.78 0.87 RG 0.6 w 453.28 477.09 m 453.28 459.09 l S
+0.73 0.78 0.87 RG 0.6 w 549.28 477.09 m 549.28 459.09 l S
+0.73 0.78 0.87 RG 0.6 w 46 459.09 m 549.28 459.09 l S
+BT /F2 9 Tf 0.09 0.12 0.18 rg 51 444.52 Td (A.B.) Tj ET
+BT /F1 9 Tf 0.09 0.12 0.18 rg 71.5 444.52 Td (–) Tj ET
+BT /F1 9 Tf 0.09 0.12 0.18 rg 79.01 444.52 Td (Review) Tj ET
+BT /F1 9 Tf 0.09 0.12 0.18 rg 111.01 444.52 Td (the) Tj ET
+BT /F1 9 Tf 0.09 0.12 0.18 rg 126.02 444.52 Td (STAR) Tj ET
+BT /F1 9 Tf 0.09 0.12 0.18 rg 152.53 444.52 Td (mental) Tj ET
+BT /F1 9 Tf 0.09 0.12 0.18 rg 182.04 444.52 Td (health) Tj ET
+BT /F1 9 Tf 0.09 0.12 0.18 rg 209.06 444.52 Td (and) Tj ET
+BT /F1 9 Tf 0.09 0.12 0.18 rg 226.57 444.52 Td (money) Tj ET
+BT /F1 9 Tf 0.09 0.12 0.18 rg 256.08 444.52 Td (areas) Tj ET
+BT /F1 9 Tf 0.09 0.12 0.18 rg 458.28 444.52 Td (Wed) Tj ET
+BT /F1 9 Tf 0.09 0.12 0.18 rg 479.29 444.52 Td (9) Tj ET
+BT /F1 9 Tf 0.09 0.12 0.18 rg 486.79 444.52 Td (Dec) Tj ET
+0.73 0.78 0.87 RG 0.6 w 46 459.09 m 46 438.94 l S
+0.73 0.78 0.87 RG 0.6 w 453.28 459.09 m 453.28 438.94 l S
+0.73 0.78 0.87 RG 0.6 w 549.28 459.09 m 549.28 438.94 l S
+0.73 0.78 0.87 RG 0.6 w 46 438.94 m 549.28 438.94 l S
+BT /F2 9 Tf 0.09 0.12 0.18 rg 51 424.37 Td (C.D.) Tj ET
+BT /F1 9 Tf 0.09 0.12 0.18 rg 71.5 424.37 Td (–) Tj ET
+BT /F1 9 Tf 0.09 0.12 0.18 rg 79.01 424.37 Td (Stop) Tj ET
+BT /F1 9 Tf 0.09 0.12 0.18 rg 100.02 424.37 Td (late) Tj ET
+BT /F1 9 Tf 0.09 0.12 0.18 rg 117.03 424.37 Td (write-ups.) Tj ET
+BT /F1 9 Tf 0.09 0.12 0.18 rg 158.54 424.37 Td (Anything) Tj ET
+BT /F1 9 Tf 0.09 0.12 0.18 rg 196.06 424.37 Td (still) Tj ET
+BT /F1 9 Tf 0.09 0.12 0.18 rg 211.56 424.37 Td (missing) Tj ET
+BT /F1 9 Tf 0.09 0.12 0.18 rg 244.56 424.37 Td (is) Tj ET
+BT /F1 9 Tf 0.09 0.12 0.18 rg 253.56 424.37 Td (added) Tj ET
+BT /F1 9 Tf 0.09 0.12 0.18 rg 281.09 424.37 Td (as) Tj ET
+BT /F1 9 Tf 0.09 0.12 0.18 rg 293.09 424.37 Td (a) Tj ET
+BT /F1 9 Tf 0.09 0.12 0.18 rg 300.6 424.37 Td (LATE) Tj ET
+BT /F1 9 Tf 0.09 0.12 0.18 rg 325.61 424.37 Td (ENTRY) Tj ET
+BT /F1 9 Tf 0.09 0.12 0.18 rg 358.61 424.37 Td (note.) Tj ET
+BT /F1 9 Tf 0.09 0.12 0.18 rg 458.28 424.37 Td (Thu) Tj ET
+BT /F1 9 Tf 0.09 0.12 0.18 rg 476.29 424.37 Td (10) Tj ET
+BT /F1 9 Tf 0.09 0.12 0.18 rg 488.8 424.37 Td (Dec) Tj ET
+0.73 0.78 0.87 RG 0.6 w 46 438.94 m 46 418.79 l S
+0.73 0.78 0.87 RG 0.6 w 453.28 438.94 m 453.28 418.79 l S
+0.73 0.78 0.87 RG 0.6 w 549.28 438.94 m 549.28 418.79 l S
+0.73 0.78 0.87 RG 0.6 w 46 418.79 m 549.28 418.79 l S
+BT /F2 9 Tf 0.09 0.12 0.18 rg 51 404.22 Td (C.D.) Tj ET
+BT /F1 9 Tf 0.09 0.12 0.18 rg 71.5 404.22 Td (–) Tj ET
+BT /F1 9 Tf 0.09 0.12 0.18 rg 79.01 404.22 Td (Notes) Tj ET
+BT /F1 9 Tf 0.09 0.12 0.18 rg 105.02 404.22 Td (need) Tj ET
+BT /F1 9 Tf 0.09 0.12 0.18 rg 127.54 404.22 Td (enough) Tj ET
+BT /F1 9 Tf 0.09 0.12 0.18 rg 160.06 404.22 Td (detail:) Tj ET
+BT /F1 9 Tf 0.09 0.12 0.18 rg 186.58 404.22 Td (who,) Tj ET
+BT /F1 9 Tf 0.09 0.12 0.18 rg 208.09 404.22 Td (what) Tj ET
+BT /F1 9 Tf 0.09 0.12 0.18 rg 229.6 404.22 Td (was) Tj ET
+BT /F1 9 Tf 0.09 0.12 0.18 rg 248.1 404.22 Td (discussed,) Tj ET
+BT /F1 9 Tf 0.09 0.12 0.18 rg 293.12 404.22 Td (what) Tj ET
+BT /F1 9 Tf 0.09 0.12 0.18 rg 314.63 404.22 Td (happens) Tj ET
+BT /F1 9 Tf 0.09 0.12 0.18 rg 351.65 404.22 Td (next.) Tj ET
+BT /F1 9 Tf 0.09 0.12 0.18 rg 458.28 404.22 Td (Fri) Tj ET
+BT /F1 9 Tf 0.09 0.12 0.18 rg 471.28 404.22 Td (11) Tj ET
+BT /F1 9 Tf 0.09 0.12 0.18 rg 483.79 404.22 Td (Dec) Tj ET
+0.73 0.78 0.87 RG 0.6 w 46 418.79 m 46 398.64 l S
+0.73 0.78 0.87 RG 0.6 w 453.28 418.79 m 453.28 398.64 l S
+0.73 0.78 0.87 RG 0.6 w 549.28 418.79 m 549.28 398.64 l S
+0.73 0.78 0.87 RG 0.6 w 46 398.64 m 549.28 398.64 l S
+BT /F3 9.5 Tf 0.09 0.12 0.18 rg 46 375.24 Td (A) Tj ET
+BT /F3 9.5 Tf 0.09 0.12 0.18 rg 54.98 375.24 Td (good) Tj ET
+BT /F3 9.5 Tf 0.09 0.12 0.18 rg 78.75 375.24 Td (note) Tj ET
+BT /F3 9.5 Tf 0.09 0.12 0.18 rg 99.87 375.24 Td (says) Tj ET
+BT /F3 9.5 Tf 0.09 0.12 0.18 rg 122.05 375.24 Td (what) Tj ET
+BT /F3 9.5 Tf 0.09 0.12 0.18 rg 144.75 375.24 Td (you) Tj ET
+BT /F3 9.5 Tf 0.09 0.12 0.18 rg 162.71 375.24 Td (did,) Tj ET
+BT /F3 9.5 Tf 0.09 0.12 0.18 rg 180.66 375.24 Td (who) Tj ET
+BT /F3 9.5 Tf 0.09 0.12 0.18 rg 200.73 375.24 Td (was) Tj ET
+BT /F3 9.5 Tf 0.09 0.12 0.18 rg 220.26 375.24 Td (involved,) Tj ET
+BT /F3 9.5 Tf 0.09 0.12 0.18 rg 260.39 375.24 Td (what) Tj ET
+BT /F3 9.5 Tf 0.09 0.12 0.18 rg 283.09 375.24 Td (changed) Tj ET
+BT /F3 9.5 Tf 0.09 0.12 0.18 rg 322.17 375.24 Td (for) Tj ET
+BT /F3 9.5 Tf 0.09 0.12 0.18 rg 335.9 375.24 Td (the) Tj ET
+BT /F3 9.5 Tf 0.09 0.12 0.18 rg 351.75 375.24 Td (resident) Tj ET
+BT /F3 9.5 Tf 0.09 0.12 0.18 rg 388.18 375.24 Td (and) Tj ET
+BT /F3 9.5 Tf 0.09 0.12 0.18 rg 406.67 375.24 Td (what) Tj ET
+BT /F3 9.5 Tf 0.09 0.12 0.18 rg 429.37 375.24 Td (happens) Tj ET
+BT /F3 9.5 Tf 0.09 0.12 0.18 rg 468.46 375.24 Td (next.) Tj ET
+BT /F3 9.5 Tf 0.09 0.12 0.18 rg 491.69 375.24 Td (It) Tj ET
+BT /F3 9.5 Tf 0.09 0.12 0.18 rg 499.62 375.24 Td (links) Tj ET
+BT /F3 9.5 Tf 0.09 0.12 0.18 rg 521.26 375.24 Td (to) Tj ET
+BT /F3 9.5 Tf 0.09 0.12 0.18 rg 531.82 375.24 Td (a) Tj ET
+BT /F3 9.5 Tf 0.09 0.12 0.18 rg 46 361.94 Td (risk) Tj ET
+BT /F3 9.5 Tf 0.09 0.12 0.18 rg 63.41 361.94 Td (or) Tj ET
+BT /F3 9.5 Tf 0.09 0.12 0.18 rg 74.5 361.94 Td (goal,) Tj ET
+BT /F3 9.5 Tf 0.09 0.12 0.18 rg 97.74 361.94 Td (is) Tj ET
+BT /F3 9.5 Tf 0.09 0.12 0.18 rg 107.24 361.94 Td (written) Tj ET
+BT /F3 9.5 Tf 0.09 0.12 0.18 rg 137.86 361.94 Td (on) Tj ET
+BT /F3 9.5 Tf 0.09 0.12 0.18 rg 151.06 361.94 Td (the) Tj ET
+BT /F3 9.5 Tf 0.09 0.12 0.18 rg 166.91 361.94 Td (day,) Tj ET
+BT /F3 9.5 Tf 0.09 0.12 0.18 rg 187.5 361.94 Td (and) Tj ET
+BT /F3 9.5 Tf 0.09 0.12 0.18 rg 205.99 361.94 Td (is) Tj ET
+BT /F3 9.5 Tf 0.09 0.12 0.18 rg 215.49 361.94 Td (signed.) Tj ET
+0.73 0.78 0.87 RG 0.6 w 46 342.04 m 46 315.04 l S
+0.73 0.78 0.87 RG 0.6 w 378.16 342.04 m 378.16 315.04 l S
+0.73 0.78 0.87 RG 0.6 w 413.39 342.04 m 413.39 315.04 l S
+0.73 0.78 0.87 RG 0.6 w 493.92 342.04 m 493.92 315.04 l S
+0.73 0.78 0.87 RG 0.6 w 549.28 342.04 m 549.28 315.04 l S
+0.73 0.78 0.87 RG 0.6 w 46 342.04 m 549.28 342.04 l S
+0.73 0.78 0.87 RG 0.6 w 46 315.04 m 549.28 315.04 l S
+BT /F1 9 Tf 0.09 0.12 0.18 rg 51 331.04 Td (Signed \(worker\)) Tj ET
+BT /F1 9 Tf 0.09 0.12 0.18 rg 418.39 331.04 Td (Date) Tj ET
+0.73 0.78 0.87 RG 0.6 w 46 315.04 m 46 288.04 l S
+0.73 0.78 0.87 RG 0.6 w 378.16 315.04 m 378.16 288.04 l S
+0.73 0.78 0.87 RG 0.6 w 413.39 315.04 m 413.39 288.04 l S
+0.73 0.78 0.87 RG 0.6 w 493.92 315.04 m 493.92 288.04 l S
+0.73 0.78 0.87 RG 0.6 w 549.28 315.04 m 549.28 288.04 l S
+0.73 0.78 0.87 RG 0.6 w 46 315.04 m 549.28 315.04 l S
+0.73 0.78 0.87 RG 0.6 w 46 288.04 m 549.28 288.04 l S
+BT /F1 9 Tf 0.09 0.12 0.18 rg 51 304.04 Td (Reviewed by \(manager\)) Tj ET
+BT /F1 9 Tf 0.09 0.12 0.18 rg 418.39 304.04 Td (Date) Tj ET
+BT /F1 7.5 Tf 0.09 0.12 0.18 rg 278.46 28 Td (Page 6 of 6) Tj ET
+endstream
+endobj
+17 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595.28 841.89] /Resources << /Font << /F1 3 0 R /F2 4 0 R /F3 5 0 R >> >> /Contents 16 0 R >>
+endobj
 xref
-0 14
+0 18
 0000000000 65535 f 
 0000000015 00000 n 
 0000000064 00000 n 
-0000000141 00000 n 
-0000000238 00000 n 
-0000000340 00000 n 
-0000000445 00000 n 
-0000033719 00000 n 
-0000033871 00000 n 
-0000065316 00000 n 
-0000065468 00000 n 
-0000093265 00000 n 
-0000093419 00000 n 
-0000108947 00000 n 
+0000000155 00000 n 
+0000000252 00000 n 
+0000000354 00000 n 
+0000000459 00000 n 
+0000033733 00000 n 
+0000033885 00000 n 
+0000061769 00000 n 
+0000061921 00000 n 
+0000092591 00000 n 
+0000092745 00000 n 
+0000121975 00000 n 
+0000122129 00000 n 
+0000146347 00000 n 
+0000146501 00000 n 
+0000162700 00000 n 
 trailer
-<< /Size 14 /Root 1 0 R >>
+<< /Size 18 /Root 1 0 R >>
 startxref
-109101
+162854
 %%EOF
