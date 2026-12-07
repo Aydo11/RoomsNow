@@ -1,0 +1,69 @@
+import Link from "next/link";
+import { requireFileAssurance } from "@/lib/file-assurance/access";
+import { DashboardShell } from "@/components/dashboard-shell";
+import { ToolTabs } from "@/components/tool-tabs";
+import { londonDay } from "@/lib/file-assurance/execute";
+import { freeText } from "@/lib/file-assurance/credits";
+import { ROADMAP_PRICE } from "@/lib/file-assurance/roadmap";
+import { faNav } from "../file-assurance/nav";
+
+export const metadata = { title: "Tools & audit", robots: { index: false } };
+export const dynamic = "force-dynamic";
+
+/** Tools & audit: the machines a provider's team uses on their records, in one place. */
+export default async function ToolsPage() {
+  const fa = await requireFileAssurance("WORKER", "/provider/tools");
+  const [nav, wallet] = await Promise.all([faNav(fa), fa.store.credits(londonDay())]);
+  const manager = fa.role !== "WORKER";
+  const credits = fa.siteAdmin ? "Admin: not charged" : `${wallet.balance} credits · ${freeText(wallet.freeLeft)}`;
+  const tools = [
+    {
+      name: "File Audit",
+      tag: "Audit machine",
+      blurb: "Check support notes, risk assessments and support plans the way a council or Housing Benefit reviewer would. Get a rating for every resident and an action plan for each worker.",
+      price: "2 free checks a day, then priced by your files",
+      href: manager ? "/provider/file-assurance" : "/provider/file-assurance/actions",
+      cta: manager ? "Open the audit machine" : "See my actions",
+      icon: <path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8zM14 3v5h5M9 14l2 2 4-4" />,
+    },
+    {
+      name: "Support Roadmap",
+      tag: "Roadmap machine",
+      blurb: "Turn a resident's risk assessment and support plan into weekly session guides: what to do, what to say, what to watch for, and a session note that passes File Audit.",
+      price: `${ROADMAP_PRICE.NEW} credits a roadmap, ${ROADMAP_PRICE.UPDATE} to update`,
+      href: "/provider/tools/roadmap",
+      cta: "Open the roadmap machine",
+      icon: <path d="M4 20c4-1 4-6 8-7s4-6 8-7M4 20h3M17 6h3M9 13h.01M15 9h.01" />,
+    },
+  ];
+  return (
+    <DashboardShell title="Tools & audit" subtitle={`Tools for your team's records. Nothing about residents is kept. ${credits}.`} nav={nav} active="/provider/tools">
+      <ToolTabs active="/provider/tools" />
+      <div className="grid gap-5 md:grid-cols-2">
+        {tools.map((t) => (
+          <section key={t.name} className="card flex flex-col overflow-hidden border-ink/15">
+            <div className="flex items-center gap-3 bg-[#23303f] p-4 text-white">
+              <span aria-hidden="true" className="grid h-11 w-11 shrink-0 place-items-center rounded-card bg-[#ffc857] text-[#1d2633]">
+                <svg viewBox="0 0 24 24" className="h-6 w-6" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">{t.icon}</svg>
+              </span>
+              <div>
+                <p className="text-[11.5px] font-bold uppercase tracking-[0.08em] text-[#7cf2a5]">{t.tag}</p>
+                <h2 className="text-[19px] font-semibold text-white">{t.name}</h2>
+              </div>
+            </div>
+            <div className="flex flex-1 flex-col gap-3 p-4">
+              <p className="text-[14.5px] text-ink-soft">{t.blurb}</p>
+              <p className="text-[13px] font-semibold text-ink-faint">{t.price}</p>
+              <Link href={t.href} className="btn-primary mt-auto w-fit">{t.cta}</Link>
+            </div>
+          </section>
+        ))}
+      </div>
+      {manager && (
+        <p className="mt-5 text-[13.5px] text-ink-soft">
+          Both tools use your File Audit credits. <Link href="/provider/file-assurance/credits" className="font-semibold text-pine-dark hover:underline">Buy credits</Link>
+        </p>
+      )}
+    </DashboardShell>
+  );
+}

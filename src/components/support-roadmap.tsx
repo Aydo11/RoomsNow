@@ -6,14 +6,19 @@ import { personalise, roadmapText, type Roadmap, type Session } from "@/lib/file
 import { toast } from "./toast";
 
 /**
- * Support Roadmap: the form, the editable roadmap, PDF/print/copy, and the
- * after-visit session record. Everything lives in this page until the worker
- * downloads it; nothing about the resident is saved on RoomsNow.
+ * Support Roadmap, as a machine: load the documents into two slots, set the
+ * route (how many weeks, how often, how long), pull the lever. The roadmap
+ * comes out as a road of weekly stops, one session guide at a time.
+ * Everything lives in this page until the worker downloads it; nothing about
+ * the resident is saved on RoomsNow.
  */
 
 type Result = { roadmap: Roadmap; notes: string[]; warnings: string[]; cost: number; update: boolean };
 const ACCEPT = ".pdf,.docx,.odt,.rtf,.txt,.xlsx,.csv,.jpg,.jpeg,.png";
 const FLAG_TONE: Record<string, string> = { "Review required": "bg-clay-light text-clay", Safeguarding: "bg-clay-light text-clay", Contradiction: "bg-caution-surface text-caution", Gap: "bg-caution-surface text-caution", "Out of date": "bg-caution-surface text-caution" };
+const STAGES = ["Scanning for viruses", "Reading the documents", "Taking out names and addresses", "Matching goals to risk controls", "Writing the session guides", "Checking every control has a source"];
+const TICKER = [...STAGES.slice(0, 4), "Planning week by week", "Writing what to say", "Writing the 'if they say…' replies", "Finding signs to watch for", ...STAGES.slice(4)];
+const WEEK_ANGLE: Record<string, number> = { "4": -50, "6": 0, "8": 50 };
 
 export function SupportRoadmap({ prices, balance, worker }: { prices: { NEW: number; UPDATE: number }; balance: number | null; worker: string }) {
   const formRef = useRef<HTMLFormElement>(null);
@@ -24,6 +29,10 @@ export function SupportRoadmap({ prices, balance, worker }: { prices: { NEW: num
   const [roadmap, setRoadmap] = useState<Roadmap | null>(null);
   const [who, setWho] = useState({ name: "", address: "" });
   const [previousText, setPreviousText] = useState("");
+  const [weeks, setWeeks] = useState("6");
+  const [loaded, setLoaded] = useState({ risk: false, plan: false });
+  const [current, setCurrent] = useState(0);
+  const [done, setDone] = useState<Set<number>>(new Set());
 
   useEffect(() => {
     if (!busy) return;
@@ -55,6 +64,8 @@ export function SupportRoadmap({ prices, balance, worker }: { prices: { NEW: num
       const first = name.split(/\s+/)[0] ?? "";
       setResult(r);
       setRoadmap(personalise(r.roadmap, first));
+      setCurrent(0);
+      setDone(new Set());
       setWho({ name, address: String(data.get("address") ?? "") });
       toast.success(r.cost ? `Roadmap ready. ${r.cost} credits used.` : "Roadmap ready.");
       setTimeout(() => document.getElementById("roadmap")?.scrollIntoView({ behavior: "smooth" }), 50);
@@ -92,66 +103,137 @@ export function SupportRoadmap({ prices, balance, worker }: { prices: { NEW: num
     setPreviousText(roadmapText(roadmap, `Previous roadmap for ${who.name}`));
     formRef.current?.scrollIntoView({ behavior: "smooth" });
     setTimeout(() => (document.getElementById("rm-changes") as HTMLTextAreaElement | null)?.focus(), 400);
-    toast.info("Add what's changed or how the sessions went, upload the current documents, then update.");
+    toast.info("Add what's changed or how the sessions went, load the current documents, then pull the lever.");
   }
 
   const setSession = (i: number, s: Session) => setRoadmap((r) => (r ? { ...r, sessions: r.sessions.map((x, n) => (n === i ? s : x)) } : r));
-  const move = (i: number, d: -1 | 1) =>
-    setRoadmap((r) => {
-      if (!r || i + d < 0 || i + d >= r.sessions.length) return r;
-      const s = [...r.sessions];
-      [s[i], s[i + d]] = [s[i + d], s[i]];
-      return { ...r, sessions: s.map((x, n) => ({ ...x, week: n + 1 })) };
-    });
-  const remove = (i: number) => setRoadmap((r) => (r ? { ...r, sessions: r.sessions.filter((_, n) => n !== i).map((x, n) => ({ ...x, week: n + 1 })) } : r));
+  const move = (i: number, d: -1 | 1) => {
+    if (!roadmap || i + d < 0 || i + d >= roadmap.sessions.length) return;
+    const s = [...roadmap.sessions];
+    [s[i], s[i + d]] = [s[i + d], s[i]];
+    setRoadmap({ ...roadmap, sessions: s.map((x, n) => ({ ...x, week: n + 1 })) });
+    setCurrent(i + d);
+  };
+  const remove = (i: number) => {
+    if (!roadmap || roadmap.sessions.length < 2) return;
+    setRoadmap({ ...roadmap, sessions: roadmap.sessions.filter((_, n) => n !== i).map((x, n) => ({ ...x, week: n + 1 })) });
+    setCurrent(Math.max(0, Math.min(i, roadmap.sessions.length - 2)));
+    setDone(new Set());
+  };
+  const toggleDone = (i: number) => setDone((d) => { const n = new Set(d); if (n.has(i)) n.delete(i); else n.add(i); return n; });
   const updating = Boolean(previousText.trim());
+  const cost = updating ? prices.UPDATE : prices.NEW;
+
+  // One request, so the screen keeps a commentary and lamps while it waits (about 2 minutes).
+  const tick = Math.floor(seconds / 6);
+  const message = TICKER[Math.min(tick, TICKER.length - 1)];
+  const stage = Math.min(Math.floor(seconds / 20), STAGES.length - 1);
+  const progress = busy ? Math.round(95 * (1 - Math.exp(-seconds / 70))) : result ? 100 : 0;
+  const clock = `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, "0")}`;
+  const ready = loaded.risk || loaded.plan;
+  const sessions = roadmap?.sessions ?? [];
+  const at = Math.min(current, Math.max(0, sessions.length - 1));
+  const flagged = (week: number) => roadmap?.flags.some((f) => f.weeks.includes(week)) ?? false;
 
   return (
     <div className="space-y-6">
-      <form ref={formRef} onSubmit={generate} className="card space-y-5 p-5">
-        <div>
-          <h2 className="text-[19px] font-bold">{updating ? "Update the roadmap" : "Resident and documents"}</h2>
-          <p className="mt-1 text-[14px] text-ink-soft">Upload or paste the resident&apos;s risk assessment and support plan. The name and address are only used for the headings: they&apos;re taken out before anything is read by AI.</p>
+      <form ref={formRef} onSubmit={generate} className={clsx("fa-machine", busy && "is-working", result && !busy && "is-done")} aria-label="Roadmap machine">
+        <div className="fa-machine__top">
+          <div>
+            <p className="fa-machine__brand">RoomsNow · Roadmap machine</p>
+            <p className="fa-machine__sub">{updating ? "Updating an earlier roadmap: load the current documents and say what's changed." : "Load the documents, set the route, pull the lever."}</p>
+          </div>
+          <a href="/provider/file-assurance/credits" className="fa-meter" title="Buy more credits">
+            <span className="fa-meter__label">Credits</span>
+            <span className="fa-meter__value">{balance === null ? "∞" : balance}</span>
+            <span className="fa-meter__free">{balance === null ? "Admin: not charged" : `This run: ${cost} credits`}</span>
+          </a>
         </div>
-        <div className="grid gap-4 sm:grid-cols-2">
-          <div><label className="label" htmlFor="rm-name">Resident name <span className="text-clay">*</span></label><input id="rm-name" name="name" required maxLength={120} className="field" autoComplete="off" /></div>
-          <div><label className="label" htmlFor="rm-address">Resident address</label><input id="rm-address" name="address" maxLength={400} className="field" autoComplete="off" /></div>
+
+        <div className="fa-row">
+          <div className="fa-col">
+            <p className="fa-step"><b>1</b> Who&apos;s it for</p>
+            <div className="grid gap-3 sm:grid-cols-2">
+              <div><label className="label rm-label" htmlFor="rm-name">Resident name <span className="text-[#ff7a66]">*</span></label><input id="rm-name" name="name" required maxLength={120} className="field" autoComplete="off" /></div>
+              <div><label className="label rm-label" htmlFor="rm-address">Address</label><input id="rm-address" name="address" maxLength={400} className="field" autoComplete="off" /></div>
+            </div>
+            <p className="fa-step mt-2"><b>2</b> Load the documents</p>
+            <div className="grid gap-3 sm:grid-cols-2">
+              <DocSlot id="risk" label="Risk assessment" busy={busy} onLoaded={(v) => setLoaded((l) => ({ ...l, risk: v }))} />
+              <DocSlot id="plan" label="Support plan" busy={busy} onLoaded={(v) => setLoaded((l) => ({ ...l, plan: v }))} />
+            </div>
+            <div>
+              <label className="label rm-label" htmlFor="rm-other">Other documents (optional): referral, intro pack, recent session notes</label>
+              <input id="rm-other" name="otherFiles" type="file" multiple accept={ACCEPT} className="rm-file" />
+            </div>
+          </div>
+
+          <div className="fa-col">
+            <p className="fa-step"><b>4</b> Watch it plan</p>
+            <div className={clsx("fa-body", busy && "is-running")}>
+              <RoadIcon className="fa-gear fa-gear--a" />
+              <RoadIcon className="fa-gear fa-gear--b" />
+              <div className="fa-screen" role="status">
+                <span className="fa-screen__scan" aria-hidden />
+                {busy ? <>&gt; <span key={message} className="fa-type" style={{ ["--n" as string]: message.length }}>{message}</span><span className="fa-caret" aria-hidden>_</span><br /><span className="fa-screen__clock">&gt; {clock} · takes about 2 minutes, keep this page open</span></>
+                  : result && roadmap ? <>&gt; Route planned. {roadmap.sessions.length} sessions{result.cost ? ` · ${result.cost} credits` : ""}{roadmap.flags.length ? ` · ${roadmap.flags.length} to check` : ""}</>
+                  : ready ? <>&gt; Ready. {[loaded.risk && "Risk assessment", loaded.plan && "support plan"].filter(Boolean).join(" + ")} loaded<br />&gt; Route: {weeks} weeks · {balance === null ? "not charged" : `${cost} credits`}</>
+                  : <>&gt; Waiting for documents<span className="fa-caret" aria-hidden>_</span><br />&gt; Load a risk assessment and a support plan</>}
+              </div>
+              <div className="fa-progress" aria-hidden><span style={{ width: `${progress}%` }} /></div>
+              <ol className="fa-lamps">
+                {STAGES.map((s, i) => <li key={s} className={clsx(busy && i < stage && "is-done", busy && i === stage && "is-on", result && !busy && "is-done")}><i aria-hidden />{s}</li>)}
+              </ol>
+            </div>
+          </div>
         </div>
-        <DocInput id="risk" label="Risk assessment" />
-        <DocInput id="plan" label="Support plan" />
-        <div>
-          <label className="label" htmlFor="rm-other">Other documents (optional)</label>
-          <input id="rm-other" name="otherFiles" type="file" multiple accept={ACCEPT} className="block text-[14px]" />
-          <p className="mt-1 text-[12.5px] text-ink-faint">Referral, intro pack or recent session notes.</p>
+
+        <div className="fa-controls">
+          <fieldset className="fa-dial">
+            <legend><b>3</b> Set the route</legend>
+            <div className="fa-dial__knob" style={{ ["--a" as string]: `${WEEK_ANGLE[weeks]}deg` }} aria-hidden><span /></div>
+            <div className="fa-dial__options">
+              {["4", "6", "8"].map((w) => (
+                <label key={w} className={clsx(weeks === w && "is-on")}>
+                  <input type="radio" name="weeks" value={w} checked={weeks === w} disabled={busy} onChange={() => setWeeks(w)} className="sr-only" />
+                  <strong>{w} weeks</strong>
+                  <span>{w === "4" ? "A short push on one goal" : w === "6" ? "The usual plan" : "A longer route, more goals"}</span>
+                </label>
+              ))}
+            </div>
+            <div className="col-span-full grid gap-2 sm:grid-cols-3">
+              <Toggle name="frequency" label="How often" options={[["weekly", "Weekly"], ["fortnightly", "Fortnightly"]]} disabled={busy} />
+              <Toggle name="length" label="Session length" value="60 minutes" options={[["30 minutes", "30 min"], ["60 minutes", "60 min"], ["90 minutes", "90 min"]]} disabled={busy} />
+              <Toggle name="mode" label="How" options={[["face", "Face to face"], ["phone", "Phone"]]} disabled={busy} />
+            </div>
+          </fieldset>
+          <button type="submit" className={clsx("fa-lever", busy && "is-pulled")} disabled={busy || !ready}>
+            <span className="fa-lever__arm" aria-hidden><span /></span>
+            {busy && <span className="fa-sparks" aria-hidden>{Array.from({ length: 8 }, (_, i) => <i key={i} style={{ ["--a" as string]: `${i * 45}deg` }} />)}</span>}
+            {busy ? `Planning… ${clock}` : ready ? (updating ? "Pull to update" : "Pull to plan") : "Load documents first"}
+          </button>
         </div>
-        <div>
-          <label className="label" htmlFor="rm-changes">What has changed recently? (optional)</label>
-          <textarea id="rm-changes" name="changes" rows={3} maxLength={4000} className="field" placeholder="e.g. Missed last week's session. New worry about rent arrears. Started volunteering on Tuesdays." />
-        </div>
-        <div>
-          <label className="label" htmlFor="rm-prefs">Resident preferences (optional)</label>
-          <textarea id="rm-prefs" name="preferences" rows={2} maxLength={2000} className="field" placeholder="e.g. Mornings are best. Likes football. Prefers face to face, struggles with long phone calls. First language Polish." />
-        </div>
-        <div className="grid gap-4 sm:grid-cols-4">
-          <Select id="frequency" label="How often" options={[["weekly", "Weekly"], ["fortnightly", "Fortnightly"]]} />
-          <Select id="length" label="Session length" value="60 minutes" options={[["30 minutes", "30 min"], ["60 minutes", "60 min"], ["90 minutes", "90 min"]]} />
-          <Select id="mode" label="How" options={[["face", "Face to face"], ["phone", "Phone"]]} />
-          <Select id="weeks" label="Weeks to plan" value="6" options={[["4", "4"], ["6", "6"], ["8", "8"]]} />
-        </div>
-        <details className="rounded-card border border-line p-3" open={updating}>
-          <summary className="cursor-pointer text-[14px] font-semibold">Updating an earlier roadmap?</summary>
-          <p className="mt-2 text-[13px] text-ink-soft">Upload the roadmap PDF you downloaded last time, or paste it. Sessions already done stay out; changed ones are marked.</p>
-          <input name="previousFile" type="file" accept=".pdf,.txt,.docx" className="mt-2 block text-[14px]" aria-label="Previous roadmap PDF" />
+
+        <details className="fa-details" open={updating}>
+          <summary>What&apos;s changed and resident preferences (optional, makes it better)</summary>
+          <div className="grid gap-3 pt-3 sm:grid-cols-2">
+            <div>
+              <label className="label rm-label" htmlFor="rm-changes">What has changed recently?</label>
+              <textarea id="rm-changes" name="changes" rows={3} maxLength={4000} className="field" placeholder="e.g. Missed last week's session. New worry about rent arrears. Started volunteering on Tuesdays." />
+            </div>
+            <div>
+              <label className="label rm-label" htmlFor="rm-prefs">Resident preferences</label>
+              <textarea id="rm-prefs" name="preferences" rows={3} maxLength={2000} className="field" placeholder="e.g. Mornings are best. Likes football. Struggles with long phone calls. First language Polish." />
+            </div>
+          </div>
+        </details>
+        <details className="fa-details" open={updating}>
+          <summary>Updating an earlier roadmap?</summary>
+          <p className="mt-2">Load the roadmap PDF you downloaded last time, or paste it. Sessions already done stay out; new and changed ones are marked.</p>
+          <input name="previousFile" type="file" accept=".pdf,.txt,.docx" className="rm-file mt-2" aria-label="Previous roadmap PDF" />
           <textarea name="previousText" rows={4} value={previousText} onChange={(e) => setPreviousText(e.target.value)} className="field mt-2" placeholder="…or paste the previous roadmap" aria-label="Previous roadmap text" />
         </details>
-        {error && <p role="alert" className="rounded-card bg-clay-light p-3 text-[14px] text-clay">{error}</p>}
-        <div className="flex flex-wrap items-center gap-3">
-          <button type="submit" className="btn-primary" disabled={busy}>
-            {busy ? `Writing the roadmap… ${seconds}s` : `${updating ? "Update roadmap" : "Generate roadmap"} · ${updating ? prices.UPDATE : prices.NEW} credits`}
-          </button>
-          {balance !== null && <span className="text-[13px] text-ink-faint">You have {balance} credits.</span>}
-        </div>
-        {busy && <p className="text-[13px] text-ink-soft" aria-live="polite">{seconds < 20 ? "Reading the documents…" : seconds < 50 ? "Matching goals to risk controls…" : "Writing the session guides. This can take up to 2 minutes; keep this page open."}</p>}
+        {error && <p role="alert" className="fa-error">{error}</p>}
       </form>
 
       {roadmap && result && (
@@ -170,14 +252,18 @@ export function SupportRoadmap({ prices, balance, worker }: { prices: { NEW: num
             <p className="text-[12px] font-bold uppercase tracking-wide text-ink-faint">Support roadmap</p>
             <h2 className="text-[22px] font-bold">{who.name}</h2>
             {who.address && <p className="text-[14px] text-ink-soft">{who.address}</p>}
-            <h3 className="mt-4 font-bold">Goals</h3>
-            <ul className="mt-1 list-disc space-y-1 pl-5 text-[14.5px]">{roadmap.goals.map((g) => <li key={g.text}>{g.text} {g.source && <Src>{g.source}</Src>}</li>)}</ul>
-            <div className="mt-4 rounded-card bg-pine-light p-4">
-              <p className="text-[12px] font-bold uppercase tracking-wide text-pine-dark">Next session</p>
-              <p className="font-semibold">{roadmap.nextFocus}</p>
-              {roadmap.nextFocusWhy && <p className="text-[14px] text-ink-soft">{roadmap.nextFocusWhy}</p>}
+            <div className="mt-4 grid gap-4 lg:grid-cols-2">
+              <div>
+                <h3 className="font-bold">Where they&apos;re heading</h3>
+                <ul className="mt-1 space-y-1.5 text-[14.5px]">{roadmap.goals.map((g) => <li key={g.text} className="flex gap-2"><span aria-hidden className="text-pine">★</span><span>{g.text} {g.source && <Src>{g.source}</Src>}</span></li>)}</ul>
+              </div>
+              <div className="rounded-card bg-pine-light p-4">
+                <p className="text-[12px] font-bold uppercase tracking-wide text-pine-dark">Next session</p>
+                <p className="font-semibold">{roadmap.nextFocus}</p>
+                {roadmap.nextFocusWhy && <p className="text-[14px] text-ink-soft">{roadmap.nextFocusWhy}</p>}
+                {roadmap.beforeYouGo.length > 0 && <Checklist title="Before you go" items={roadmap.beforeYouGo} />}
+              </div>
             </div>
-            {roadmap.beforeYouGo.length > 0 && <Checklist title="Before you go" items={roadmap.beforeYouGo} />}
             {roadmap.flags.length > 0 && (
               <div className="mt-4 space-y-2">
                 <h3 className="font-bold">To check with your manager</h3>
@@ -189,23 +275,43 @@ export function SupportRoadmap({ prices, balance, worker }: { prices: { NEW: num
                 ))}
               </div>
             )}
-            <h3 className="mt-4 font-bold">The plan</h3>
-            <ol className="mt-1 space-y-1">
-              {roadmap.sessions.map((s, i) => (
-                <li key={`${s.week}-${s.title}`} className="flex items-center gap-2 text-[14.5px]">
-                  <a href={`#week-${i}`} className="flex-1 hover:underline">Week {s.week}: {s.title}</a>
-                  {s.change && <span className="rounded-pill bg-caution-surface px-2 py-0.5 text-[11.5px] font-bold text-caution">{s.change}</span>}
-                  <button type="button" aria-label={`Move week ${s.week} up`} className="rounded px-2 text-ink-faint hover:text-ink" onClick={() => move(i, -1)}>↑</button>
-                  <button type="button" aria-label={`Move week ${s.week} down`} className="rounded px-2 text-ink-faint hover:text-ink" onClick={() => move(i, 1)}>↓</button>
-                  <button type="button" aria-label={`Remove week ${s.week}`} className="rounded px-2 text-ink-faint hover:text-clay" onClick={() => remove(i)}>✕</button>
-                </li>
-              ))}
-            </ol>
           </div>
 
-          {roadmap.sessions.map((s, i) => (
-            <SessionCard key={`${i}-${s.title}`} index={i} session={s} onChange={(x) => setSession(i, x)} worker={worker} resident={who.name} />
-          ))}
+          {/* The road: one stop per session. Pick a stop to open its guide. */}
+          <nav aria-label="Weeks on the roadmap" className="card overflow-x-auto p-4 print:hidden">
+            <div className="flex items-center justify-between gap-2">
+              <h3 className="font-bold">The route</h3>
+              <span className="text-[13px] text-ink-faint">{done.size} of {sessions.length} done</span>
+            </div>
+            <ol className="rm-road mt-3">
+              {sessions.map((s, i) => (
+                <li key={`${i}-${s.title}`} className={clsx(i === at && "is-current", done.has(i) && "is-done", flagged(s.week) && "is-flagged")}>
+                  <button type="button" onClick={() => setCurrent(i)} aria-current={i === at ? "step" : undefined}>
+                    <span className="rm-stop" aria-hidden>{done.has(i) ? "✓" : s.week}</span>
+                    <span className="rm-stop__label">Week {s.week}{flagged(s.week) ? " · check" : ""}{s.change ? ` · ${s.change}` : ""}</span>
+                    <span className="rm-stop__title">{s.title}</span>
+                  </button>
+                </li>
+              ))}
+              <li className="rm-road__end" aria-hidden><span className="rm-stop">★</span><span className="rm-stop__label">Goals</span></li>
+            </ol>
+          </nav>
+
+          {sessions[at] && (
+            <div className="space-y-3">
+              <div className="flex flex-wrap items-center gap-2 print:hidden">
+                <button type="button" className="btn-secondary" disabled={at === 0} onClick={() => setCurrent(at - 1)}>← Week {at}</button>
+                <button type="button" className={done.has(at) ? "btn-secondary" : "btn-primary"} onClick={() => toggleDone(at)}>{done.has(at) ? "Done ✓ (undo)" : "Mark this session done"}</button>
+                <button type="button" className="btn-secondary" disabled={at === sessions.length - 1} onClick={() => setCurrent(at + 1)}>Week {at + 2} →</button>
+                <span className="ml-auto flex gap-1 text-[13px]">
+                  <button type="button" className="rounded px-2 py-1 text-ink-faint hover:text-ink disabled:opacity-40" disabled={at === 0} onClick={() => move(at, -1)}>Move earlier</button>
+                  <button type="button" className="rounded px-2 py-1 text-ink-faint hover:text-ink disabled:opacity-40" disabled={at === sessions.length - 1} onClick={() => move(at, 1)}>Move later</button>
+                  <button type="button" className="rounded px-2 py-1 text-ink-faint hover:text-clay disabled:opacity-40" disabled={sessions.length < 2} onClick={() => remove(at)}>Remove week</button>
+                </span>
+              </div>
+              <SessionCard key={`${at}-${sessions[at].title}`} index={at} session={sessions[at]} onChange={(x) => setSession(at, x)} worker={worker} resident={who.name} />
+            </div>
+          )}
           <p className="text-[12.5px] text-ink-faint">These are suggestions to agree with the resident. Check every risk control against the original risk assessment. Nothing here is saved on RoomsNow: download the PDF to keep it.</p>
         </section>
       )}
@@ -213,33 +319,80 @@ export function SupportRoadmap({ prices, balance, worker }: { prices: { NEW: num
   );
 }
 
-function DocInput({ id, label }: { id: string; label: string }) {
+/** A drop slot for one document: drag a file on, click to choose, or paste the text. */
+function DocSlot({ id, label, busy, onLoaded }: { id: string; label: string; busy: boolean; onLoaded: (v: boolean) => void }) {
+  const input = useRef<HTMLInputElement>(null);
   const [paste, setPaste] = useState(false);
+  const [names, setNames] = useState<string[]>([]);
+  const [text, setText] = useState("");
+  const [over, setOver] = useState(false);
+  const take = (list: FileList | null) => {
+    if (!list || !input.current) return;
+    input.current.files = list;
+    const n = Array.from(list).map((f) => f.name);
+    setNames(n);
+    onLoaded(n.length > 0);
+  };
   return (
-    <div>
+    <div className="grid gap-1.5">
       <div className="flex items-center justify-between gap-2">
-        <label className="label" htmlFor={`rm-${id}`}>{label}</label>
-        <button type="button" className="text-[13px] font-semibold text-pine-dark hover:underline" onClick={() => setPaste((p) => !p)}>{paste ? "Upload a file instead" : "Paste text instead"}</button>
+        <span className="rm-label text-[13px] font-semibold">{label}</span>
+        <button type="button" className="text-[12.5px] font-semibold text-[#ffc857] hover:underline" onClick={() => { setPaste((p) => !p); setNames([]); setText(""); onLoaded(false); }}>{paste ? "Upload instead" : "Paste text instead"}</button>
       </div>
       {paste ? (
-        <textarea id={`rm-${id}`} name={`${id}Text`} rows={6} maxLength={60_000} className="field" placeholder={`Paste the ${label.toLowerCase()} here`} />
+        <textarea id={`rm-${id}`} name={`${id}Text`} rows={5} maxLength={60_000} value={text} onChange={(e) => { setText(e.target.value); onLoaded(e.target.value.trim().length > 20); }} className="field" placeholder={`Paste the ${label.toLowerCase()} here`} />
       ) : (
-        <input id={`rm-${id}`} name={`${id}File`} type="file" multiple accept={ACCEPT} className="block text-[14px]" />
+        <div
+          role="button"
+          tabIndex={0}
+          aria-label={`Add the ${label.toLowerCase()}`}
+          aria-disabled={busy}
+          onClick={() => !busy && input.current?.click()}
+          onKeyDown={(e) => (e.key === "Enter" || e.key === " ") && !busy && input.current?.click()}
+          onDragOver={(e) => { e.preventDefault(); setOver(true); }}
+          onDragLeave={() => setOver(false)}
+          onDrop={(e) => { e.preventDefault(); setOver(false); if (!busy) take(e.dataTransfer.files); }}
+          className={clsx("fa-hopper rm-slot", over && "is-over", busy && "is-feeding", names.length > 0 && "is-loaded")}
+        >
+          <div className="fa-hopper__papers" aria-hidden>
+            {names.slice(-4).map((n, i) => <span key={n} className="fa-paper" style={{ ["--i" as string]: i + 2, ["--r" as string]: `${((i * 37) % 21) - 10}deg` }}>{n.split(".").pop()?.slice(0, 4)}</span>)}
+          </div>
+          <span className="fa-hopper__label">{names.length ? `✓ ${names.length === 1 ? names[0] : `${names.length} files`}` : over ? "Let go to drop" : "Drop it here"}</span>
+          <span className="fa-hopper__hint">PDF, Word or a scan · read, then deleted</span>
+          <input ref={input} id={`rm-${id}`} name={`${id}File`} type="file" multiple accept={ACCEPT} className="sr-only" onChange={(e) => take(e.target.files)} />
+        </div>
       )}
     </div>
   );
 }
 
-function Select({ id, label, options, value }: { id: string; label: string; options: [string, string][]; value?: string }) {
+function Toggle({ name, label, options, value, disabled }: { name: string; label: string; options: [string, string][]; value?: string; disabled: boolean }) {
+  const [v, setV] = useState(value ?? options[0][0]);
   return (
-    <div>
-      <label className="label" htmlFor={`rm-${id}`}>{label}</label>
-      <select id={`rm-${id}`} name={id} defaultValue={value ?? options[0][0]} className="field">
-        {options.map(([v, l]) => <option key={v} value={v}>{l}</option>)}
-      </select>
+    <div role="radiogroup" aria-label={label} className="grid gap-1">
+      <span className="rm-label text-[11.5px] font-bold uppercase tracking-wide">{label}</span>
+      <div className="rm-toggle">
+        {options.map(([o, l]) => (
+          <label key={o} className={clsx(v === o && "is-on")}>
+            <input type="radio" name={name} value={o} checked={v === o} disabled={disabled} onChange={() => setV(o)} className="sr-only" />
+            {l}
+          </label>
+        ))}
+      </div>
     </div>
   );
 }
+
+/** A winding road sign in place of the audit machine's gears. */
+const RoadIcon = ({ className }: { className: string }) => (
+  <svg className={className} viewBox="0 0 100 100" aria-hidden><path d={GEAR} /><path d="M44 30 C30 44 70 56 56 70" fill="none" stroke="#18222e" strokeWidth="7" strokeLinecap="round" /></svg>
+);
+// 10-tooth gear outline, as on the audit machine.
+const GEAR = Array.from({ length: 10 }, (_, i) => {
+  const a = (i / 10) * Math.PI * 2;
+  const p = (r: number, d: number) => `${(50 + r * Math.cos(a + d)).toFixed(1)} ${(50 + r * Math.sin(a + d)).toFixed(1)}`;
+  return `${i ? "L" : "M"}${p(36, -0.2)} L${p(46, -0.12)} L${p(46, 0.12)} L${p(36, 0.2)} L${p(36, 0.43)}`;
+}).join(" ") + " Z";
 
 const Src = ({ children }: { children: React.ReactNode }) => <span className="whitespace-nowrap rounded bg-paper-sunk px-1.5 py-0.5 text-[11.5px] text-ink-faint">{children}</span>;
 

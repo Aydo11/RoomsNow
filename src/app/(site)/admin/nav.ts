@@ -84,7 +84,9 @@ export async function adminNav(): Promise<NavItem[]> {
     { group: I, href: "/admin/top-providers", label: "Top providers" },
     { group: I, href: "/fastest-providers", label: "Fastest-replying league" },
     { group: I, href: "/admin/audit", label: "Audit log" },
+    { group: I, href: "/provider/tools", label: "Tools & audit" },
     { group: I, href: "/provider/file-assurance", label: "File Audit" },
+    { group: I, href: "/provider/tools/roadmap", label: "Support Roadmap" },
     { group: I, href: "/admin/file-audit-credits", label: "Give File Audit credits" },
   ];
 }

@@ -178,7 +178,7 @@ export default async function ProviderDashboard() {
       </div>
 
       {await (async () => {
-        // File Audit, one click away: credits, open actions and quick tabs.
+        // Tools & audit, one click away: File Audit credits and actions, and the Support Roadmap.
         const fa = faStore(db, companyId);
         const [wallet, open, last] = await Promise.all([fa.credits(londonDay()), fa.listActions({ status: "OPEN" }), fa.listRuns(1)]);
         const overdue = open.filter((a) => a.dueAt < new Date()).length;
@@ -187,6 +187,7 @@ export default async function ProviderDashboard() {
           { href: "/provider/file-assurance/actions", label: `Actions${open.length ? ` (${open.length})` : ""}` },
           { href: "/provider/file-assurance/files", label: "Files" },
           { href: "/provider/file-assurance/credits", label: "Buy credits" },
+          { href: "/provider/tools", label: "All tools" },
         ];
         return (
           <section className="card mb-5 overflow-hidden border-ink/15" aria-labelledby="file-audit-heading">
@@ -204,7 +205,17 @@ export default async function ProviderDashboard() {
               </div>
               <Link href="/provider/file-assurance" className="shrink-0 rounded-pill bg-[#ffc857] px-4 py-2 text-[14px] font-bold text-[#1d2633] hover:brightness-105">Open the audit machine</Link>
             </div>
-            <nav aria-label="File Audit" className="flex flex-wrap gap-2 p-3">
+            <div className="flex flex-wrap items-center gap-4 border-t border-white/10 bg-[#2e3e51] p-4 text-white sm:p-5">
+              <span aria-hidden="true" className="grid h-11 w-11 shrink-0 place-items-center rounded-card bg-[#7cf2a5] text-[#1d2633]">
+                <svg viewBox="0 0 24 24" className="h-6 w-6" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round"><path d="M4 20c4-1 4-6 8-7s4-6 8-7M4 20h3M17 6h3M9 13h.01M15 9h.01" /></svg>
+              </span>
+              <div className="min-w-0 flex-1">
+                <h2 className="text-[18px] font-semibold text-white">Support Roadmap</h2>
+                <p className="text-[13.5px] text-[#c5d1dd]">Turn a risk assessment and support plan into weekly session guides for your workers.</p>
+              </div>
+              <Link href="/provider/tools/roadmap" className="shrink-0 rounded-pill bg-[#7cf2a5] px-4 py-2 text-[14px] font-bold text-[#1d2633] hover:brightness-105">Open the roadmap machine</Link>
+            </div>
+            <nav aria-label="Tools & audit" className="flex flex-wrap gap-2 p-3">
               {tabs.map((t) => <Link key={t.href} href={t.href} className="rounded-pill bg-paper-sunk px-3.5 py-1.5 text-[14px] font-semibold text-ink-soft hover:bg-pine hover:text-white">{t.label}</Link>)}
             </nav>
           </section>
