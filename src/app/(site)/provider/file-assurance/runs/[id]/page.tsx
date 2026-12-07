@@ -1,7 +1,8 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { canSeeRun, requireFileAssurance } from "@/lib/file-assurance/access";
-import { compareRuns, DOC_CHECK_TYPES, type RunResult } from "@/lib/file-assurance/run";
+import { compareRuns, DOC_CHECK_TYPES, type ResidentResult, type RunResult } from "@/lib/file-assurance/run";
+import { AREAS, scoreOf } from "@/lib/file-assurance/score";
 import { DOC_TYPE_LABEL } from "@/lib/file-assurance/records";
 import { actionFor } from "@/lib/file-assurance/report-pdf";
 import { DashboardShell, DataTable } from "@/components/dashboard-shell";
@@ -145,6 +146,7 @@ export default async function RunPage({ params, searchParams }: { params: Promis
             <div className="flex flex-wrap items-center gap-3">
               <h3 className="text-[18px] font-semibold">{r.initials}</h3>
               <Pill value={r.rating} />
+              <ScoreChip r={r} />
               <span className="text-[13.5px] text-ink-soft">Worker {r.worker} · {r.notes} notes · moved in {r.movedIn ?? "unknown"}</span>
             </div>
             <div className="mt-3 flex flex-wrap gap-2 text-[12.5px]">
@@ -234,7 +236,7 @@ function AiReviewView({ review }: { review: AiReview }) {
       </>)}
       {review.riskReview.length > 0 && (<>
         <h4 className={h}>Risk assessment review</h4>
-        <ul className="mt-1 space-y-1.5">{review.riskReview.map((x, i) => <li key={i}><strong>{x.area}</strong> ({x.score}): {x.verdict}</li>)}</ul>
+        <ul className="mt-1 space-y-1.5">{review.riskReview.map((x, i) => <li key={i}>{x.link && <span className={`mr-1.5 rounded-pill px-2 py-0.5 text-[11.5px] font-bold ${LINK_CLASS[x.link]}`}>{x.link}</span>}<strong>{x.area}</strong> ({x.score}): {x.verdict}</li>)}</ul>
       </>)}
       {review.working.length > 0 && (<>
         <h4 className={h}>What is working</h4>
@@ -300,4 +302,14 @@ function LockedCheck({ runId, counts, residents, wanted, cost, work, balance, fr
       </div>
     </div>
   );
+}
+
+const RAG_CLASS = { RED: "bg-clay-light text-clay", AMBER: "bg-caution-surface text-caution", GREEN: "bg-pine-light text-pine-dark" } as const;
+const LINK_CLASS = { Linked: RAG_CLASS.GREEN, Partly: RAG_CLASS.AMBER, GAP: RAG_CLASS.RED } as const;
+
+/** Support quality score out of 20 and its RAG, as in the reports. */
+function ScoreChip({ r }: { r: ResidentResult }) {
+  const s = scoreOf(r);
+  const tip = `${AREAS.map((a) => `${a.label} ${s.areas[a.key]}/4`).join(" · ")}${s.autoRed ? ` · Automatic RED: ${s.autoRed}` : ""}${s.estimated ? " · estimated from the automatic checks" : ""}`;
+  return <span title={tip} className={`rounded-pill px-2.5 py-0.5 text-[12.5px] font-bold ${RAG_CLASS[s.rag]}`}>{s.total}/20 {s.rag}{s.estimated ? " (est.)" : ""}</span>;
 }

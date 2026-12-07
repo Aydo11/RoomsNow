@@ -433,3 +433,35 @@ test("no risk assessment in the upload is a note, not a HIGH rating", () => {
   assert.equal(f[f.length - 1].code, "star_missing", "notes about the upload come last");
   assert.equal(rate([f.find((x) => x.code === "star_missing")!]), "OK", "a note alone never lowers the rating");
 });
+
+test("support quality score: out of 20, RAG and automatic RED", async () => {
+  const { scoreOf, workerScore, ragOf } = await import("../src/lib/file-assurance/score");
+  const base = { ref: "r", initials: "JS", worker: "Amy", movedIn: null, rating: "OK" as const, docCheck: {} as never, notes: 20, working: [] };
+  assert.equal(ragOf(15), "GREEN");
+  assert.equal(ragOf(14), "AMBER");
+  assert.equal(ragOf(9), "RED");
+  assert.equal(ragOf(20, "AI notes"), "RED");
+  const clean = scoreOf({ ...base, findings: [] });
+  assert.equal(clean.estimated, true);
+  assert.equal(clean.total, 17);
+  assert.equal(clean.rag, "GREEN");
+  const late = scoreOf({ ...base, findings: [{ sev: "CRITICAL", code: "backdated_after_request", title: "t", detail: "d" }] });
+  assert.equal(late.areas.honest, 0);
+  assert.equal(late.rag, "RED");
+  assert.match(late.autoRed!, /requested/);
+  const ai = { headline: "h", documents: [], findings: [], riskReview: [], working: [], actions: [], conversations: [], scores: { assessed: 2, personCentred: 2, delivered: 3, outcomes: 2, honest: 2 } };
+  const s = scoreOf({ ...base, findings: [], ai });
+  assert.deepEqual([s.total, s.rag, s.estimated], [11, "AMBER", false]);
+  assert.equal(workerScore([{ ...base, findings: [], ai }, { ...base, findings: [] }]).average, 14);
+});
+
+test("Claude's scores, risk links, records and conclusion are parsed", () => {
+  const { review } = parseAiReply('{"headline":"h","scores":{"assessed":2,"personCentred":9,"delivered":3,"outcomes":0,"honest":1},"autoRed":"Notes made after the request","riskReview":[{"area":"Money","score":"9","verdict":"No budget","link":"GAP"},{"area":"GP","score":"5","verdict":"x","link":"maybe"}],"records":"Typed on 4 Dec","conclusion":"Weak"}');
+  assert.ok(review);
+  assert.deepEqual(review.scores, { assessed: 2, personCentred: 4, delivered: 3, outcomes: 0, honest: 1 });
+  assert.equal(review.riskReview[0].link, "GAP");
+  assert.equal(review.riskReview[1].link, undefined);
+  assert.equal(review.autoRed, "Notes made after the request");
+  assert.equal(review.conclusion, "Weak");
+  assert.equal(parseAiReply('{"headline":"h","scores":{"assessed":2}}').review?.scores, undefined);
+});

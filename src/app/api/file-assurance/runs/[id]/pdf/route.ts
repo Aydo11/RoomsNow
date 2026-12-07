@@ -1,5 +1,5 @@
 import { fileAssuranceForApi } from "@/lib/file-assurance/access";
-import { managerSummaryPdf, residentPlanPdf, workerPlanPdf } from "@/lib/file-assurance/report-pdf";
+import { managerSummaryPdf, masterFileName, residentFileName, residentPlanPdf, workerPlanPdf } from "@/lib/file-assurance/report-pdf";
 import { compareRuns, type RunResult } from "@/lib/file-assurance/run";
 import { accessOf } from "@/lib/file-assurance/credits";
 
@@ -42,11 +42,11 @@ export async function GET(request: Request, { params }: { params: Promise<{ id: 
     const ref = url.searchParams.get("ref") ?? "";
     pdf = residentPlanPdf(result, ref, { company: fa.companyName, date, signedOff: run.signedOffAt ? { by: "a manager", at: run.signedOffAt } : null });
     const r = result.residents.find((x) => x.ref === ref);
-    fileName = `${r?.rating === "MAJOR" ? "MAJOR - " : ""}Resident plan - ${r?.initials ?? ref}.pdf`;
+    if (r) fileName = residentFileName(r, fa.companyName, date);
   } else {
     const prev = await fa.store.previousRun(run.createdAt);
     pdf = managerSummaryPdf(result, { company: fa.companyName, date, aiSummary: run.aiSummary, changes: prev ? compareRuns(prev.result as unknown as RunResult, result) : undefined });
-    fileName = `File Audit summary ${date.toISOString().slice(0, 10)}.pdf`;
+    fileName = masterFileName(fa.companyName, date);
   }
   if (!pdf) return new Response("Not found", { status: 404 });
   await fa.store.audit(fa.user.id, "report.exported", { runId: id, kind, worker: url.searchParams.get("worker"), ref: url.searchParams.get("ref") });

@@ -2,6 +2,7 @@ import { redact } from "./redact";
 import { ukDate, type Doc, type StarEntry, type SupportLog } from "./records";
 import type { Finding } from "./checks";
 import type { ResidentResult, RunResult } from "./run";
+import { AREAS, type Scores } from "./score";
 
 /**
  * Optional AI reading (Settings → "Read notes with AI"). After the rule
@@ -22,11 +23,18 @@ export type AiReview = {
   headline: string;
   documents: { doc: string; status: AiDocStatus; found: string }[];
   findings: { severity: "Critical" | "High" | "Medium"; text: string }[];
-  riskReview: { area: string; score: string; verdict: string }[];
+  /** verdict = what the notes show for that risk; link = whether the support matches it. */
+  riskReview: { area: string; score: string; verdict: string; link?: RiskLink }[];
   working: string[];
   actions: { action: string; owner: string; by: string }[];
   conversations: { with: string; why: string; questions: string[]; record: string }[];
+  /** 0–4 on each of the five areas (older reviews have none). */
+  scores?: Partial<Scores>;
+  autoRed?: string;
+  records?: string;
+  conclusion?: string;
 };
+export type RiskLink = "Linked" | "Partly" | "GAP";
 
 const CODES = {
   ai_vague_notes: { sev: "MEDIUM", title: "AI suggests: notes don't show what support was given" },
@@ -49,12 +57,19 @@ Reply with JSON only, no other text:
  "headline": "2-4 sentences: the main concerns with numbers and dates, then what can and can't be relied on.",
  "documents": [{"doc": "e.g. Needs assessment / Licence / Risk assessment (STAR) / Support plan / Support notes / Contact log / Exit form", "status": "OK|Issues|Unreliable|Missing|N/A", "found": "1-3 sentences of what you found, with dates"}],
  "findings": [{"severity": "Critical|High|Medium", "text": "one specific finding with the evidence"}],
- "riskReview": [{"area": "risk area", "score": "score and review date as recorded", "verdict": "is it justified by the notes, current, and are the actions happening"}],
+ "scores": {"assessed": 0-4, "personCentred": 0-4, "delivered": 0-4, "outcomes": 0-4, "honest": 0-4},
+ "autoRed": "empty, or the serious issue that makes this file RED whatever the score: no contact for weeks, notes made after the records were requested, notes pre-filled before the session, AI-written notes, or another person's records in the file",
+ "riskReview": [{"area": "risk area as named on the risk assessment", "score": "its score, e.g. 7", "verdict": "what the notes actually show for this risk: sessions, dates, referrals, results (1-2 sentences)", "link": "Linked (support matches the risk and shows a result) | Partly (talked about, no result) | GAP (no support for that risk)"}],
+ "records": "1-3 sentences on how the records were made: created dates against session dates, batches typed in one sitting with dates and times, blank or pre-filled notes, signatures",
+ "conclusion": "1-2 sentences: the overall judgement a council reviewer would reach, and the biggest gap",
  "working": ["specific things that are good, e.g. weekly in-person contact on topics relevant to the goals"],
  "actions": [{"action": "specific action", "owner": "Manager | the worker's name | Allocated worker | a different worker", "by": "Today | Within 3 days | Within 5 days | On request"}],
  "conversations": [{"with": "e.g. the worker's name – fact-finding (recorded)", "why": "one line", "questions": ["specific questions"], "record": "what to keep on file"}],
  "flags": [{"code": "one of: ai_vague_notes, ai_no_outcomes, ai_copy_paste, ai_risk_not_in_star, ai_missed_disclosure, ai_risk_score, ai_records_conflict", "why": "one sentence"}]
 }
+Score each area 0-4 (whole numbers):
+${AREAS.map((a) => `- ${a.key} (${a.label}): 0 = ${a.zero}; 2 = ${a.two}; 4 = ${a.four}.`).join("\n")}
+Score from the evidence only, and be strict: a council reviewer will be. List every risk on the risk assessment in riskReview, highest score first (up to 10).
 Your findings list replaces the rule findings in the report, so include every rule finding that matters (reworded with the specific dates, counts and quotes the records show) plus anything else you find. Order findings from most to least serious; give at most 12. Give 4-10 actions. Always include a conversation with the worker, and one with the resident by a different worker if anything is doubtful. Only flag problems the rule findings don't already cover.`;
 
 const day = (d: Date | null) => (d ? ukDate(d) : "no date");
@@ -83,6 +98,7 @@ export function aiPrompt(m: AiMaterial, worker = "the worker", ruleFindings: Fin
 const str = (v: unknown, max = 600) => (typeof v === "string" ? v.trim().slice(0, max) : "");
 const arr = <T>(v: unknown, max: number, map: (x: Record<string, unknown>) => T | null): T[] =>
   Array.isArray(v) ? v.slice(0, max).map((x) => (x && typeof x === "object" ? map(x as Record<string, unknown>) : typeof x === "string" ? map({ text: x }) : null)).filter((x): x is T => x !== null) : [];
+const LINKS: RiskLink[] = ["Linked", "Partly", "GAP"];
 const STATUSES: AiDocStatus[] = ["OK", "Issues", "Unreliable", "Missing", "N/A"];
 
 /** Turns Claude's reply into a review and "AI suggests" findings. Malformed replies give null. */
@@ -97,11 +113,15 @@ export function parseAiReply(reply: string): { review: AiReview | null; findings
     headline: str(p.headline, 900),
     documents: arr(p.documents, 12, (d) => (str(d.doc) ? { doc: str(d.doc, 80), status: STATUSES.includes(d.status as AiDocStatus) ? (d.status as AiDocStatus) : "Issues", found: str(d.found, 700) } : null)),
     findings: arr(p.findings, 12, (f) => (str(f.text) ? { severity: (["Critical", "High", "Medium"].includes(String(f.severity)) ? f.severity : "Medium") as AiReview["findings"][number]["severity"], text: str(f.text, 900) } : null)),
-    riskReview: arr(p.riskReview, 12, (r) => (str(r.area) ? { area: str(r.area, 60), score: str(r.score, 80), verdict: str(r.verdict, 500) } : null)),
+    riskReview: arr(p.riskReview, 12, (r) => (str(r.area) ? { area: str(r.area, 60), score: str(r.score, 80), verdict: str(r.verdict, 500), ...(LINKS.includes(r.link as RiskLink) && { link: r.link as RiskLink }) } : null)),
     working: arr(p.working, 8, (w) => str(w.text ?? w, 400) || null),
     actions: arr(p.actions, 12, (a) => (str(a.action) ? { action: str(a.action, 400), owner: str(a.owner, 60) || "Manager", by: str(a.by, 40) || "Within 5 days" } : null)),
     conversations: arr(p.conversations, 3, (c) => (str(c.with) ? { with: str(c.with, 80), why: str(c.why, 200), questions: arr(c.questions, 8, (q) => str(q.text ?? q, 300) || null), record: str(c.record, 200) } : null)),
   };
+  const sc = p.scores && typeof p.scores === "object" ? (p.scores as Record<string, unknown>) : null;
+  const scores = Object.fromEntries(AREAS.flatMap((a) => (typeof sc?.[a.key] === "number" ? [[a.key, Math.max(0, Math.min(4, Math.round(sc[a.key] as number)))]] : [])));
+  if (Object.keys(scores).length === AREAS.length) review.scores = scores;
+  for (const k of ["autoRed", "records", "conclusion"] as const) if (str(p[k])) review[k] = str(p[k], 600);
   const seen = new Set<string>();
   const findings = arr(p.flags, 6, (f) => {
     const code = str(f.code, 40) as Code;
@@ -144,7 +164,7 @@ export async function askClaude(user: string, system: string, maxTokens: number,
 }
 
 /** A full review per resident ref. Up to 60 residents, five at a time; failures just mean no AI section. */
-const MILD_NOTE = "\n\nThis is a MILD audit: keep it short. Headline, documents, the 3-6 most important findings and up to 4 risk areas. Leave working, actions and conversations as empty lists.";
+const MILD_NOTE = "\n\nThis is a MILD audit: keep it short. Headline, documents, scores, autoRed, records, conclusion, the 3-6 most important findings and up to 6 risk areas. Leave working, actions and conversations as empty lists.";
 
 /** Intense reads up to 80k characters per resident and writes the full review; mild reads 25k and writes a short one. */
 export async function aiReview(material: Map<string, AiMaterial>, residents: ResidentResult[], depth: "MILD" | "INTENSE" = "INTENSE"): Promise<Map<string, { review: AiReview | null; findings: Finding[] }>> {

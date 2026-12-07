@@ -3,7 +3,7 @@ import { rate, RATING_ORDER } from "./checks";
 import { needsOcr } from "./extract";
 import { ocrBudget, ocrText } from "./ocr";
 import { londonNow, ukDate } from "./records";
-import { managerSummaryPdf, residentPlanPdf, workerPlanPdf } from "./report-pdf";
+import { managerSummaryPdf, masterFileName, residentFileName, residentPlanPdf, workerPlanPdf } from "./report-pdf";
 import { compareRuns, runAudit, type InputFile, type RunResult } from "./run";
 import { clamavEnabled, clamScan } from "./safety";
 import type { FaStore, FaSettingsValue } from "./store";
@@ -159,17 +159,16 @@ export async function runPdfs(store: FaStore, run: { id: string; createdAt: Date
   if (access.locked) return [];
   const date = new Date();
   const prev = await store.previousRun(run.createdAt);
-  const stamp = date.toISOString().slice(0, 10);
-  const out = [{ name: `File Audit summary ${stamp}.pdf`, pdf: managerSummaryPdf(result, { company, date, aiSummary: run.aiSummary, changes: prev ? compareRuns(prev.result as RunResult, result) : undefined }) }];
+  const out = [{ name: masterFileName(company, date), pdf: managerSummaryPdf(result, { company, date, aiSummary: run.aiSummary, changes: prev ? compareRuns(prev.result as RunResult, result) : undefined }) }];
   if (!access.plan) return out;
   const settings = await store.settings();
   for (const w of new Set(result.residents.map((r) => r.worker))) {
     const p = workerPlanPdf(result, w, { company, date, replyTo: settings.replyTo, deadline: new Date(date.getTime() + 5 * DAY) });
-    out.push({ name: `${stamp} ${p.fileName}`, pdf: p.pdf });
+    out.push({ name: p.fileName, pdf: p.pdf });
   }
   for (const r of result.residents) {
     const pdf = residentPlanPdf(result, r.ref, { company, date, signedOff: run.signedOffAt ? { by: "a manager", at: run.signedOffAt } : null });
-    if (pdf) out.push({ name: `${stamp} ${r.rating === "MAJOR" ? "MAJOR - " : ""}Resident plan - ${r.initials}.pdf`, pdf });
+    if (pdf) out.push({ name: residentFileName(r, company, date), pdf });
   }
   return out;
 }
