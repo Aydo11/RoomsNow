@@ -492,3 +492,19 @@ test("audit plan dates follow the Concept timeline: fix, deliver, manager checks
   const { review } = parseAiReply('{"headline":"h","riskReview":[{"area":"Money","score":"7","verdict":"v","now":"3","target":9},{"area":"Health","score":"4","verdict":"v","now":12}]}');
   assert.deepEqual([review!.riskReview[0].now, review!.riskReview[0].target, review!.riskReview[1].now], [3, 9, undefined]);
 });
+
+test("outcome steps put gaps and the highest risks first, with a concrete step and proof", async () => {
+  const { outcomeSteps } = await import("../src/lib/file-assurance/report-pdf");
+  const r = { ai: { riskReview: [
+    { area: "Physical health", score: "4", verdict: "v", link: "Linked" },
+    { area: "Mental health", score: "7", verdict: "v", link: "Partly" },
+    { area: "Money – rent arrears", score: "6", verdict: "v", link: "GAP" },
+    { area: "Cannabis use", score: "5", verdict: "v", link: "GAP", next: "Referral to CGL made", proof: "CGL reference" },
+  ] } } as never;
+  const s = outcomeSteps(r);
+  assert.deepEqual(s.map((x) => x.area), ["Money – rent arrears", "Cannabis use", "Mental health", "Physical health"]);
+  assert.match(s[0].next, /benefit/);
+  assert.equal(s[0].by, "Within 3 days");
+  assert.equal(s[1].next, "Referral to CGL made");
+  assert.match(s[2].proof, /referral confirmation/);
+});
