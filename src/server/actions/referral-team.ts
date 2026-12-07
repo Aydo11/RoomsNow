@@ -249,7 +249,7 @@ const joinInput = z.object({
   lastName: z.string().trim().min(1, "Enter your last name.").max(80),
   jobTitle: z.string().trim().max(120).optional().or(z.literal("")),
   password: passwordSchema,
-  terms: z.literal("on", { errorMap: () => ({ message: "Please accept the terms to continue." }) }),
+  terms: z.literal("on", { error: "Please accept the terms to continue." }),
 });
 
 /** Someone new creates their own account straight from the invitation. */

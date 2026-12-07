@@ -105,7 +105,7 @@ const joinInput = z.object({
   firstName: z.string().trim().min(1, "Enter your first name.").max(80),
   lastName: z.string().trim().min(1, "Enter your last name.").max(80),
   password: passwordSchema,
-  terms: z.literal("on", { errorMap: () => ({ message: "Please accept the terms to continue." }) }),
+  terms: z.literal("on", { error: "Please accept the terms to continue." }),
 });
 
 /** Someone new creates their own account straight from the invitation. */

@@ -37,7 +37,7 @@ const url = z
   .refine((v) => !v || /^https?:\/\/[^\s]+\.[^\s]+$/i.test(v), "Enter a full web address starting with https://")
   .optional()
   .or(z.literal(""));
-const pence = z.number({ invalid_type_error: "Enter an amount like 65 or 65.50." }).int().min(0, "Enter an amount of £0 or more.").max(100_000_000, "That amount is too large.").nullable();
+const pence = z.number({ error: "Enter an amount like 65 or 65.50." }).int().min(0, "Enter an amount of £0 or more.").max(100_000_000, "That amount is too large.").nullable();
 
 export const serviceProfileSchema = z.object({
   name: z.string().trim().min(2, "Enter your registered business name.").max(160),
@@ -68,7 +68,7 @@ export const EVIDENCE_TYPES = ["PUBLIC_LIABILITY", "EMPLOYERS_LIABILITY", "INCOR
 
 export const serviceEvidenceSchema = z
   .object({
-    type: z.enum(EVIDENCE_TYPES, { errorMap: () => ({ message: "Choose what this document is." }) }),
+    type: z.enum(EVIDENCE_TYPES, { error: "Choose what this document is." }),
     label: z.string().trim().min(2, "Give the document a short name, e.g. “Public liability £5m”.").max(120),
     issuer: optionalText(120),
     reference: optionalText(80),
