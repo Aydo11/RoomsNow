@@ -5,6 +5,7 @@ import { ToolTabs } from "@/components/tool-tabs";
 import { londonDay } from "@/lib/file-assurance/execute";
 import { freeText } from "@/lib/file-assurance/credits";
 import { ROADMAP_PRICE } from "@/lib/file-assurance/roadmap";
+import { FORM_FILL_PRICE } from "@/lib/file-assurance/form-fill";
 import { faNav } from "../file-assurance/nav";
 
 export const metadata = { title: "Tools & audit", robots: { index: false } };
@@ -35,6 +36,15 @@ export default async function ToolsPage() {
       cta: "Open the roadmap machine",
       icon: <path d="M4 20c4-1 4-6 8-7s4-6 8-7M4 20h3M17 6h3M9 13h.01M15 9h.01" />,
     },
+    {
+      name: "Form Filler",
+      tag: "Form machine",
+      blurb: "Upload one of your own blank Word forms (needs assessment, risk assessment, licence, warning letter) and the resident's documents. Get the same form back filled in, ready to check and sign.",
+      price: `${FORM_FILL_PRICE} credits a form`,
+      href: "/provider/tools/forms",
+      cta: "Open the form filler",
+      icon: <path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8zM14 3v5h5M9 13h6M9 17h4" />,
+    },
   ];
   const whose = fa.kind === "team" ? ` Using ${fa.companyName}'s credits.` : "";
   return (
@@ -62,7 +72,7 @@ export default async function ToolsPage() {
       </div>
       {manager ? (
         <p className="mt-5 text-[13.5px] text-ink-soft">
-          Both tools use your File Audit credits. <Link href="/provider/file-assurance/credits" className="font-semibold text-pine-dark hover:underline">Buy credits</Link>
+          All tools use your File Audit credits. <Link href="/provider/file-assurance/credits" className="font-semibold text-pine-dark hover:underline">Buy credits</Link>
           {fa.kind === "provider" && <> · <Link href="/provider/settings#team" className="font-semibold text-pine-dark hover:underline">Invite support workers</Link> to use them on your credits</>}
         </p>
       ) : (

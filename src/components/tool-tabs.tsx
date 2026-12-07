@@ -5,6 +5,7 @@ const TABS = [
   { href: "/provider/tools", label: "All tools" },
   { href: "/provider/file-assurance", label: "File Audit" },
   { href: "/provider/tools/roadmap", label: "Support Roadmap" },
+  { href: "/provider/tools/forms", label: "Form Filler" },
 ];
 
 /** The Tools & audit switcher, above each tool's own page. */
