@@ -25,7 +25,7 @@ const k = (n: number) => (n >= 10000 ? `${Math.round(n / 1000)}k` : n.toLocaleSt
  * batch first (notes, risk entries, documents, words) and shows the exact
  * price for each depth before the lever is pulled.
  */
-export function AuditMachine({ balance: startBalance, freeLeft, aiReady, unlimited }: { balance: number; freeLeft: Record<Tier, number>; aiReady: boolean; unlimited: boolean }) {
+export function AuditMachine({ balance: startBalance, freeLeft, aiReady, unlimited, canBuy = true }: { balance: number; freeLeft: Record<Tier, number>; aiReady: boolean; unlimited: boolean; canBuy?: boolean }) {
   const router = useRouter();
   const input = useRef<HTMLInputElement>(null);
   const form = useRef<HTMLFormElement>(null);
@@ -140,11 +140,11 @@ export function AuditMachine({ balance: startBalance, freeLeft, aiReady, unlimit
           <p className="fa-machine__brand">RoomsNow · Audit machine</p>
           <p className="fa-machine__sub">Drop files in, pick the depth, pull the lever.</p>
         </div>
-        <a href="/provider/file-assurance/credits" className="fa-meter" aria-live="polite" title="Buy more credits">
+        <a href={canBuy ? "/provider/file-assurance/credits" : undefined} className="fa-meter" aria-live="polite" title={canBuy ? "Buy more credits" : "Credits from your organisation"}>
           <span className="fa-meter__label">Credits</span>
           <span className="fa-meter__value">{unlimited ? "∞" : shown}</span>
           {!unlimited && <span className={clsx("fa-meter__free", Object.values(freeLeft).every((n) => !n) && "is-used")}>{freeText(freeLeft)}</span>}
-          {!unlimited && <span className="fa-meter__buy">+ Buy credits</span>}
+          {!unlimited && canBuy && <span className="fa-meter__buy">+ Buy credits</span>}
         </a>
       </div>
 

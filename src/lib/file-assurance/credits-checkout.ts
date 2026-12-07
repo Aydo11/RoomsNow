@@ -15,7 +15,8 @@ export async function startCreditsCheckout(companyId: string, buy: { pack: Pack 
   if (billingIsLive()) {
     const session = await stripe().checkout.sessions.create({
       mode: "payment",
-      customer: await stripeCustomer(companyId),
+      // Personal workspaces (see access.ts) have no company to bill: Stripe asks for their email instead.
+      ...(companyId.startsWith("user:") ? {} : { customer: await stripeCustomer(companyId) }),
       line_items: [{ quantity: 1, price_data: { currency: "gbp", unit_amount: p.amount, product_data: { name: `RoomsNow File Audit ${p.label}`, description: "Credits for File Audit audits. Credits don't expire." } } }],
       success_url: `${returnUrl}?credits=complete&session_id={CHECKOUT_SESSION_ID}`,
       cancel_url: `${returnUrl}?credits=cancelled`,

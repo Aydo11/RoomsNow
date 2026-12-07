@@ -49,6 +49,8 @@ export async function requireCompany(): Promise<{ user: CurrentUser; companyId: 
   const membership = user.staffOf[0];
   if (!membership) {
     if (user.role === "ADMIN") denyArea("provider-admin");
+    // Support workers a provider invited only have the tools.
+    if (await db.toolMember.findFirst({ where: { userId: user.id, acceptedAt: { not: null } }, select: { id: true } })) redirect("/provider/tools");
     redirect("/provider/create");
   }
   return { user, companyId: membership.companyId };

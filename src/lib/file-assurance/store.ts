@@ -135,8 +135,9 @@ export function faStore(db: Db, companyId: string) {
       return db.faRun.updateMany({ where: { id, ...scope }, data: { result: result as Prisma.InputJsonValue, ...counts } });
     },
 
-    listRuns(take = 30) {
-      return db.faRun.findMany({ where: scope, orderBy: { createdAt: "desc" }, take, select: { id: true, createdAt: true, major: true, high: true, medium: true, ok: true, filesChecked: true, filesSkipped: true, signedOffAt: true, requestDate: true } });
+    /** Pass createdById for a worker, who only sees the checks they ran. */
+    listRuns(take = 30, createdById?: string) {
+      return db.faRun.findMany({ where: { ...scope, ...(createdById ? { createdById } : {}) }, orderBy: { createdAt: "desc" }, take, select: { id: true, createdAt: true, major: true, high: true, medium: true, ok: true, filesChecked: true, filesSkipped: true, signedOffAt: true, requestDate: true } });
     },
     /** Every check with its results, newest first, for the Files tab. */
     listRunFiles(take = 500) {

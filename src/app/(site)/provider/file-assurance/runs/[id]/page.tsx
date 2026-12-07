@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { requireFileAssurance } from "@/lib/file-assurance/access";
+import { canSeeRun, requireFileAssurance } from "@/lib/file-assurance/access";
 import { compareRuns, DOC_CHECK_TYPES, type RunResult } from "@/lib/file-assurance/run";
 import { DOC_TYPE_LABEL } from "@/lib/file-assurance/records";
 import { actionFor } from "@/lib/file-assurance/report-pdf";
@@ -19,11 +19,12 @@ export const metadata = { title: "File check", robots: { index: false } };
 export const dynamic = "force-dynamic";
 
 export default async function RunPage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ emailed?: string; cloud?: string; saved?: string; ai?: string; unlock?: string }> }) {
-  const fa = await requireFileAssurance("MANAGER");
+  const fa = await requireFileAssurance("WORKER");
   const { id } = await params;
   const query = await searchParams;
   const run = await fa.store.getRun(id);
-  if (!run) notFound();
+  if (!run || !canSeeRun(fa, run)) notFound();
+  const manager = fa.role !== "WORKER";
   const [nav, prev, settings, connections] = await Promise.all([faNav(fa), fa.store.previousRun(run.createdAt), fa.store.settings(), fa.store.connections()]);
   await fa.store.audit(fa.user.id, "run.viewed", { runId: id });
   const result = run.result as unknown as RunResult;
@@ -37,7 +38,7 @@ export default async function RunPage({ params, searchParams }: { params: Promis
       <DashboardShell title={`File check · ${shortDate(run.createdAt)}`} subtitle={`${n} residents · ${run.filesChecked} files read · locked`} nav={nav} active="/provider/file-assurance">
         <FaTabs role={fa.role} active="/provider/file-assurance" />
         {unlockMsg}
-        <LockedCheck runId={id} counts={run} residents={n} wanted={`${TIERS[access.tier].label}${access.plan ? " with action plan" : ""}`} cost={access.cost} work={workOf(access, n)} balance={wallet.balance} freeLeft={wallet.freeLeft.OVERSIGHT > 0 && result.files.length <= FREE_MAX_FILES} />
+        <LockedCheck runId={id} counts={run} residents={n} wanted={`${TIERS[access.tier].label}${access.plan ? " with action plan" : ""}`} cost={access.cost} work={workOf(access, n)} balance={wallet.balance} freeLeft={wallet.freeLeft.OVERSIGHT > 0 && result.files.length <= FREE_MAX_FILES} canBuy={manager} />
       </DashboardShell>
     );
   }
@@ -72,14 +73,14 @@ export default async function RunPage({ params, searchParams }: { params: Promis
           {access.plan && <a className="btn-secondary" href={`/provider/file-assurance/actions?run=${id}`}>Actions by worker</a>}
           {access.plan && workers.map((w) => <a key={w} className="btn-secondary" href={pdf(`kind=worker&worker=${encodeURIComponent(w)}`)}>{result.residents.some((r) => r.worker === w && r.rating === "MAJOR") ? "MAJOR · " : ""}Action plan: {w}</a>)}
         </div>
-        <form action={emailWorkersAction} className="mt-3 flex flex-wrap items-center gap-3">
+        {manager && <form action={emailWorkersAction} className="mt-3 flex flex-wrap items-center gap-3">
           <input type="hidden" name="runId" value={id} />
           {access.plan && <SubmitButton className="btn-secondary">Email workers their actions</SubmitButton>}
           {connections.map((c) => (
             <button key={c.provider} formAction={saveRunToCloudAction} name="provider" value={c.provider} className="btn-secondary">Save all reports to {CLOUD_LABEL[c.provider as CloudProvider]}</button>
           ))}
           <span className="text-[12.5px] text-ink-faint">{Object.keys(settings.workerUsers).length ? "Goes to workers linked in Settings. No resident names in the email." : "Link workers to staff logins in Settings first."}</span>
-        </form>
+        </form>}
       </section>
 
 
@@ -197,6 +198,8 @@ export default async function RunPage({ params, searchParams }: { params: Promis
         <h2 className="text-[17px] font-semibold">Manager sign-off</h2>
         {run.signedOffAt ? (
           <p className="mt-2 text-[14.5px] text-positive">Signed off on {shortDate(run.signedOffAt)}.{run.signOffNote ? ` Note: ${run.signOffNote}` : ""}</p>
+        ) : !manager ? (
+          <p className="mt-2 text-[14px] text-ink-soft">A manager signs this check off once they&apos;ve reviewed it.</p>
         ) : (
           <form action={signOffRunAction} className="mt-3 space-y-3">
             <input type="hidden" name="runId" value={id} />
@@ -258,7 +261,7 @@ function AiReviewView({ review }: { review: AiReview }) {
  * A locked check. Only the rating counts are real: the resident cards are
  * placeholders, so nothing locked ever reaches the browser.
  */
-function LockedCheck({ runId, counts, residents, wanted, cost, work, balance, freeLeft }: { runId: string; counts: { major: number; high: number; medium: number; ok: number }; residents: number; wanted: string; cost: number; work: Work; balance: number; freeLeft: boolean }) {
+function LockedCheck({ runId, counts, residents, wanted, cost, work, balance, freeLeft, canBuy }: { runId: string; counts: { major: number; high: number; medium: number; ok: number }; residents: number; wanted: string; cost: number; work: Work; balance: number; freeLeft: boolean; canBuy: boolean }) {
   const oversight = price("OVERSIGHT", false, work);
   const withPlan = price("OVERSIGHT", true, work);
   return (
@@ -278,7 +281,7 @@ function LockedCheck({ runId, counts, residents, wanted, cost, work, balance, fr
         </div>
         <p className="mt-2 text-[12.5px] text-ink-faint">Mild and Intense audits read the notes themselves, so for those, buy credits and drop the files into the machine again.</p>
       </section>
-      <section className="card p-5">
+      {canBuy ? <section className="card p-5">
         <h2 className="text-[17px] font-semibold">Buy credits</h2>
         <p className="mt-1 text-[13.5px] text-ink-soft">You have {balance} credits. Credits don&apos;t expire.</p>
         <div className="mt-3 flex flex-wrap gap-2">
@@ -286,7 +289,7 @@ function LockedCheck({ runId, counts, residents, wanted, cost, work, balance, fr
             <form key={k} action={buyCreditsAction}><input type="hidden" name="pack" value={k} /><SubmitButton className="btn-secondary buy-btn" pendingLabel="Opening checkout…">{p.label} · £{p.amount / 100}</SubmitButton></form>
           ))}
         </div>
-      </section>
+      </section> : <p className="text-[13.5px] text-ink-soft">Credits come from your organisation. Ask a manager to top up if you run out.</p>}
       <div aria-hidden className="pointer-events-none select-none space-y-4">
         {Array.from({ length: Math.min(residents, 4) }, (_, i) => (
           <div key={i} className="fa-locked card p-5">
