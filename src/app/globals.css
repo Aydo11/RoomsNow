@@ -1367,6 +1367,8 @@ a:hover .nudge-arrow, a:focus-visible .nudge-arrow { transform: translateX(4px);
 .back-to-top[data-show] { opacity: 1; transform: none; pointer-events: auto; }
 .back-to-top:hover { background: rgb(var(--rn-pine-light)); }
 @media (min-width: 1024px) { .back-to-top { bottom: 24px; right: 24px; } }
+.app-back { right: auto; left: 16px; }
+@media (min-width: 1024px) { .app-back { left: 24px; } }
 html[data-theme="dark"] .route-progress { box-shadow: 0 0 12px rgb(112 186 255 / 70%); }
 
 /* Thin scrollbar for the recently-viewed rail. */
