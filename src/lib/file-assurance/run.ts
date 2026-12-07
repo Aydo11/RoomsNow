@@ -1,3 +1,4 @@
+import { contactRecord, type Contact } from "./contact";
 import { createHash } from "crypto";
 import type { AiReview } from "./ai";
 import type { Access, Work } from "./credits";
@@ -28,6 +29,8 @@ export type ResidentResult = {
   working: string[];
   /** Claude's full review of the notes, risk assessments and documents (AI reading on). */
   ai?: AiReview;
+  /** Week-by-week contact and how promptly notes were written. */
+  contact?: Contact;
 };
 export type FileResult = { name: string; type: string; size: number; sha256: string; modified?: string; modifiedSource: string; docType?: string; resident?: string; status: "CHECKED" | "NOT_CHECKED"; reason?: string; readBy?: "OCR" };
 /** Who asked for the records and by when, as entered on upload. */
@@ -187,6 +190,7 @@ export function runAudit(
       docCheck: docChecks(b, findings),
       notes: b.logs.length,
       working: whatsWorking(b, findings),
+      contact: contactRecord(b.logs, opts.now),
     };
   });
   residents.sort((a, b) => RATING_ORDER[a.rating] - RATING_ORDER[b.rating] || a.initials.localeCompare(b.initials));

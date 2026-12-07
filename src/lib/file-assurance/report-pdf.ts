@@ -4,7 +4,7 @@ import { DOC_CHECK_TYPES, type ResidentResult, type RunResult } from "./run";
 import { DOC_TYPE_LABEL } from "./records";
 import type { Finding } from "./checks";
 import { readOverview, type AiOverview, type AiReview, type RiskLink } from "./ai";
-import { AREAS, RAG_RULE, scoreOf, workerScore, RAG_ORDER, type Rag, type Score } from "./score";
+import { AREAS, areaOf, RAG_RULE, scoreOf, workerScore, RAG_ORDER, type Rag, type Score } from "./score";
 
 /**
  * File Audit PDFs, built on demand from a stored run and streamed to the
@@ -644,22 +644,29 @@ function residentBlock(doc: PdfDoc, r: ResidentResult, o: { date: Date; actionsT
   scoreCard(doc, s);
   if (s.autoRed) para(doc, `Automatic RED: ${s.autoRed}`, { size: 9.5, bold: true, color: RED, after: 2 });
   if (s.estimated) para(doc, "Scores estimated from the automatic checks. An AI read (Mild or Intense audit) scores every area from the notes themselves.", { size: 8, color: C.faint });
+  part(doc, "Part 1 · Audit of the support work", "What the file shows, with the evidence");
+  scoreEvidence(doc, r, s);
+  if (r.contact) contactChart(doc, r.contact);
 
   const risks = r.ai?.riskReview ?? [];
-  outcomesPlan(doc, r, o.date);
   if (risks.length) {
     heading(doc, "Risk assessment vs support delivered");
     table(doc, [{ label: "Risk (score)", w: 140 }, { label: "What the notes show", w: doc.width - 200 }, { label: "Link", w: 60 }], risks.map((x) => {
       const link = x.link ?? "Partly";
       return [`${x.area}${x.score ? ` (${x.score})` : ""}`, x.verdict, { text: link, bold: true, colour: LINK_STYLE[link][0], fill: LINK_STYLE[link][1] }];
     }));
-  } else {
-    heading(doc, "What we found");
-    findingsTable(doc, findingRows(r));
   }
+  sessionReview(doc, r);
+  heading(doc, "Document check");
+  table(doc, [{ label: "Document", w: 120 }, { label: "Status", w: 70 }, { label: "What we found", w: doc.width - 190 }], documents(r).map((d) => [{ text: d.doc, bold: true }, { text: d.status, colour: STATUS_COLOUR[d.status] ?? C.ink, bold: true }, d.found]), 8.5);
+  heading(doc, "What we found");
+  findingsTable(doc, findingRows(r));
   doc.y -= 2;
   para(doc, `Records: ${records(r)}`, { size: 9.5, after: 2 });
   callout(doc, "Conclusion", conclusion(r), RAG_COLOUR[s.rag]);
+
+  part(doc, `Part 2 · Action plan for ${r.initials}`, "What must change for the resident, and what must be fixed in the file");
+  outcomesPlan(doc, r, o.date);
 
   // The worker pack lists every action once, in date order, at the end.
   if (o.worker) return s;
@@ -669,6 +676,71 @@ function residentBlock(doc: PdfDoc, r: ResidentResult, o: { date: Date; actionsT
   if (!list.length) para(doc, "No actions. Keep to the weekly routine.", { size: 9.5, color: C.soft });
   else table(doc, [{ label: "Action", w: doc.width - 200 }, { label: "Who", w: 90 }, { label: "By", w: 110 }], list.map((a) => [a.action, a.owner, byWhen(a.by, o.date)]));
   return s;
+}
+
+/* ---------- The support work, in depth ---------- */
+
+/** A labelled divider between the audit and the action plan in a resident's section. */
+function part(doc: PdfDoc, label: string, sub: string) {
+  doc.ensure(90);
+  doc.y -= 14;
+  doc.line(doc.margin.side, doc.y, doc.margin.side + doc.width, doc.y, C.navy, 1.2);
+  doc.y -= 13;
+  doc.text(clean(label.toUpperCase()), doc.margin.side, doc.y, 9, C.navy, true);
+  doc.text(clean(sub), doc.margin.side + textWidth(clean(label.toUpperCase()), 9, true) + 10, doc.y, 8.5, C.soft);
+  doc.y -= 2;
+}
+
+/** Area | Score | Evidence: Claude's reason for each score, else the rule findings that took points off. */
+function scoreEvidence(doc: PdfDoc, r: ResidentResult, s: Score) {
+  const rows = AREAS.map((a) => {
+    const why = r.ai?.scoreReasons?.[a.key] || r.findings.filter((f) => areaOf(f.code) === a.key).map((f) => `${f.title}.`).join(" ") || (s.areas[a.key] === 4 ? a.four : "No problem found by the automatic checks; read a sample of notes to confirm.");
+    const rag: Rag = s.areas[a.key] >= 3 ? "GREEN" : s.areas[a.key] >= 2 ? "AMBER" : "RED";
+    return [{ text: a.label, bold: true }, { text: `${s.areas[a.key]}/4`, bold: true, colour: RAG_COLOUR[rag], fill: RAG_TINT[rag] }, why];
+  });
+  heading(doc, "Why these scores");
+  table(doc, [{ label: "Area", w: 100 }, { label: "Score", w: 44 }, { label: "Evidence", w: doc.width - 144 }], rows, 8.5);
+}
+
+const pct = (n: number, d: number) => (d ? `${Math.round((n / d) * 100)}%` : "–");
+/** Sessions per week as stacked bars (face to face / other), empty weeks marked red, and the key figures. */
+function contactChart(doc: PdfDoc, c: NonNullable<ResidentResult["contact"]>) {
+  heading(doc, "Contact record – sessions each week");
+  const x0 = doc.margin.side, chartH = 46, n = c.weeks.length, colW = doc.width / Math.max(n, 1);
+  const max = Math.max(2, ...c.weeks.map((w) => w.f2f + w.other));
+  doc.ensure(chartH + 60);
+  doc.y -= 6;
+  const base = doc.y - chartH;
+  doc.line(x0, base, x0 + doc.width, base, C.mist, 0.6);
+  doc.line(x0, base + chartH * (1 / max), x0 + doc.width, base + chartH * (1 / max), hex("#EEF2F7"), 0.5);
+  c.weeks.forEach((w, i) => {
+    const x = x0 + i * colW + colW * 0.2, bw = colW * 0.6;
+    const hf = (w.f2f / max) * chartH, ho = (w.other / max) * chartH;
+    if (hf) doc.rect(x, base, bw, hf, hex("#2E7D4A"));
+    if (ho) doc.rect(x, base + hf, bw, ho, hex("#9AAAC0"));
+    if (!w.f2f && !w.other) { doc.rect(x, base, bw, 3, RED); centre(doc, "none", x0 + i * colW, colW, base + 6, 6.5, RED, true); }
+    else centre(doc, String(w.f2f + w.other), x0 + i * colW, colW, base + hf + ho + 3, 7, C.soft, true);
+    centre(doc, w.start, x0 + i * colW, colW, base - 10, 6.5, C.soft);
+  });
+  doc.y = base - 22;
+  doc.rect(x0, doc.y + 1, 7, 7, hex("#2E7D4A")); doc.text("Face to face", x0 + 10, doc.y + 1.5, 7.5, C.soft);
+  doc.rect(x0 + 70, doc.y + 1, 7, 7, hex("#9AAAC0")); doc.text("Phone, text or other", x0 + 80, doc.y + 1.5, 7.5, C.soft);
+  doc.rect(x0 + 170, doc.y + 3, 7, 3, RED); doc.text("No contact recorded that week (week starting shown below each bar)", x0 + 180, doc.y + 1.5, 7.5, C.soft);
+  doc.y -= 4;
+  table(doc, [{ label: "Sessions", w: doc.width / 5 }, { label: "Face to face", w: doc.width / 5 }, { label: "Longest gap", w: doc.width / 5 }, { label: "Written same day", w: doc.width / 5 }, { label: "Typical delay", w: doc.width / 5 }],
+    [[{ text: String(c.sessions), bold: true }, { text: `${c.f2f} (${pct(c.f2f, c.sessions)})`, bold: true }, { text: `${c.longestGap} days${c.gapFrom ? ` from ${c.gapFrom}` : ""}`, bold: true, colour: c.longestGap > 14 ? RED : C.ink }, { text: `${c.sameDay} of ${c.dated} (${pct(c.sameDay, c.dated)})`, bold: true, colour: c.dated && c.sameDay / c.dated < 0.7 ? AMBER : C.ink }, { text: `${c.medianLate} day${c.medianLate === 1 ? "" : "s"}`, bold: true, colour: c.medianLate > 2 ? AMBER : C.ink }]], 8.5);
+}
+
+const STEP_STYLE: Record<string, [RGB, RGB]> = { Need: [GREY, hex("#EEF2F7")], Activity: [GREY, hex("#EEF2F7")], Output: [AMBER, hex("#FFF4D9")], Outcome: [GREEN, hex("#E3F2E6")] };
+/** Claude's note-by-note read of a sample: how far each note gets along need → activity → output → outcome. */
+function sessionReview(doc: PdfDoc, r: ResidentResult) {
+  const list = r.ai?.sessions ?? [];
+  if (!list.length) return;
+  heading(doc, `Session-by-session review (${list.length} note${list.length === 1 ? "" : "s"} read in full)`);
+  table(doc, [{ label: "Session / written", w: 82 }, { label: "Mode", w: 56 }, { label: "Risk", w: 80 }, { label: "Reached", w: 54 }, { label: "What the note says, and what's missing", w: doc.width - 272 }],
+    list.map((x) => [`${x.date}${x.written && x.written !== x.date ? ` / ${x.written}` : ""}`, x.mode, x.risk, { text: x.step, bold: true, colour: STEP_STYLE[x.step][0], fill: STEP_STYLE[x.step][1] }, `'${x.quote.replace(/^['"‘“]|['"’”]$/g, "")}' – ${x.comment}`]), 8);
+  const n = list.filter((x) => x.step === "Output" || x.step === "Outcome").length;
+  para(doc, `${n} of ${list.length} notes reach an output or outcome. ${n * 2 < list.length ? "Most stop at the activity: the support is described, but not what came of it." : "Keep recording the proof and the change for the resident."}`, { size: 8.5, color: n * 2 < list.length ? RED : C.soft, after: 2 });
 }
 
 /** The file is ready to send when every risk has a dated result and the basics are done. */
@@ -933,12 +1005,6 @@ export function residentPlanPdf(run: RunResult, ref: string, o: { company: strin
   title(doc, `Support Audit: ${r.initials}`, ctxLine(run, o.date));
   residentBlock(doc, r, { date: o.date, actionsTitle: "Action plan" });
 
-  section(doc, "1. Document check");
-  table(doc, [{ label: "Document", w: 120 }, { label: "Status", w: 70 }, { label: "What we found", w: doc.width - 190 }], documents(r).map((d) => [{ text: d.doc, bold: true }, { text: d.status, colour: STATUS_COLOUR[d.status] ?? C.ink, bold: true }, d.found]));
-  if (r.ai?.riskReview.length) {
-    section(doc, "2. Findings");
-    findingsTable(doc, findingRows(r));
-  }
   section(doc, "What is working");
   const working = r.ai?.working.length ? r.ai.working : r.working;
   bullets(doc, (working.length ? working : ["Nothing confirmed yet."]).map(clean), { size: 9.5 });

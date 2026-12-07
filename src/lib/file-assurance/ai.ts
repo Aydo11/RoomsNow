@@ -32,10 +32,17 @@ export type AiReview = {
   /** 0–4 on each of the five areas (older reviews have none). */
   scores?: Partial<Scores>;
   autoRed?: string;
+  /** One line of evidence for each area's score. */
+  scoreReasons?: Partial<Record<keyof Scores, string>>;
+  /** A sample of notes, read one by one. */
+  sessions?: SessionReview[];
   records?: string;
   conclusion?: string;
 };
 export type RiskLink = "Linked" | "Partly" | "GAP";
+export type Step = "Need" | "Activity" | "Output" | "Outcome";
+export type SessionReview = { date: string; written: string; mode: string; risk: string; step: Step; quote: string; comment: string };
+const STEPS: Step[] = ["Need", "Activity", "Output", "Outcome"];
 
 const CODES = {
   ai_vague_notes: { sev: "MEDIUM", title: "AI suggests: notes don't show what support was given" },
@@ -59,6 +66,8 @@ Reply with JSON only, no other text:
  "documents": [{"doc": "e.g. Needs assessment / Licence / Risk assessment (STAR) / Support plan / Support notes / Contact log / Exit form", "status": "OK|Issues|Unreliable|Missing|N/A", "found": "1-3 sentences of what you found, with dates"}],
  "findings": [{"severity": "Critical|High|Medium", "text": "one specific finding with the evidence"}],
  "scores": {"assessed": 0-4, "personCentred": 0-4, "delivered": 0-4, "outcomes": 0-4, "honest": 0-4},
+ "scoreReasons": {"assessed": "one sentence of evidence for that score, with dates or counts", "personCentred": "...", "delivered": "...", "outcomes": "...", "honest": "..."},
+ "sessions": [{"date": "session date dd/mm/yyyy", "written": "date written dd/mm/yyyy", "mode": "Face to face | Phone | Text | ...", "risk": "which risk on the risk assessment it worked on, or 'none'", "step": "Need | Activity | Output | Outcome (the furthest the note gets: Need = only states the problem; Activity = says what was done or discussed; Output = something produced with proof, e.g. a referral or claim made; Outcome = a change for the resident)", "quote": "a short quote from the note, under 15 words", "comment": "one line: what is good or missing"}],
  "autoRed": "empty, or the serious issue that makes this file RED whatever the score: no contact for weeks, notes made after the records were requested, notes pre-filled before the session, AI-written notes, or another person's records in the file",
  "riskReview": [{"area": "risk area as named on the risk assessment", "score": "its score, e.g. 7", "verdict": "what the notes actually show for this risk: sessions, dates, referrals, results (1-2 sentences)", "link": "Linked (support matches the risk and shows a result) | Partly (talked about, no result) | GAP (no support for that risk)", "now": "1-10 on the journey scale, where the notes show the resident now", "target": "1-10, a realistic target by the 3-month review", "next": "the next outcome step for this risk, concrete and done with the resident, e.g. 'Pension Credit claim made together' or 'referral to the local drug and alcohol service made' (not 'discuss' or 'signpost')", "proof": "what to save in the file to prove it, e.g. 'claim reference' or 'referral confirmation'"}],
  "records": "1-3 sentences on how the records were made: created dates against session dates, batches typed in one sitting with dates and times, blank or pre-filled notes, signatures",
@@ -71,6 +80,7 @@ Reply with JSON only, no other text:
 Score each area 0-4 (whole numbers):
 ${AREAS.map((a) => `- ${a.key} (${a.label}): 0 = ${a.zero}; 2 = ${a.two}; 4 = ${a.four}.`).join("\n")}
 Journey scale (based on the Outcomes Star): 1-2 stuck, not accepting help; 3-4 accepting help; 5-6 believing things can change, taking part; 7-8 learning to do it themselves; 9-10 self-reliant.
+In sessions, review up to 8 notes: the most recent, the ones on the highest risks, and any that look doubtful (written late, in a batch, copied or vague).
 Score from the evidence only, and be strict: a council reviewer will be. List every risk on the risk assessment in riskReview, highest score first (up to 10).
 Your findings list replaces the rule findings in the report, so include every rule finding that matters (reworded with the specific dates, counts and quotes the records show) plus anything else you find. Order findings from most to least serious; give at most 12. Give 4-10 actions. Always include a conversation with the worker, and one with the resident by a different worker if anything is doubtful. Only flag problems the rule findings don't already cover.`;
 
@@ -132,6 +142,11 @@ export function parseAiReply(reply: string): { review: AiReview | null; findings
   const scores = Object.fromEntries(AREAS.flatMap((a) => (typeof sc?.[a.key] === "number" ? [[a.key, Math.max(0, Math.min(4, Math.round(sc[a.key] as number)))]] : [])));
   if (Object.keys(scores).length === AREAS.length) review.scores = scores;
   for (const k of ["autoRed", "records", "conclusion"] as const) if (str(p[k])) review[k] = str(p[k], 600);
+  const sr = p.scoreReasons && typeof p.scoreReasons === "object" ? (p.scoreReasons as Record<string, unknown>) : null;
+  const reasons = Object.fromEntries(AREAS.flatMap((a) => (str(sr?.[a.key]) ? [[a.key, str(sr![a.key], 300)]] : [])));
+  if (Object.keys(reasons).length) review.scoreReasons = reasons;
+  const sessions = arr(p.sessions, 8, (x) => (str(x.date) && str(x.quote) ? { date: str(x.date, 20), written: str(x.written, 20), mode: str(x.mode, 30), risk: str(x.risk, 60), step: STEPS.find((t) => t.toLowerCase() === str(x.step).toLowerCase()) ?? "Activity", quote: str(x.quote, 160), comment: str(x.comment, 200) } : null));
+  if (sessions.length) review.sessions = sessions;
   const seen = new Set<string>();
   const findings = arr(p.flags, 6, (f) => {
     const code = str(f.code, 40) as Code;
