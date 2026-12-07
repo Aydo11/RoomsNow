@@ -20,7 +20,7 @@ const tools = [
 
 const workTools = [
   { href: "/provider/file-assurance", tag: "Audit machine", title: "File Audit", description: "Check support notes, risk assessments and support plans the way a council or Housing Benefit reviewer would. Get a rating for each resident and an action plan for each worker.", price: `${FREE_DAILY.OVERSIGHT} free checks a day, then priced by your files`, action: "Try it free" },
-  { href: "/provider/tools/roadmap", tag: "Roadmap machine", title: "Support Roadmap", description: "Turn a resident's risk assessment and support plan into weekly session guides: what to do, what to say, what to watch for, and a session note that passes File Audit.", price: `${ROADMAP_PRICE.NEW} credits a roadmap`, action: "Build a roadmap" },
+  { href: "/provider/tools/roadmap", tag: "Roadmap machine", title: "Support Roadmap", description: "Turn a resident's risk assessment and support plan into weekly session guides: what to do, what to say, what to watch for, and a session note that passes File Audit.", price: `From ${ROADMAP_PRICE[4]} credits a roadmap`, action: "Build a roadmap" },
 ];
 
 export default function ToolsPage() {

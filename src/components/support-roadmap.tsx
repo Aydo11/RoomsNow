@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { clsx } from "@/lib/clsx";
-import { personalise, roadmapText, type Roadmap, type Session } from "@/lib/file-assurance/roadmap";
+import { personalise, roadmapPrice, roadmapText, type Roadmap, type Session } from "@/lib/file-assurance/roadmap";
 import { toast } from "./toast";
 
 /**
@@ -20,7 +20,7 @@ const STAGES = ["Scanning for viruses", "Reading the documents", "Taking out nam
 const TICKER = [...STAGES.slice(0, 4), "Planning week by week", "Writing what to say", "Writing the 'if they say…' replies", "Finding signs to watch for", ...STAGES.slice(4)];
 const WEEK_ANGLE: Record<string, number> = { "4": -60, "6": -20, "8": 20, "12": 60 };
 
-export function SupportRoadmap({ prices, balance, worker }: { prices: { NEW: number; UPDATE: number }; balance: number | null; worker: string }) {
+export function SupportRoadmap({ balance, worker }: { balance: number | null; worker: string }) {
   const formRef = useRef<HTMLFormElement>(null);
   const [busy, setBusy] = useState(false);
   const [seconds, setSeconds] = useState(0);
@@ -122,7 +122,7 @@ export function SupportRoadmap({ prices, balance, worker }: { prices: { NEW: num
   };
   const toggleDone = (i: number) => setDone((d) => { const n = new Set(d); if (n.has(i)) n.delete(i); else n.add(i); return n; });
   const updating = Boolean(previousText.trim());
-  const cost = updating ? prices.UPDATE : prices.NEW;
+  const cost = roadmapPrice(Number(weeks), updating);
 
   // One request, so the screen keeps a commentary and lamps while it waits (about 2 minutes).
   const tick = Math.floor(seconds / 6);
@@ -198,6 +198,7 @@ export function SupportRoadmap({ prices, balance, worker }: { prices: { NEW: num
                   <input type="radio" name="weeks" value={w} checked={weeks === w} disabled={busy} onChange={() => setWeeks(w)} className="sr-only" />
                   <strong>{w} weeks</strong>
                   <span>{w === "4" ? "A short push on one goal" : w === "6" ? "The usual plan" : w === "8" ? "A longer route" : "About 3 months"}</span>
+                  <span className="fa-free-tag">{balance === null ? "free for admins" : `${roadmapPrice(Number(w), updating)} credits`}</span>
                 </label>
               ))}
             </div>
@@ -210,7 +211,7 @@ export function SupportRoadmap({ prices, balance, worker }: { prices: { NEW: num
           <button type="submit" className={clsx("fa-lever", busy && "is-pulled")} disabled={busy || !ready}>
             <span className="fa-lever__arm" aria-hidden><span /></span>
             {busy && <span className="fa-sparks" aria-hidden>{Array.from({ length: 8 }, (_, i) => <i key={i} style={{ ["--a" as string]: `${i * 45}deg` }} />)}</span>}
-            {busy ? `Planning… ${clock}` : ready ? (updating ? "Pull to update" : "Pull to plan") : "Load documents first"}
+            {busy ? `Planning… ${clock}` : ready ? `${updating ? "Pull to update" : "Pull to plan"}${balance === null ? "" : ` · ${cost} credits`}` : "Load documents first"}
           </button>
         </div>
 

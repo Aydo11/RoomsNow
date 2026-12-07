@@ -9,7 +9,13 @@ import { redact } from "./redact";
  * credit line with no resident details.
  */
 
-export const ROADMAP_PRICE = { NEW: 6, UPDATE: 3 } as const;
+/** Credits by plan length; an update costs half (rounded up). */
+export const ROADMAP_PRICE = { 4: 6, 6: 8, 8: 10, 12: 14 } as const;
+export type RoadmapWeeks = keyof typeof ROADMAP_PRICE;
+export const roadmapPrice = (weeks: number, update = false) => {
+  const full = ROADMAP_PRICE[weeks as RoadmapWeeks] ?? ROADMAP_PRICE[6];
+  return update ? Math.ceil(full / 2) : full;
+};
 export const RESIDENT = "[R]";
 
 export type Source = { text: string; source: string };

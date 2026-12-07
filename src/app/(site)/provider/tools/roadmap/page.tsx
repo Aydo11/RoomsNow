@@ -4,7 +4,6 @@ import { ToolTabs } from "@/components/tool-tabs";
 import { SupportRoadmap } from "@/components/support-roadmap";
 import { aiEnabled } from "@/lib/file-assurance/ai";
 import { londonDay } from "@/lib/file-assurance/execute";
-import { ROADMAP_PRICE } from "@/lib/file-assurance/roadmap";
 import { faNav } from "../../file-assurance/nav";
 
 export const metadata = { title: "Support Roadmap", robots: { index: false } };
@@ -22,7 +21,7 @@ export default async function SupportRoadmapPage() {
         <p className="mt-1">Documents are virus-scanned, read in memory and deleted straight away. The name and address are removed before the text goes to our AI supplier, Anthropic, which doesn&apos;t use it to train its models. No resident record is created. The roadmap stays on this page until you download it.</p>
         <p className="mt-1">The guidance is a set of suggestions to agree with the resident. It isn&apos;t medical, legal or benefits advice, and AI can be wrong: check every risk control against the original risk assessment.</p>
       </section>
-      <SupportRoadmap prices={ROADMAP_PRICE} balance={fa.siteAdmin ? null : wallet.balance} worker={`${fa.user.firstName} ${fa.user.lastName}`.trim()} />
+      <SupportRoadmap balance={fa.siteAdmin ? null : wallet.balance} worker={`${fa.user.firstName} ${fa.user.lastName}`.trim()} />
     </DashboardShell>
   );
 }

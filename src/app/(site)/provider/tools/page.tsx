@@ -40,7 +40,7 @@ export default async function ToolsPage() {
       name: "Support Roadmap",
       tag: "Roadmap machine",
       blurb: "Turn a resident's risk assessment and support plan into weekly session guides: what to do, what to say, what to watch for, and a session note that passes File Audit.",
-      price: `${ROADMAP_PRICE.NEW} credits a roadmap, ${ROADMAP_PRICE.UPDATE} to update`,
+      price: `${ROADMAP_PRICE[4]} to ${ROADMAP_PRICE[12]} credits by length (4 to 12 weeks), half price to update`,
       href: "/provider/tools/roadmap",
       cta: "Open the roadmap machine",
       icon: <path d="M4 20c4-1 4-6 8-7s4-6 8-7M4 20h3M17 6h3M9 13h.01M15 9h.01" />,
