@@ -11,6 +11,7 @@ import { AI_NOTE, FaPrivacyNote, FaTabs, Pill } from "@/components/file-assuranc
 import { freeText } from "@/lib/file-assurance/credits";
 import { shortDate } from "@/lib/format";
 import { faNav } from "./nav";
+import { ToolTabs } from "@/components/tool-tabs";
 
 export const metadata = { title: "File Audit", robots: { index: false } };
 export const dynamic = "force-dynamic";
@@ -29,6 +30,7 @@ export default async function FileAssurancePage({ searchParams }: { searchParams
 
   return (
     <DashboardShell title="File Audit" subtitle="Check support records before they go to the council or managing agent. Only your organisation can see this." nav={nav} active="/provider/file-assurance">
+      <ToolTabs active="/provider/file-assurance" />
       <FaTabs role={fa.role} active="/provider/file-assurance" />
       {query.deleted && <div className="mb-5"><FormSuccess message="All File Audit data for your organisation has been deleted." /></div>}
       {query.credits === "complete" && <div className="mb-5"><FormSuccess message="Credits added. They'll show on the machine's meter (Stripe can take a few seconds)." /></div>}
