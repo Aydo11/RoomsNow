@@ -37,7 +37,11 @@ export default async function SettingsPage({ searchParams }: { searchParams: Pro
     fa.store.settings(),
     fa.store.connections(),
     db.companyStaff.findMany({ where: { companyId: fa.companyId }, select: { userId: true, staffRole: true, user: { select: { firstName: true, lastName: true, email: true } } } }),
-  ]);
+    db.toolMember.findMany({ where: { companyId: fa.companyId, acceptedAt: { not: null } }, select: { user: { select: { id: true, firstName: true, lastName: true, email: true } } } }),
+  ]).then(([nav, s, connections, companyStaff, toolMembers]) => [nav, s, connections, [
+    ...companyStaff,
+    ...toolMembers.flatMap((m) => (m.user ? [{ userId: m.user.id, staffRole: "SUPPORT WORKER", user: m.user }] : [])),
+  ]] as const);
   const workers = Object.entries(s.workerUsers);
 
   return (
@@ -103,7 +107,7 @@ export default async function SettingsPage({ searchParams }: { searchParams: Pro
           </div>
         </section>
 
-        <section className="card p-5">
+        {fa.kind === "provider" && <section className="card p-5">
           <h2 className="text-[17px] font-semibold">Worker logins</h2>
           <p className="mt-1 text-[13.5px] text-ink-soft">Match each worker name as it appears in your records to their RoomsNow login, so they see their own actions and get emails. Staff with the Staff role are support workers; Managers and Owners see everything.</p>
           <div className="mt-3 space-y-3">
@@ -123,9 +127,9 @@ export default async function SettingsPage({ searchParams }: { searchParams: Pro
                 {staff.map((m) => <option key={m.userId} value={m.userId}>{m.user.firstName} {m.user.lastName} ({m.user.email})</option>)}
               </select>
             </div>
-            <p className="text-[12.5px] text-ink-faint">To add a worker who doesn&apos;t have a login yet, invite them from Company profile first.</p>
+            <p className="text-[12.5px] text-ink-faint">To add a worker who doesn&apos;t have a login yet, <a href="/provider/settings#team" className="underline">invite them as a support worker</a> first.</p>
           </div>
-        </section>
+        </section>}
 
         <section className="card p-5">
           <h2 className="text-[17px] font-semibold">Column names in your exports</h2>

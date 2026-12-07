@@ -10,17 +10,23 @@ import { vapidPublicKey } from "@/lib/web-push";
 import { WeeklySummarySetting } from "@/components/weekly-summary-setting";
 import { planLimits } from "@/lib/billing";
 import { whatsappAccess } from "@/lib/whatsapp-access";
+import { InviteSupportWorkerForm } from "@/components/tool-team";
+import { removeSupportWorkerAction } from "@/server/actions/tool-team";
 
 export const metadata = { title: "Company profile" };
 export const dynamic = "force-dynamic";
 
 export default async function ProviderSettingsPage() {
-  const { companyId } = await requireCompany();
+  const { user, companyId } = await requireCompany();
+  const canInvite = ["OWNER", "MANAGER"].includes(user.staffOf.find((s) => s.companyId === companyId)?.staffRole ?? "");
   const [nav, company, verification, limits] = await Promise.all([
     providerNav(companyId),
     db.company.findUniqueOrThrow({
       where: { id: companyId },
-      include: { staff: { include: { user: { select: { firstName: true, lastName: true, email: true } } } } },
+      include: {
+        staff: { include: { user: { select: { firstName: true, lastName: true, email: true } } } },
+        toolMembers: { orderBy: { createdAt: "asc" }, select: { id: true, email: true, acceptedAt: true, expiresAt: true, user: { select: { firstName: true, lastName: true } } } },
+      },
     }),
     db.verificationRequest.findFirst({
       where: { companyId },
@@ -111,7 +117,7 @@ export default async function ProviderSettingsPage() {
         )}
       </section>
 
-      <section className="card mt-6 p-6">
+      <section id="team" className="card mt-6 scroll-mt-24 p-6">
         <h2 className="text-[20px]">Team</h2>
         <ul className="mt-3 divide-y divide-line">
           {company.staff.map((member) => (
@@ -126,6 +132,27 @@ export default async function ProviderSettingsPage() {
             </li>
           ))}
         </ul>
+        <h3 className="mt-6 text-[17px] font-semibold">Support workers</h3>
+        <p className="mt-1 text-[13.5px] text-ink-soft">Support workers get their own login to Tools &amp; audit (File Audit and Support Roadmap) and use your credits. They see only the checks they run and their own actions. They can&apos;t see your adverts, enquiries, messages or billing, or buy credits.</p>
+        {company.toolMembers.length > 0 && (
+          <ul className="mt-3 divide-y divide-line">
+            {company.toolMembers.map((m) => (
+              <li key={m.id} className="flex flex-wrap items-center justify-between gap-2 py-3">
+                <div>
+                  <p className="text-[15px]">{m.user ? `${m.user.firstName} ${m.user.lastName}` : m.email}</p>
+                  <p className="text-[13px] text-ink-faint">{m.user ? m.email : m.expiresAt < new Date() ? "Invitation expired" : `Invited, waiting for them to accept (until ${shortDate(m.expiresAt)})`}</p>
+                </div>
+                {canInvite && (
+                  <form action={removeSupportWorkerAction}>
+                    <input type="hidden" name="id" value={m.id} />
+                    <button className="btn-ghost py-1.5 text-[13px]">{m.acceptedAt ? "Remove" : "Cancel invite"}</button>
+                  </form>
+                )}
+              </li>
+            ))}
+          </ul>
+        )}
+        {canInvite ? <div className="mt-4"><InviteSupportWorkerForm /></div> : <p className="mt-3 text-[13px] text-ink-faint">Ask an owner or manager to invite support workers.</p>}
       </section>
 
       <WeeklySummarySetting initial={company.weeklySummary} email={company.email} />

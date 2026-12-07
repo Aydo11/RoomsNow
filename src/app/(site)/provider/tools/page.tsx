@@ -22,8 +22,8 @@ export default async function ToolsPage() {
       tag: "Audit machine",
       blurb: "Check support notes, risk assessments and support plans the way a council or Housing Benefit reviewer would. Get a rating for every resident and an action plan for each worker.",
       price: "2 free checks a day, then priced by your files",
-      href: manager ? "/provider/file-assurance" : "/provider/file-assurance/actions",
-      cta: manager ? "Open the audit machine" : "See my actions",
+      href: "/provider/file-assurance",
+      cta: "Open the audit machine",
       icon: <path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8zM14 3v5h5M9 14l2 2 4-4" />,
     },
     {
@@ -36,8 +36,9 @@ export default async function ToolsPage() {
       icon: <path d="M4 20c4-1 4-6 8-7s4-6 8-7M4 20h3M17 6h3M9 13h.01M15 9h.01" />,
     },
   ];
+  const whose = fa.kind === "team" ? ` Using ${fa.companyName}'s credits.` : "";
   return (
-    <DashboardShell title="Tools & audit" subtitle={`Tools for your team's records. Nothing about residents is kept. ${credits}.`} nav={nav} active="/provider/tools">
+    <DashboardShell title="Tools & audit" subtitle={`Tools for your team's records. Nothing about residents is kept. ${credits}.${whose}`} nav={nav} active="/provider/tools">
       <ToolTabs active="/provider/tools" />
       <div className="grid gap-5 md:grid-cols-2">
         {tools.map((t) => (
@@ -59,10 +60,13 @@ export default async function ToolsPage() {
           </section>
         ))}
       </div>
-      {manager && (
+      {manager ? (
         <p className="mt-5 text-[13.5px] text-ink-soft">
           Both tools use your File Audit credits. <Link href="/provider/file-assurance/credits" className="font-semibold text-pine-dark hover:underline">Buy credits</Link>
+          {fa.kind === "provider" && <> · <Link href="/provider/settings#team" className="font-semibold text-pine-dark hover:underline">Invite support workers</Link> to use them on your credits</>}
         </p>
+      ) : (
+        <p className="mt-5 text-[13.5px] text-ink-soft">Both tools use {fa.companyName}&apos;s credits. Ask a manager to top up if they run out.</p>
       )}
     </DashboardShell>
   );
