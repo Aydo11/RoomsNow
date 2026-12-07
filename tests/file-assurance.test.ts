@@ -275,7 +275,7 @@ test("AI prompt is redacted and carries the rule findings, STAR and every note",
   assert.match(prompt, /\[HIGH\] Late: 3 of 5 late/);
   assert.match(prompt, /Mental health: score 3, review due 01\/02\/2027/);
   assert.match(prompt, /session 03\/11\/2026 10:00 · written 03\/11\/2026 15:00 · Face to Face · login Amy Lee/);
-  assert.match(prompt, /Support notes, oldest first \(5\)/);
+  assert.match(prompt, /Support notes, oldest first \(all 5\)/);
 });
 
 test("Claude's JSON review is parsed, cleaned and flags become labelled findings", () => {
@@ -516,4 +516,15 @@ test("contact record counts sessions by week, gaps and same-day notes", async ()
   assert.deepEqual(c.weeks.map((w) => [w.start, w.f2f, w.other]), [["02/11", 1, 1], ["09/11", 0, 0], ["16/11", 0, 0], ["23/11", 1, 0], ["30/11", 0, 0]]);
   assert.deepEqual([c.sessions, c.f2f, c.longestGap, c.gapFrom, c.sameDay, c.dated], [3, 2, 19, "04/11/2026", 2, 3]);
   assert.equal(contactRecord([], new Date()), undefined);
+});
+
+test("quarters of the stay run from the first session, and long files keep the newest whole notes", async () => {
+  const { contactRecord } = await import("../src/lib/file-assurance/contact");
+  const { fitNotes } = await import("../src/lib/file-assurance/ai");
+  const log = (d: string) => ({ sessionAt: new Date(`${d}T10:00:00Z`), createdAt: new Date(`${d}T10:00:00Z`), type: "Support", mode: "Face to Face", createdBy: "", assignedTo: null, details: "x".repeat(390), file: "" });
+  const c = contactRecord([log("2026-01-15"), log("2026-02-01"), log("2026-05-20"), log("2026-11-01")], new Date("2026-11-20T12:00:00Z"))!;
+  assert.deepEqual(c.quarters.map((q) => [q.label, q.from, q.to, q.sessions]), [["Q1", "15/01/2026", "14/04/2026", 2], ["Q2", "15/04/2026", "14/07/2026", 1], ["Q3", "15/07/2026", "14/10/2026", 0], ["Q4", "15/10/2026", "20/11/2026", 1]]);
+  const logs = Array.from({ length: 500 }, () => log("2026-03-01"));
+  assert.deepEqual(fitNotes({ name: "A", others: [], logs, star: [], docs: [] }, 300_000), { kept: 360, total: 500 });
+  assert.deepEqual(fitNotes({ name: "A", others: [], logs: logs.slice(0, 100), star: [], docs: [] }, 300_000), { kept: 100, total: 100 });
 });

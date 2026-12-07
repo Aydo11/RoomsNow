@@ -1,3 +1,4 @@
+import { contactRecord } from "./contact";
 import { redact } from "./redact";
 import { ukDate, type Doc, type StarEntry, type SupportLog } from "./records";
 import type { Finding } from "./checks";
@@ -34,15 +35,15 @@ export type AiReview = {
   autoRed?: string;
   /** One line of evidence for each area's score. */
   scoreReasons?: Partial<Record<keyof Scores, string>>;
-  /** A sample of notes, read one by one. */
-  sessions?: SessionReview[];
+  /** Claude's view of each quarter of the stay. */
+  quarters?: { quarter: string; summary: string; results: string; reached?: number; rag: "RED" | "AMBER" | "GREEN" }[];
+  /** How many notes Claude was given, of how many in the file. */
+  read?: { notes: number; of: number };
   records?: string;
   conclusion?: string;
 };
 export type RiskLink = "Linked" | "Partly" | "GAP";
-export type Step = "Need" | "Activity" | "Output" | "Outcome";
-export type SessionReview = { date: string; written: string; mode: string; risk: string; step: Step; quote: string; comment: string };
-const STEPS: Step[] = ["Need", "Activity", "Output", "Outcome"];
+
 
 const CODES = {
   ai_vague_notes: { sev: "MEDIUM", title: "AI suggests: notes don't show what support was given" },
@@ -67,9 +68,9 @@ Reply with JSON only, no other text:
  "findings": [{"severity": "Critical|High|Medium", "text": "one specific finding with the evidence"}],
  "scores": {"assessed": 0-4, "personCentred": 0-4, "delivered": 0-4, "outcomes": 0-4, "honest": 0-4},
  "scoreReasons": {"assessed": "one sentence of evidence for that score, with dates or counts", "personCentred": "...", "delivered": "...", "outcomes": "...", "honest": "..."},
- "sessions": [{"date": "session date dd/mm/yyyy", "written": "date written dd/mm/yyyy", "mode": "Face to face | Phone | Text | ...", "risk": "which risk on the risk assessment it worked on, or 'none'", "step": "Need | Activity | Output | Outcome (the furthest the note gets: Need = only states the problem; Activity = says what was done or discussed; Output = something produced with proof, e.g. a referral or claim made; Outcome = a change for the resident)", "quote": "a short quote from the note, under 15 words", "comment": "one line: what is good or missing"}],
  "autoRed": "empty, or the serious issue that makes this file RED whatever the score: no contact for weeks, notes made after the records were requested, notes pre-filled before the session, AI-written notes, or another person's records in the file",
  "riskReview": [{"area": "risk area as named on the risk assessment", "score": "its score, e.g. 7", "verdict": "what the notes actually show for this risk: sessions, dates, referrals, results (1-2 sentences)", "link": "Linked (support matches the risk and shows a result) | Partly (talked about, no result) | GAP (no support for that risk)", "now": "1-10 on the journey scale, where the notes show the resident now", "target": "1-10, a realistic target by the 3-month review", "next": "the next outcome step for this risk, concrete and done with the resident, e.g. 'Pension Credit claim made together' or 'referral to the local drug and alcohol service made' (not 'discuss' or 'signpost')", "proof": "what to save in the file to prove it, e.g. 'claim reference' or 'referral confirmation'"}],
+ "quarters": [{"quarter": "Q1, Q2, ... as listed under 'Quarters of this stay'", "summary": "2-3 sentences: how often they were seen, what the support worked on, and how the records were made that quarter, with counts and dates", "results": "what changed for the resident that quarter, with the proof on file, or 'none recorded'", "reached": "how many of that quarter's notes record an output (e.g. a referral or claim made, with proof) or an outcome (a change for the resident), as a number", "rag": "RED | AMBER | GREEN for that quarter"}],
  "records": "1-3 sentences on how the records were made: created dates against session dates, batches typed in one sitting with dates and times, blank or pre-filled notes, signatures",
  "conclusion": "1-2 sentences: the overall judgement a council reviewer would reach, and the biggest gap",
  "working": ["specific things that are good, e.g. weekly in-person contact on topics relevant to the goals"],
@@ -80,12 +81,21 @@ Reply with JSON only, no other text:
 Score each area 0-4 (whole numbers):
 ${AREAS.map((a) => `- ${a.key} (${a.label}): 0 = ${a.zero}; 2 = ${a.two}; 4 = ${a.four}.`).join("\n")}
 Journey scale (based on the Outcomes Star): 1-2 stuck, not accepting help; 3-4 accepting help; 5-6 believing things can change, taking part; 7-8 learning to do it themselves; 9-10 self-reliant.
-In sessions, review up to 8 notes: the most recent, the ones on the highest risks, and any that look doubtful (written late, in a batch, copied or vague).
+Review every quarter listed under 'Quarters of this stay', reading all the notes in it: this is the 3-monthly breakdown of the support from the start of the stay.
 Score from the evidence only, and be strict: a council reviewer will be. List every risk on the risk assessment in riskReview, highest score first (up to 10).
 Your findings list replaces the rule findings in the report, so include every rule finding that matters (reworded with the specific dates, counts and quotes the records show) plus anything else you find. Order findings from most to least serious; give at most 12. Give 4-10 actions. Always include a conversation with the worker, and one with the resident by a different worker if anything is doubtful. Only flag problems the rule findings don't already cover.`;
 
 const day = (d: Date | null) => (d ? ukDate(d) : "no date");
 const time = (d: Date | null) => (d && (d.getUTCHours() || d.getUTCMinutes()) ? ` ${String(d.getUTCHours()).padStart(2, "0")}:${String(d.getUTCMinutes()).padStart(2, "0")}` : "");
+
+/** How many of the newest whole notes fit in the notes' share of the prompt. */
+export function fitNotes(m: AiMaterial, maxChars: number) {
+  const budget = Math.floor(maxChars * 0.6);
+  const lens = [...m.logs].sort((a, b) => (b.sessionAt?.getTime() ?? 0) - (a.sessionAt?.getTime() ?? 0)).map((l) => l.details.length + 110);
+  let used = 0, kept = 0;
+  for (const n of lens) { if (used + n > budget) break; used += n; kept++; }
+  return { kept, total: m.logs.length };
+}
 
 /** The redacted record sent for one resident: rule findings, STAR, documents and every note. */
 export function aiPrompt(m: AiMaterial, worker = "the worker", ruleFindings: Finding[] = [], maxChars = 80_000) {
@@ -95,6 +105,8 @@ export function aiPrompt(m: AiMaterial, worker = "the worker", ruleFindings: Fin
   const notes = [...m.logs]
     .sort((a, b) => (a.sessionAt?.getTime() ?? 0) - (b.sessionAt?.getTime() ?? 0))
     .map((l) => `[session ${day(l.sessionAt)}${time(l.sessionAt)} · written ${day(l.createdAt)}${time(l.createdAt)} · ${l.mode || l.type || "note"} · login ${redact(l.createdBy || "?", names)}${l.assignedTo !== null ? ` · assigned ${redact(l.assignedTo || "blank", names)}` : ""}] ${redact(l.details, names)}`);
+  const { kept, total } = fitNotes(m, maxChars);
+  const quarters = contactRecord(m.logs, new Date())?.quarters ?? [];
   const docs = m.docs.map((d) => `--- ${d.type.replace(/_/g, " ").toLowerCase()} · file ${redact(d.file, names)} · dated ${day(d.date)} ---\n${redact(d.text, names).slice(0, 8000)}`);
   const cap = (t: string, n: number) => (t.length > n ? `${t.slice(0, n)}\n[cut short]` : t);
   return [
@@ -102,8 +114,9 @@ export function aiPrompt(m: AiMaterial, worker = "the worker", ruleFindings: Fin
     `Automatic rule findings:\n${rules.join("\n") || "none"}`,
     `STAR / risk assessment entries:\n${star.join("\n") || "none recorded"}`,
     `Assessments, plans and forms:\n${cap(docs.join("\n\n"), Math.floor(maxChars * 0.35)) || "none uploaded"}`,
-    // Keep the newest notes if the record is very long.
-    `Support notes, oldest first (${notes.length}):\n${notes.join("\n").slice(-Math.floor(maxChars * 0.6)) || "(no notes)"}`,
+    `Quarters of this stay:\n${quarters.map((q) => `- ${q.label}: ${q.from} to ${q.to} (${q.sessions} notes)`).join("\n") || "none"}`,
+    // Keep the newest whole notes if the record is very long.
+    `Support notes, oldest first (${kept === total ? `all ${total}` : `the newest ${kept} of ${total}; older notes are left out, so don't judge the quarters before them from the notes`}):\n${notes.slice(total - kept).join("\n") || "(no notes)"}`,
   ].join("\n\n");
 }
 
@@ -145,8 +158,8 @@ export function parseAiReply(reply: string): { review: AiReview | null; findings
   const sr = p.scoreReasons && typeof p.scoreReasons === "object" ? (p.scoreReasons as Record<string, unknown>) : null;
   const reasons = Object.fromEntries(AREAS.flatMap((a) => (str(sr?.[a.key]) ? [[a.key, str(sr![a.key], 300)]] : [])));
   if (Object.keys(reasons).length) review.scoreReasons = reasons;
-  const sessions = arr(p.sessions, 8, (x) => (str(x.date) && str(x.quote) ? { date: str(x.date, 20), written: str(x.written, 20), mode: str(x.mode, 30), risk: str(x.risk, 60), step: STEPS.find((t) => t.toLowerCase() === str(x.step).toLowerCase()) ?? "Activity", quote: str(x.quote, 160), comment: str(x.comment, 200) } : null));
-  if (sessions.length) review.sessions = sessions;
+  const quarters = arr(p.quarters, 40, (x) => (str(x.quarter) && str(x.summary) ? { quarter: str(x.quarter, 6), summary: str(x.summary, 500), results: str(x.results, 300), ...(Number.isFinite(Number(x.reached)) && x.reached !== "" && x.reached !== null && { reached: Math.max(0, Math.round(Number(x.reached))) }), rag: (["RED", "AMBER", "GREEN"].includes(str(x.rag).toUpperCase()) ? str(x.rag).toUpperCase() : "AMBER") as "RED" | "AMBER" | "GREEN" } : null));
+  if (quarters.length) review.quarters = quarters;
   const seen = new Set<string>();
   const findings = arr(p.flags, 6, (f) => {
     const code = str(f.code, 40) as Code;
@@ -192,6 +205,8 @@ export async function askClaude(user: string, system: string, maxTokens: number,
 const MILD_NOTE = "\n\nThis is a MILD audit: keep it short. Headline, documents, scores, autoRed, records, conclusion, the 3-6 most important findings and up to 6 risk areas. Leave working, actions and conversations as empty lists.";
 
 /** Intense reads up to 80k characters per resident and writes the full review; mild reads 25k and writes a short one. */
+/** Prompt sizes: Intense reads about 400 typical notes in full, Mild about 100. */
+const INTENSE_CHARS = 300_000, MILD_CHARS = 80_000;
 export async function aiReview(material: Map<string, AiMaterial>, residents: ResidentResult[], depth: "MILD" | "INTENSE" = "INTENSE"): Promise<Map<string, { review: AiReview | null; findings: Finding[] }>> {
   const out = new Map<string, { review: AiReview | null; findings: Finding[] }>();
   if (!aiEnabled()) return out;
@@ -200,8 +215,13 @@ export async function aiReview(material: Map<string, AiMaterial>, residents: Res
     Array.from({ length: 5 }, async () => {
       for (let next = queue.shift(); next; next = queue.shift()) {
         const r = residents.find((x) => x.ref === next![0]);
-        const reply = depth === "MILD" ? await askClaude(aiPrompt(next[1], r?.worker, r?.findings, 25_000) + MILD_NOTE, AI_SYSTEM, 8000) : await askClaude(aiPrompt(next[1], r?.worker, r?.findings), AI_SYSTEM, 16000);
-        if (reply) out.set(next[0], parseAiReply(reply));
+        const reply = depth === "MILD" ? await askClaude(aiPrompt(next[1], r?.worker, r?.findings, MILD_CHARS) + MILD_NOTE, AI_SYSTEM, 8000) : await askClaude(aiPrompt(next[1], r?.worker, r?.findings, INTENSE_CHARS), AI_SYSTEM, 16000);
+        if (reply) {
+          const got = parseAiReply(reply);
+          const { kept, total } = fitNotes(next[1], depth === "MILD" ? MILD_CHARS : INTENSE_CHARS);
+          if (got.review) got.review.read = { notes: kept, of: total };
+          out.set(next[0], got);
+        }
       }
     }),
   );
