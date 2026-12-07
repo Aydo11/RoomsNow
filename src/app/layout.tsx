@@ -4,7 +4,7 @@ import { Instrument_Sans, Plus_Jakarta_Sans } from "next/font/google";
 import { brand } from "@/brand.config";
 import { DEFAULT_SHARE_IMAGE, JsonLd, SITE_URL } from "@/lib/seo";
 import { Toaster } from "@/components/toast";
-import { PwaRegister } from "@/components/app-install";
+import { AppBackButton, PwaRegister } from "@/components/app-install";
 import { GoogleAnalyticsConsent } from "@/components/google-analytics-consent";
 import "./globals.css";
 
@@ -102,6 +102,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         {children}
         <Toaster />
         <PwaRegister />
+        <AppBackButton />
         <Suspense fallback={null}>
           <GoogleAnalyticsConsent />
         </Suspense>
