@@ -480,3 +480,15 @@ test("roadmap stops are dated and annotated", async () => {
   assert.equal(stops[5].notes.at(-1)!.text, "Own tenancy");
   assert.match(routeStops({ ...r, sessions: Array.from({ length: 12 }, (_, i) => s(i + 1)) }, start, "weekly")[11].notes[0].text, /3-month/);
 });
+
+test("audit plan dates follow the Concept timeline: fix, deliver, manager checks, submit", async () => {
+  const { auditPlan } = await import("../src/lib/file-assurance/report-pdf");
+  const d = (s: string) => new Date(`${s}T12:00:00Z`);
+  const p = auditPlan(d("2026-12-07"), d("2026-12-11"), d("2026-12-27"), "Craig", "BCC");
+  const day = (n: number) => new Date(n * 86_400_000).toISOString().slice(5, 10);
+  assert.deepEqual(p.phases.map((x) => [x.label, day(x.a), day(x.b)]), [["Fix & explain", "12-08", "12-11"], ["Deliver & refer", "12-14", "12-18"], ["Craig checks", "12-21", "12-23"], ["Submit", "12-24", "12-27"]]);
+  assert.deepEqual(p.marks.map((m) => [day(m[0]), m[1]]), [["12-09", "welfare checks done"], ["12-11", "answers to Craig"], ["12-21", "Craig signs off files"], ["12-27", "BCC deadline"]]);
+  const { parseAiReply } = await import("../src/lib/file-assurance/ai");
+  const { review } = parseAiReply('{"headline":"h","riskReview":[{"area":"Money","score":"7","verdict":"v","now":"3","target":9},{"area":"Health","score":"4","verdict":"v","now":12}]}');
+  assert.deepEqual([review!.riskReview[0].now, review!.riskReview[0].target, review!.riskReview[1].now], [3, 9, undefined]);
+});

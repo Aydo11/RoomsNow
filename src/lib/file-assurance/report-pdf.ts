@@ -48,24 +48,23 @@ export const BEFORE_SENDING = [
 
 /** What a council or managing agent checks in a support file. */
 export const COUNCIL_CHECKS = [
-  "Assessed – a dated, signed risk assessment written about this resident.",
-  "Planned – support plan goals that come from those risks. The highest scores get the most work.",
-  "Delivered – regular sessions, written on the day, that work on those risks.",
-  "Outcomes – what changed: GP named, referral made, budget written, application sent.",
-  "Reviewed – scores re-checked at 3 months with the resident, and signed.",
+  "**Assessed** – a dated, signed risk assessment written about this resident.",
+  "**Planned** – support plan goals that come from those risks. The highest scores get the most work.",
+  "**Delivered** – regular sessions, written on the day, that work on those risks.",
+  "**Outcomes** – what changed: GP named, referral made, budget written, application sent.",
+  "**Reviewed** – scores re-checked at 3 months with the resident, and signed.",
 ];
 
 export const RECORD_RULES = [
-  "Never delete, overwrite or backdate. Anything added now is headed LATE ENTRY with today's date, your name and the reason.",
+  "Never delete, overwrite or backdate. Anything added now is headed **LATE ENTRY** with today's date, your name and the reason.",
   "Never write a note for a session that hasn't happened, and never pre-fill dates, durations or the resident's feedback.",
   "Never use AI tools to write session notes.",
   "Every risk gets a score. Any risk scored 5 or above needs its own risk management plan.",
-  "Use your own login, never a shared one.",
 ];
 
 const EVERY_WEEK = [
   "One face-to-face session each week on their highest-scored risk.",
-  "Write the note the same day: what you did, who was involved, what changed, what happens next. Get it signed.",
+  "Write the note **the same day**: what you did, who was involved, what changed, what happens next. Get it signed.",
   "Every referral, registration or application: save the proof (email, letter, screenshot, reference number) in the resident's folder that day.",
   "If a session doesn't happen, write a missed-contact note that day saying why and what you'll do next.",
 ];
@@ -101,7 +100,9 @@ function byWhen(by: string, date: Date) {
   const b = by.toLowerCase();
   const n = /today/.test(b) ? 0 : Number(b.match(/(\d+)/)?.[1] ?? NaN);
   if (Number.isNaN(n)) return clean(by);
-  const d = new Date(date.getTime() + n * 86_400_000);
+  let d = new Date(date.getTime() + n * 86_400_000);
+  // Deadlines land on a working day: Saturday and Sunday move back to Friday.
+  if (n > 2) d = new Date(d.getTime() - [2, 0, 0, 0, 0, 0, 1][d.getUTCDay()] * 86_400_000);
   return n === 0 ? `Today (${fmtDate(d, true)})` : fmtDate(d, true);
 }
 
@@ -121,28 +122,27 @@ const sentence = (s: string) => (s.match(/^.*?[.!?]['’"]?(\s|$)/)?.[0] ?? s).t
 
 function newDoc(company: string, title: string, audience: string) {
   return new PdfDoc({ top: 56, bottom: 64, side: 46 }, (d) => {
-    d.text(clean(`${company.toUpperCase()}`).slice(0, 60), d.margin.side, A4.h - 30, 8.5, C.navy, true);
+    d.text(clean(company.toUpperCase()).slice(0, 70), d.margin.side, A4.h - 30, 8, C.soft);
     const tag = `CONFIDENTIAL – ${audience}`;
-    d.text(tag, A4.w - d.margin.side - textWidth(tag, 8.5, true), A4.h - 30, 8.5, RED, true);
-    d.line(d.margin.side, A4.h - 38, A4.w - d.margin.side, A4.h - 38, C.mist);
+    d.text(tag, A4.w - d.margin.side - textWidth(tag, 8), A4.h - 30, 8, C.soft);
+    d.line(d.margin.side, A4.h - 37, A4.w - d.margin.side, A4.h - 37, C.ink, 0.6);
     d.y = A4.h - 50;
     void title;
   });
 }
 
-function finish(doc: PdfDoc, label: string) {
+function finish(doc: PdfDoc) {
   return doc.toBuffer((d, i, total) => {
-    d.text(clean(label).slice(0, 110), d.margin.side, 30, 8, C.faint);
     const p = `Page ${i + 1} of ${total}`;
-    d.text(p, A4.w - d.margin.side - textWidth(p, 8), 30, 8, C.faint);
+    d.text(p, (A4.w - textWidth(p, 7.5)) / 2, 28, 7.5, C.ink);
   });
 }
 
 function title(doc: PdfDoc, text: string, sub: string) {
   doc.y -= 8;
   for (const line of wrap(clean(text), doc.width, 20, true)) { doc.y -= 24; doc.text(line, doc.margin.side, doc.y, 20, C.navy, true); }
-  doc.y -= 4;
-  doc.para(clean(sub), { size: 9.5, color: C.soft, after: 6 });
+  doc.y -= 2;
+  para(doc, sub, { size: 9, color: C.soft, after: 6 });
 }
 
 function section(doc: PdfDoc, text: string) {
@@ -167,42 +167,115 @@ function callout(doc: PdfDoc, label: string, text: string, colour: RGB) {
   doc.y -= h + 4;
 }
 
+/* Rich text: **bold** runs inside a line, wrapped by word. */
+type Tok = { t: string; b: boolean; sp: boolean };
+function tokens(s: string, bold = false): Tok[] {
+  const out: Tok[] = [];
+  let sp = false;
+  clean(s).split("**").forEach((part, i) => {
+    for (const m of part.split(/(\s+)/)) {
+      if (!m) continue;
+      if (/^\s+$/.test(m)) { sp = true; continue; }
+      out.push({ t: m, b: bold || i % 2 === 1, sp: sp && out.length > 0 });
+      sp = false;
+    }
+  });
+  return out;
+}
+function richWrap(s: string, width: number, size: number, bold = false): Tok[][] {
+  const lines: Tok[][] = [[]];
+  let w = 0;
+  for (const tk of tokens(s, bold)) {
+    const add = (tk.sp ? textWidth(" ", size) : 0) + textWidth(tk.t, size, tk.b);
+    const line = lines[lines.length - 1];
+    if (line.length && tk.sp && w + add > width) { lines.push([{ ...tk, sp: false }]); w = textWidth(tk.t, size, tk.b); }
+    else { line.push(tk); w += add; }
+  }
+  return lines;
+}
+function drawRich(doc: PdfDoc, line: Tok[], x: number, y: number, size: number, colour: RGB, italic = false) {
+  for (const tk of line) {
+    if (tk.sp) x += textWidth(" ", size);
+    doc.text(tk.t, x, y, size, colour, tk.b, italic);
+    x += textWidth(tk.t, size, tk.b);
+  }
+}
+const richWidth = (line: Tok[], size: number) => line.reduce((n, tk) => n + (tk.sp ? textWidth(" ", size) : 0) + textWidth(tk.t, size, tk.b), 0);
+
+const EDGE = hex("#B9C8DD"), HEAD = hex("#E6ECF4");
+
 type Cell = string | { text: string; colour?: RGB; bold?: boolean; fill?: RGB };
-/** A table whose rows grow to fit wrapped text and break cleanly across pages. */
+/** A ruled table (light header, grid lines) whose rows grow to fit wrapped text and break cleanly across pages. */
 function table(doc: PdfDoc, cols: { label: string; w: number }[], rows: Cell[][], size = 9) {
   const x0 = doc.margin.side;
-  const lead = size * 1.4;
+  const lead = size * 1.35;
   const showHead = cols.some((c) => c.label);
+  const grid = (top: number, h: number) => {
+    let x = x0;
+    for (const c of cols) { doc.line(x, top, x, top - h, EDGE, 0.6); x += c.w; }
+    doc.line(x0 + doc.width, top, x0 + doc.width, top - h, EDGE, 0.6);
+    doc.line(x0, top - h, x0 + doc.width, top - h, EDGE, 0.6);
+  };
   const head = () => {
-    if (!showHead) return;
+    if (!showHead) { doc.line(x0, doc.y, x0 + doc.width, doc.y, EDGE, 0.6); return; }
     doc.ensure(40);
     doc.y -= 4;
-    doc.rect(x0, doc.y - 16, doc.width, 16, C.navy);
+    doc.rect(x0, doc.y - 18, doc.width, 18, HEAD);
+    doc.line(x0, doc.y, x0 + doc.width, doc.y, EDGE, 0.6);
     let x = x0 + 5;
-    for (const c of cols) { doc.text(c.label, x, doc.y - 11.5, 8.5, C.white, true); x += c.w; }
-    doc.y -= 16;
+    for (const c of cols) { doc.text(c.label, x, doc.y - 12.5, 8.5, C.ink, true); x += c.w; }
+    grid(doc.y, 18);
+    doc.y -= 18;
   };
   head();
-  rows.forEach((row, ri) => {
+  for (const row of rows) {
     const cells = row.map((c) => (typeof c === "string" ? { text: c } : c));
-    const lines = cells.map((c, i) => wrap(clean(c.text), cols[i].w - 10, size, c.bold));
+    const lines = cells.map((c, i) => richWrap(c.text, cols[i].w - 10, size, c.bold));
     const h = Math.max(1, ...lines.map((l) => l.length)) * lead + 8;
     if (doc.y - h < doc.margin.bottom) { doc.addPage(); head(); }
-    if (ri % 2 === 1) doc.rect(x0, doc.y - h, doc.width, h, C.paper);
     let x = x0 + 5;
     cells.forEach((c, i) => { if (c.fill) doc.rect(x0 + cols.slice(0, i).reduce((n, k) => n + k.w, 0), doc.y - h, cols[i].w, h, c.fill); });
     lines.forEach((ls, i) => {
-      ls.forEach((line, j) => doc.text(line, x, doc.y - 4 - (j + 1) * lead + (lead - size) / 2, size, cells[i].colour ?? C.ink, cells[i].bold));
+      ls.forEach((line, j) => drawRich(doc, line, x, doc.y - 4 - (j + 1) * lead + (lead - size) / 2, size, cells[i].colour ?? C.ink));
       x += cols[i].w;
     });
+    grid(doc.y, h);
     doc.y -= h;
-    doc.line(x0, doc.y, x0 + doc.width, doc.y, C.mist, 0.5);
-  });
+  }
   doc.y -= 4;
 }
 
-function para(doc: PdfDoc, text: string, o: { size?: number; bold?: boolean; color?: RGB; after?: number; x?: number } = {}) {
-  doc.para(clean(text), { size: o.size ?? 10, bold: o.bold, color: o.color ?? C.ink, after: o.after ?? 2, x: o.x, width: o.x ? doc.width - (o.x - doc.margin.side) : undefined });
+/** Wrapped rich text flowing down the page. */
+function para(doc: PdfDoc, text: string, o: { size?: number; bold?: boolean; italic?: boolean; color?: RGB; after?: number; x?: number; width?: number } = {}) {
+  const size = o.size ?? 10, lead = size * 1.4, x = o.x ?? doc.margin.side;
+  for (const line of richWrap(text, o.width ?? doc.width - (x - doc.margin.side), size, o.bold)) {
+    doc.ensure(lead);
+    doc.y -= lead;
+    drawRich(doc, line, x, doc.y + (lead - size) / 2, size, o.color ?? C.ink, o.italic);
+  }
+  doc.y -= o.after ?? 2;
+}
+
+/** Draws a ruled frame around whatever `draw` adds, across page breaks. */
+function framed(doc: PdfDoc, draw: () => void, pad = 8) {
+  doc.y -= 6;
+  const startPage = doc.pages.length - 1, top = doc.y;
+  doc.y -= pad;
+  draw();
+  doc.y -= pad - 2;
+  const endPage = doc.pages.length - 1, x0 = doc.margin.side, x1 = x0 + doc.width;
+  const all = doc.pages;
+  for (let p = startPage; p <= endPage; p++) {
+    doc.pages = all.slice(0, p + 1);
+    const t = p === startPage ? top : A4.h - doc.margin.top + 4;
+    const b = p === endPage ? doc.y : doc.margin.bottom - 4;
+    doc.line(x0, t, x0, b, EDGE, 0.7);
+    doc.line(x1, t, x1, b, EDGE, 0.7);
+    if (p === startPage) doc.line(x0, t, x1, t, EDGE, 0.7);
+    if (p === endPage) doc.line(x0, b, x1, b, EDGE, 0.7);
+  }
+  doc.pages = all;
+  doc.y -= 4;
 }
 
 /* ---------- Content, from AI review or the rule checks ---------- */
@@ -368,11 +441,103 @@ function scoreCard(doc: PdfDoc, s: Score) {
 
 const AREA_KEY = () => [{ label: "Area", w: 78 }, { label: "0", w: 120 }, { label: "2", w: 140 }, { label: "4", w: 0 }];
 function scoringKey(doc: PdfDoc) {
-  heading(doc, "How the score works (out of 20) – each resident is scored 0–4 on five areas");
-  const cols = AREA_KEY();
-  cols[3].w = doc.width - 338;
-  table(doc, cols, AREAS.map((a) => [{ text: a.label, bold: true }, a.zero, a.two, a.four]), 8.5);
-  para(doc, RAG_RULE, { size: 9, color: C.soft, after: 2 });
+  doc.ensure(200);
+  framed(doc, () => {
+    para(doc, "**How the score works (out of 20)** – each resident is scored 0–4 on five areas:", { size: 9.5, x: doc.margin.side + 9, after: 0 });
+    const side = doc.margin.side;
+    // The table sits inside the frame, 9pt in from each side.
+    (doc.margin as { side: number }).side = side + 9;
+    const cols = AREA_KEY();
+    cols[3].w = doc.width - 338;
+    table(doc, cols, AREAS.map((a) => [{ text: a.label, bold: true }, a.zero, a.two, a.four]), 8.5);
+    para(doc, RAG_RULE.replace(/^RAG:/, "**RAG:**"), { size: 9, after: 0 });
+    (doc.margin as { side: number }).side = side;
+  });
+}
+
+/* ---------- Outcome-based support ---------- */
+
+const JOURNEY = "**The journey scale used in each outcomes plan** (1–10, based on the Outcomes Star): **1–2** stuck, not accepting help · **3–4** accepting help · **5–6** believing things can change, taking part · **7–8** learning to do it themselves · **9–10** self-reliant.";
+const NOTE_ORDER = "**Write every note in this order:** 1. Need (which risk and score) · 2. What we did (activity) · 3. What came out of it (output, with the proof saved) · 4. What changed for the resident (outcome, in their words and in numbers) · 5. Next step and date.";
+const FLOW: { title: string; body: string; fill: RGB; edge: RGB; ink: RGB }[] = [
+  { title: "1. NEED", body: "Money scored 7: £57 a week, behind on service charge", fill: hex("#EEF2F7"), edge: hex("#9AAAC0"), ink: C.ink },
+  { title: "2. ACTIVITY", body: "Session: income check, Pension Credit claim made together", fill: hex("#EEF2F7"), edge: hex("#9AAAC0"), ink: C.ink },
+  { title: "3. OUTPUT", body: "Claim reference saved in the file (proof it happened)", fill: hex("#FFF4D9"), edge: hex("#E0A33A"), ink: C.ink },
+  { title: "4. OUTCOME", body: "Income up £X a week, arrears cleared, risk re-scored from 7 to 4", fill: hex("#E3F2E6"), edge: hex("#3C8C56"), ink: hex("#2E7D4A") },
+];
+
+/** What "outcome-based" means: the need → activity → output → outcome chain, with the journey scale and note order. */
+function outcomeBased(doc: PdfDoc, requester: string, residents: ResidentResult[]) {
+  doc.ensure(240);
+  heading(doc, "What \"outcome-based\" means");
+  doc.y -= 4;
+  para(doc, `${requester} are not checking that a session took place. They are checking that the resident's life **changed** because of the support. Every note should finish with a result you can prove.`, { size: 9.5, after: 8 });
+  const gap = 14, w = (doc.width - gap * 3) / 4, h = 50, x0 = doc.margin.side, top = doc.y;
+  FLOW.forEach((f, i) => {
+    const x = x0 + i * (w + gap);
+    doc.rect(x, top - h, w, h, f.fill, f.edge);
+    centre(doc, f.title, x, w, top - 12, 8, f.ink, true);
+    wrap(clean(f.body), w - 14, 7.5).slice(0, 3).forEach((l, j) => centre(doc, l, x, w, top - 24 - j * 9.5, 7.5, C.ink));
+    if (i < 3) {
+      const ax = x + w + 2, ay = top - h / 2;
+      doc.line(ax, ay, ax + gap - 4, ay, GREY, 0.8);
+      doc.line(ax + gap - 7, ay + 2.5, ax + gap - 4, ay, GREY, 0.8);
+      doc.line(ax + gap - 7, ay - 2.5, ax + gap - 4, ay, GREY, 0.8);
+    }
+  });
+  doc.y = top - h - 2;
+  const talk = residents.filter((r) => scoreOf(r).areas.outcomes <= 2).length;
+  if (talk) para(doc, `${talk * 2 > residents.length ? "Most" : "Some"} notes in this audit stop at step 2 ("we discussed…", "signposted to…"). ${requester} need steps 3 and 4.`, { size: 7.5, color: RED, after: 0 });
+  para(doc, "Re-score the risk with the resident at each review. A score that goes down, with proof, is the strongest evidence of outcome-based support.", { size: 7.5, color: C.soft, after: 6 });
+  noteBox(doc, JOURNEY, () => journeyLegend(doc, doc.margin.side + 9));
+  noteBox(doc, NOTE_ORDER);
+}
+
+/** "● = now · ● = target" with drawn dots (the PDF font has no ●). */
+function journeyLegend(doc: PdfDoc, x: number) {
+  const parts: [RGB, string][] = [[RED, "= where the file shows them now (auditor's estimate, so agree the real score with the resident at your next session)"], [GREEN, "= realistic target by the 3-month review"]];
+  for (const [c, t] of parts) {
+    richWrap(t, doc.width - (x - doc.margin.side) - 22, 9.5).forEach((line, j) => {
+      doc.y -= 13.3;
+      if (!j) doc.circle(x + 4, doc.y + 6.3, 3.4, c);
+      drawRich(doc, line, x + 12, doc.y + 3, 9.5, C.ink);
+    });
+  }
+}
+
+/** Where the file shows a resident now on the 1–10 scale, and a realistic target: Claude's read, else estimated from the link. */
+const ESTIMATE: Record<string, [number, number]> = { GAP: [2, 4], Partly: [3, 5], Linked: [5, 7] };
+function stepsFor(x: AiReview["riskReview"][number]) {
+  if (x.now && x.target) return { now: x.now, target: Math.max(x.now, x.target) };
+  const [now, target] = ESTIMATE[x.link ?? "Partly"];
+  return { now, target };
+}
+
+/** Each risk on a 1–10 track: red dot now, green dot target. */
+function outcomesPlan(doc: PdfDoc, r: ResidentResult) {
+  const risks = (r.ai?.riskReview ?? []).slice(0, 8);
+  if (!risks.length) return;
+  heading(doc, "Outcomes plan – journey scale (1–10)");
+  const x0 = doc.margin.side, label = 165, tx = x0 + label + 10, tw = doc.width - label - 70;
+  const at = (n: number) => tx + ((n - 1) / 9) * tw;
+  doc.ensure(24);
+  doc.y -= 10;
+  for (let n = 1; n <= 10; n++) centre(doc, String(n), at(n) - 8, 16, doc.y, 7, C.faint);
+  for (const x of risks) {
+    const { now, target } = stepsFor(x);
+    const lines = wrap(clean(`${x.area}${x.score ? ` (${x.score})` : ""}`), label, 8.5).slice(0, 2);
+    doc.ensure(24);
+    doc.y -= 10 + lines.length * 10;
+    const cy = doc.y + lines.length * 5 - 1;
+    lines.forEach((l, i) => doc.text(l, x0, doc.y + (lines.length - 1 - i) * 10, 8.5, C.ink, !i));
+    doc.line(tx, cy, tx + tw, cy, C.mist, 2.5);
+    for (let n = 1; n <= 10; n++) doc.line(at(n), cy - 2.5, at(n), cy + 2.5, C.mist, 0.6);
+    if (target > now) doc.line(at(now), cy, at(target), cy, hex("#9FD4B4"), 2.5);
+    doc.circle(at(target), cy, 4, GREEN);
+    doc.circle(at(now), cy, 4, RED);
+    doc.text(`${now} to ${target}`, tx + tw + 12, cy - 3, 8.5, C.soft, true);
+  }
+  doc.y -= 8;
 }
 
 function linkKey(doc: PdfDoc) {
@@ -392,17 +557,26 @@ function linkKey(doc: PdfDoc) {
   doc.y -= 6;
 }
 
-/** A shaded box of bullet points. */
+/** A ruled box: a bold title, then bullet points (rich text). */
 function box(doc: PdfDoc, label: string, lines: string[]) {
-  const ls = lines.map((l) => wrap(clean(l), doc.width - 34, 9.5));
-  const h = 24 + ls.reduce((n, l) => n + l.length, 0) * 13.5 + 6;
-  doc.ensure(Math.min(h, 300) + 8);
-  doc.y -= 6;
-  if (doc.y - h >= doc.margin.bottom) doc.rect(doc.margin.side, doc.y - h, doc.width, h, C.paper, C.mist);
-  doc.text(clean(label), doc.margin.side + 10, doc.y - 15, 10, C.navy, true);
-  doc.y -= 22;
-  for (const l of ls) l.forEach((line, j) => { doc.ensure(14); doc.y -= 13.5; if (!j) doc.text("•", doc.margin.side + 14, doc.y + 3, 9.5, C.navy, true); doc.text(line, doc.margin.side + 24, doc.y + 3, 9.5, C.ink); });
-  doc.y -= 10;
+  doc.ensure(60);
+  framed(doc, () => {
+    para(doc, label, { size: 9.5, bold: true, x: doc.margin.side + 9, width: doc.width - 18, after: 1 });
+    for (const l of lines) {
+      richWrap(l, doc.width - 40, 9.5).forEach((line, j) => {
+        doc.ensure(13.5);
+        doc.y -= 13.2;
+        if (!j) doc.text("•", doc.margin.side + 15, doc.y + 3, 9.5, C.ink, true);
+        drawRich(doc, line, doc.margin.side + 26, doc.y + 3, 9.5, C.ink);
+      });
+    }
+  });
+}
+
+/** A ruled box holding one rich paragraph, e.g. "**Write every note in this order:** …". */
+function noteBox(doc: PdfDoc, text: string, after?: () => void) {
+  doc.ensure(50);
+  framed(doc, () => { para(doc, text, { size: 9.5, x: doc.margin.side + 9, width: doc.width - 18, after: 0 }); after?.(); }, 6);
 }
 
 /** How the records were made: Claude's read, or the rule checks about timing and signing. */
@@ -416,7 +590,7 @@ function records(r: ResidentResult) {
 const conclusion = (r: ResidentResult) => r.ai?.conclusion || headline(r);
 
 /** One resident: score card, risks against support, records, conclusion and dated actions. */
-function residentBlock(doc: PdfDoc, r: ResidentResult, o: { date: Date; actionsTitle: string; worker?: boolean }) {
+function residentBlock(doc: PdfDoc, r: ResidentResult, o: { date: Date; actionsTitle?: string; worker?: boolean }) {
   const s = scoreOf(r);
   doc.ensure(150);
   doc.y -= 10;
@@ -436,6 +610,7 @@ function residentBlock(doc: PdfDoc, r: ResidentResult, o: { date: Date; actionsT
       const link = x.link ?? "Partly";
       return [`${x.area}${x.score ? ` (${x.score})` : ""}`, x.verdict, { text: link, bold: true, colour: LINK_STYLE[link][0], fill: LINK_STYLE[link][1] }];
     }));
+    outcomesPlan(doc, r);
   } else {
     heading(doc, "What we found");
     findingsTable(doc, findingRows(r));
@@ -444,12 +619,11 @@ function residentBlock(doc: PdfDoc, r: ResidentResult, o: { date: Date; actionsT
   para(doc, `Records: ${records(r)}`, { size: 9.5, after: 2 });
   callout(doc, "Conclusion", conclusion(r), RAG_COLOUR[s.rag]);
 
-  heading(doc, o.actionsTitle);
-  const list = actions(r).filter((a) => !o.worker || !/manager|another|different|other worker/i.test(a.owner));
-  if (o.worker) {
-    const rows = (list.length ? list : [{ action: "Read this resident's recent notes and check each one says what support was given and what changed.", owner: r.worker, by: "Within 5 days" }]);
-    table(doc, [{ label: "#", w: 22 }, { label: "Action", w: doc.width - 192 }, { label: "Complete by", w: 90 }, { label: "Done (date)", w: 80 }], rows.map((a, i) => [String(i + 1), a.action, { text: byWhen(a.by, o.date), bold: true }, ""]));
-  } else if (!list.length) para(doc, "No actions. Keep to the weekly routine.", { size: 9.5, color: C.soft });
+  // The worker pack lists every action once, in date order, at the end.
+  if (o.worker) return s;
+  heading(doc, o.actionsTitle ?? "Actions");
+  const list = actions(r);
+  if (!list.length) para(doc, "No actions. Keep to the weekly routine.", { size: 9.5, color: C.soft });
   else table(doc, [{ label: "Action", w: doc.width - 200 }, { label: "Who", w: 90 }, { label: "By", w: 110 }], list.map((a) => [a.action, a.owner, byWhen(a.by, o.date)]));
   return s;
 }
@@ -513,6 +687,7 @@ export function managerSummaryPdf(run: RunResult, o: { company: string; date: Da
   box(doc, "Do these first (this week)", first.length ? first.slice(0, 10) : ["No file needs holding back. Work through each worker's actions below."]);
   box(doc, `What ${who(run) === "The council" ? "the council" : who(run)} checks`, COUNCIL_CHECKS);
   box(doc, "Rules – read before you touch any record", RECORD_RULES);
+  outcomeBased(doc, who(run), r);
 
   let issues = overview?.issues ?? [];
   if (!issues.length) {
@@ -552,74 +727,99 @@ export function managerSummaryPdf(run: RunResult, o: { company: string; date: Da
   doc.y -= 6;
   const ocr = run.files.filter((f) => f.readBy === "OCR").length;
   para(doc, `Method: ${run.files.length} files uploaded, ${run.files.length - skipped.length} read${ocr ? ` (${ocr} from scans)` : ""}. Created dates come from the exports and file dates. ${r.some((x) => x.ai) ? "Each file was also read in full by Claude (AI) from redacted records, which scored it and set each risk against the notes; check its points against the originals before acting." : "Automatic rule checks only, so scores are estimates; read a sample of notes for quality."}`, { size: 8.5, color: C.faint });
-  return finish(doc, masterFileName(o.company, o.date).replace(/\.pdf$/, ""));
+  return finish(doc);
 }
 
 /* ---------- Worker pack ---------- */
 
-/** Stacked bars: each resident's five area scores out of 20. */
-function scoreChart(doc: PdfDoc, mine: ResidentResult[]) {
-  const x0 = doc.margin.side, label = 90, W = doc.width - label - 90;
-  doc.ensure(40 + mine.length * 20);
-  doc.y -= 14;
-  let lx = x0 + label;
-  AREAS.forEach((a, i) => { doc.rect(lx, doc.y - 1, 8, 8, AREA_COLOUR[i]); doc.text(a.label, lx + 11, doc.y, 8, C.soft); lx += textWidth(a.label, 8) + 24; });
-  doc.y -= 8;
-  for (const m of mine) {
-    const s = scoreOf(m);
-    doc.ensure(22);
-    doc.y -= 18;
-    doc.text(clean(m.initials), x0, doc.y + 3, 9.5, C.ink, true);
-    let x = x0 + label;
-    doc.rect(x, doc.y - 1, W, 12, C.paper);
-    AREAS.forEach((a, i) => { const w = (s.areas[a.key] / 20) * W; if (w) doc.rect(x, doc.y - 1, w, 12, AREA_COLOUR[i]); x += w; });
-    doc.text(`${s.total}/20 ${s.rag}`, x0 + label + W + 6, doc.y + 2, 9, RAG_COLOUR[s.rag], true);
-  }
-  doc.y -= 12;
-  for (const t of [0, 5, 10, 15, 20]) {
-    const x = x0 + label + (t / 20) * W;
-    doc.line(x, doc.y + 8, x, doc.y + 4, C.faint, 0.5);
-    centre(doc, String(t), x - 10, 20, doc.y - 4, 7.5, C.faint);
-  }
-  doc.y -= 8;
+const DAY = 86_400_000;
+const dayNo = (d: Date) => Math.floor(Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate()) / DAY);
+const fromNo = (n: number) => new Date(n * DAY + 12 * 3_600_000);
+const dow = (n: number) => fromNo(n).getUTCDay();
+const weekend = (n: number) => dow(n) === 0 || dow(n) === 6;
+const mon = (n: number) => fromNo(n).toLocaleDateString("en-GB", { month: "short", timeZone: "UTC" });
+const span = (a: number, b: number) => (a === b ? `${fromNo(a).getUTCDate()} ${mon(a)}` : mon(a) === mon(b) ? `${fromNo(a).getUTCDate()}–${fromNo(b).getUTCDate()} ${mon(b)}` : `${fromNo(a).getUTCDate()} ${mon(a)} – ${fromNo(b).getUTCDate()} ${mon(b)}`);
+const dayLabel = (n: number) => `${fromNo(n).toLocaleDateString("en-GB", { weekday: "short", timeZone: "UTC" })} ${fromNo(n).getUTCDate()}`;
+
+type Phase = { a: number; b: number; label: string; colour: RGB; caption: string };
+/**
+ * The dated plan to the deadline: fix and explain until answers are due to the
+ * manager, deliver and refer, the manager checks every file, then the pack goes in.
+ */
+export function auditPlan(start: Date, answers: Date, due: Date | null, mgr: string, requester: string) {
+  const s0 = dayNo(start), ai = Math.max(s0 + 1, dayNo(answers));
+  const di = due && dayNo(due) > ai + 3 ? dayNo(due) : null;
+  const signoff = di !== null ? Math.max(ai + 2, di - 6) : null;
+  const mgrCap = mgr === "your manager" ? "Manager" : mgr;
+  // Work days only, except the deadline itself.
+  const trim = (a: number, b: number) => { while (a < b && weekend(a)) a++; while (b > a && weekend(b)) b--; return [a, b] as const; };
+  const raw: [number, number, string, RGB, string][] = di !== null && signoff !== null
+    ? [[s0 + 1, ai, "Fix & explain", RED, `urgent fixes, welfare checks, written answers to ${mgr}`], [ai + 1, signoff - 1, "Deliver & refer", hex("#D98A1F"), "sessions, referrals, 3-month reviews"], [signoff, Math.max(signoff, di - 4), `${mgrCap} checks`, hex("#3F72B5"), `${mgr} checks every file`], [Math.max(signoff + 1, di - 3), di, "Submit", hex("#2E8540"), `final pack submitted to ${requester}`]]
+    : [[s0 + 1, ai, "Fix & explain", RED, `urgent fixes, welfare checks, written answers to ${mgr}`], [ai + 1, ai + 12, "Deliver & keep going", hex("#D98A1F"), "weekly sessions, referrals, proof saved on file"]];
+  const phases: Phase[] = raw.filter(([a, b]) => b >= a).map(([a, b, label, colour, caption], i, all) => {
+    const [x, y] = i === all.length - 1 && di !== null ? [a, b] : trim(a, b);
+    return { a: x, b: y, label, colour, caption };
+  });
+  const marks: [number, string][] = [[Math.min(s0 + 2, ai), "welfare checks done"], [ai, `answers to ${mgr}`], ...(signoff !== null ? [[signoff, `${mgrCap} signs off files`] as [number, string]] : []), ...(di !== null ? [[di, `${requester} deadline`] as [number, string]] : [])];
+  return { s0, phases, marks, end: di ?? ai + 12, signoff: signoff !== null ? fromNo(signoff) : null };
 }
 
-/** A day-by-day strip from today to the deadline (and the council's due date), with what happens when. */
-function timeline(doc: PdfDoc, start: Date, deadline: Date, due: Date | null, requester: string) {
-  const day = (d: Date) => Math.round((Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate()) - Date.UTC(start.getUTCFullYear(), start.getUTCMonth(), start.getUTCDate())) / 86_400_000);
-  const dl = Math.max(0, day(deadline));
-  const end = Math.min(34, Math.max(6, dl, due ? day(due) : 0));
-  const dueAt = due && day(due) > dl && day(due) <= end ? day(due) : null;
-  const n = end + 1, w = doc.width / n, x0 = doc.margin.side;
-  doc.ensure(96);
-  // Markers above the bars.
-  const marks: [number, string][] = [[0, "Today"], [dl, `${fmtDate(deadline, true)} – answers to your manager`], ...(dueAt !== null ? [[dueAt, `${fmtDate(due!, true)} – due to ${requester}`] as [number, string]] : [])];
-  doc.y -= 6;
-  marks.forEach(([i, t], k) => {
-    const x = x0 + (i + 0.5) * w, y = doc.y - 10 - (k % 2) * 11;
-    const tx = Math.min(Math.max(x0, x - textWidth(t, 7.5, true) / 2), x0 + doc.width - textWidth(t, 7.5, true));
-    doc.text(clean(t), tx, y, 7.5, C.navy, true);
-    doc.line(x, y - 2, x, doc.y - 30, C.faint, 0.5);
+/** A Monday-to-Sunday calendar strip from this week to the deadline, with dated markers, phase bars and what each week is for. */
+function timeline(doc: PdfDoc, plan: ReturnType<typeof auditPlan>) {
+  const { s0, phases, marks } = plan;
+  const first = s0 - ((dow(s0) + 6) % 7);
+  const weeks = Math.min(5, Math.ceil((plan.end - first + 1) / 7));
+  const n = weeks * 7, w = doc.width / n, x0 = doc.margin.side;
+  const cx = (i: number) => x0 + (i - first + 0.5) * w;
+  doc.ensure(130);
+  const top = doc.y - 4, barTop = top - 36;
+  marks.filter(([i]) => i - first < n).forEach(([i, t], k) => {
+    const x = cx(i), y = top - 8 - (k % 2) * 11, label = clean(`${dayLabel(i)} – ${t}`), lw = textWidth(label, 7, true);
+    doc.circle(x, y + 2.4, 1.8, C.ink);
+    doc.line(x, y + 1, x, barTop, C.faint, 0.4);
+    const right = x + 4 + lw <= x0 + doc.width;
+    doc.text(label, right ? x + 4 : x - 4 - lw, y, 7, C.ink, true);
   });
-  doc.y -= 30;
-  // Phase bars.
-  const phases: [number, number, string, RGB][] = dueAt !== null
-    ? [[0, dl, "Fix & explain", RED], [dl + 1, Math.max(dl + 1, dueAt - 3), "Deliver & refer", AMBER], [Math.max(dl + 2, dueAt - 2), dueAt - 1, "Manager checks", BLUE], [dueAt, dueAt, "Submit", GREEN]]
-    : [[0, dl, "Fix & explain", RED], [dl + 1, end, "Deliver & keep going", AMBER]];
-  for (const [a, b, t, c] of phases) {
-    if (b < a || a > end) continue;
-    const x = x0 + a * w + 1, pw = (Math.min(b, end) - a + 1) * w - 2;
-    doc.rect(x, doc.y - 16, pw, 16, c);
-    if (textWidth(t, 8, true) < pw - 4) centre(doc, t, x, pw, doc.y - 11, 8, C.white, true);
+  for (const p of phases) {
+    const a = Math.max(p.a, first), b = Math.min(p.b, first + n - 1);
+    if (b < a) continue;
+    const x = x0 + (a - first) * w + 1, pw = (b - a + 1) * w - 2;
+    doc.rect(x, barTop - 17, pw, 17, p.colour);
+    const t = textWidth(p.label, 7.5, true) < pw - 4 ? p.label : p.label.split(" ")[0];
+    if (textWidth(t, 7.5, true) < pw - 2) centre(doc, t, x, pw, barTop - 11, 7.5, C.white, true);
   }
-  doc.y -= 22;
-  for (let i = 0; i < n; i++) {
-    const d = new Date(start.getTime() + i * 86_400_000);
-    const x = x0 + i * w;
-    centre(doc, "SMTWTFS"[d.getUTCDay()], x, w, doc.y - 6, 7, C.faint);
-    centre(doc, String(d.getUTCDate()), x, w, doc.y - 15, 7.5, C.soft);
+  doc.y = barTop - 26;
+  for (let i = first; i < first + n; i++) {
+    const x = x0 + (i - first) * w;
+    centre(doc, "SMTWTFS"[dow(i)], x, w, doc.y, 6.5, C.soft);
+    centre(doc, String(fromNo(i).getUTCDate()), x, w, doc.y - 9, 7, C.soft);
   }
   doc.y -= 20;
+  const caps = phases.map((p) => {
+    const wk = Math.floor((p.a - first) / 7) + 1, wk2 = Math.floor((p.b - first) / 7) + 1;
+    const last = p === phases[phases.length - 1] && phases.length > 2;
+    return `${last ? "" : `Week${wk2 > wk ? `s ${wk}–${wk2}` : ` ${wk}`} (`}${span(p.a, p.b)}${last ? "" : ")"}: ${p.caption}`;
+  });
+  const month = [...new Set([first, first + n - 1].map((i) => fromNo(i).toLocaleDateString("en-GB", { month: "long", year: "numeric", timeZone: "UTC" })))].join(" – ");
+  const lines = richWrap(caps.join(" · "), doc.width - textWidth(month, 6.5) - 40, 6.5);
+  lines.forEach((l, i) => { doc.y -= 8.5; drawRich(doc, l, x0 + 10, doc.y, 6.5, C.soft); if (i === lines.length - 1) doc.text(month, x0 + doc.width - textWidth(month, 6.5), doc.y, 6.5, C.soft); });
+  doc.y -= 6;
+}
+
+/** Signature rows in a ruled table. */
+function signatures(doc: PdfDoc) {
+  doc.ensure(70);
+  doc.y -= 8;
+  const x0 = doc.margin.side, cols = [0, 0.66, 0.73, 0.89, 1].map((f) => x0 + f * doc.width);
+  for (const l of ["Signed (worker)", "Reviewed by (manager)"]) {
+    const top = doc.y;
+    doc.y -= 27;
+    for (const x of cols) doc.line(x, top, x, doc.y, EDGE, 0.6);
+    doc.line(x0, top, x0 + doc.width, top, EDGE, 0.6);
+    doc.line(x0, doc.y, x0 + doc.width, doc.y, EDGE, 0.6);
+    doc.text(l, x0 + 5, top - 11, 9, C.ink);
+    doc.text("Date", cols[2] + 5, top - 11, 9, C.ink);
+  }
 }
 
 export function workerPlanPdf(run: RunResult, worker: string, o: { company: string; date: Date; replyTo: string | null; deadline: Date }) {
@@ -627,48 +827,50 @@ export function workerPlanPdf(run: RunResult, worker: string, o: { company: stri
   const ws = workerScore(mine);
   const doc = newDoc(o.company, worker, "STAFF");
   const c = run.context ?? {};
-  const due = fmtDate(o.deadline, true);
+  const req = who(run);
   const councilDue = dmy(c.dueBy);
-  title(doc, "Support Audit & Action Plan", `For: ${worker} · ${c.requestedBy ? `${c.requestedBy} review` : "Support file review"} · Issued ${fmtDate(o.date, true)} ${o.date.getUTCFullYear()}`);
-  para(doc, `Hi ${firstName(worker)}. ${intro(run)} This pack shows how your files scored, what is missing, and exactly what you need to do and by when. Every action has a date. Send answers and evidence ${o.replyTo ? `to ${o.replyTo} ` : "to your manager "}by ${due}.${c.dueBy ? ` The final deadline for ${who(run)} is ${c.dueBy}.` : ""}`, { size: 10, after: 4 });
+  // The reply-to setting is an email address; the plan names "your manager".
+  const mgr = "your manager";
+  // Answers fall on a working day: a Saturday or Sunday deadline moves back to Friday.
+  const deadline = new Date(o.deadline.getTime() - ([2, 0, 0, 0, 0, 0, 1][o.deadline.getUTCDay()]) * DAY);
+  const plan = auditPlan(o.date, deadline, councilDue, mgr, req);
+  const answers = fmtDate(deadline, true);
+  const sendTo = o.replyTo ? `your manager (**${o.replyTo}**)` : "**your manager**";
+  title(doc, "Support Audit & Action Plan", `For: **${worker}** · ${c.requestedBy ? `${c.requestedBy} – care, support & supervision review` : "Support file review"} · Issued ${fmtDate(o.date, true)} ${o.date.getUTCFullYear()}`);
+  para(doc, `${req} will check whether the support each resident received matched the risks on their risk assessment. This pack shows how your files scored, what is missing, and exactly what you need to do and by when. **Every action has a date.** Send answers and evidence to ${sendTo} by **${answers}**.${councilDue ? ` The final deadline for ${req} is **${fmtDate(councilDue, true)}**${plan.signoff ? `, so files must be ready for your manager's check on **${fmtDate(plan.signoff, true)}**` : ""}.` : ""}`, { size: 9.5, after: 6 });
 
-  bar(doc, `Overall: ${ws.rag} · average ${ws.average.toFixed(1)}/20`, RAG_COLOUR[ws.rag]);
+  bar(doc, `Overall: ${ws.rag} · ${Number.isInteger(ws.average) ? ws.average : ws.average.toFixed(1)}/20`, RAG_COLOUR[ws.rag]);
   const worst = [...mine].sort((a, b) => scoreOf(a).total - scoreOf(b).total)[0];
-  if (worst) para(doc, mainIssue(worst), { size: 10, after: 2 });
+  if (worst) para(doc, (worst.ai?.headline || mainIssue(worst)).replace(/^/, mine.length > 1 ? `**${worst.initials}:** ` : ""), { size: 9.5, after: 4 });
+  for (const m of mine) para(doc, `**${m.initials}** – ${scoreOf(m).total}/20 ${scoreOf(m).rag}`, { size: 9, color: C.soft, after: 0 });
 
-  heading(doc, "Your scores at a glance");
-  scoreChart(doc, mine);
-  heading(doc, `Your timeline to the ${c.dueBy ? `${who(run)} ` : ""}deadline`);
-  timeline(doc, o.date, o.deadline, councilDue, who(run));
+  heading(doc, `Your timeline to the ${councilDue ? `${req} ` : ""}deadline`);
+  timeline(doc, plan);
 
-  heading(doc, "All your actions, in date order");
-  const all = mine.flatMap((r) => actions(r).filter((a) => !/manager|another|different|other worker/i.test(a.owner)).map((a) => ({ ...a, r })));
-  all.sort((a, b) => dueDays(a.by) - dueDays(b.by));
-  if (all.length) table(doc, [{ label: "Complete by", w: 90 }, { label: "Resident", w: 60 }, { label: "Action", w: doc.width - 230 }, { label: "Done (date)", w: 80 }], all.map((a) => [{ text: byWhen(a.by, o.date), bold: true }, a.r.initials, a.action, ""]));
-  else para(doc, "No actions for you from the automatic checks. Keep to the weekly routine below.", { color: C.soft });
-
-  box(doc, `Every resident, every week (from ${fmtDate(new Date(o.date.getTime() + 86_400_000), true)})`, EVERY_WEEK);
+  const mondays: string[] = [];
+  for (let d = plan.s0 - ((dow(plan.s0) + 6) % 7); d <= plan.end && mondays.length < 5; d += 7) mondays.push(`w/c ${fromNo(d).getUTCDate()} ${mon(d)}`);
+  box(doc, `Every resident, every week (from ${fmtDate(new Date(o.date.getTime() + DAY), true)})`, [`One face-to-face session each week on their highest-scored risk. Suggested days: **${mondays.join(", ")}**.`, ...EVERY_WEEK.slice(1)]);
   scoringKey(doc);
-  box(doc, `What ${who(run) === "The council" ? "the council" : who(run)} checks`, COUNCIL_CHECKS);
+  box(doc, `What ${req === "The council" ? "the council" : req} checks`, COUNCIL_CHECKS);
   box(doc, "Rules – read before you touch any record", RECORD_RULES);
+  outcomeBased(doc, req, mine);
 
   for (const r of mine) {
-    residentBlock(doc, r, { date: o.date, actionsTitle: "Your action plan", worker: true });
+    residentBlock(doc, r, { date: o.date, worker: true });
     heading(doc, "This file is ready to send when:");
-    for (const t of readyList(r, `your manager has checked the file${councilDue ? ` before ${c.dueBy}` : ""}`)) para(doc, t, { size: 9.5, x: doc.margin.side + 8 });
+    for (const t of readyList(r, `your manager has checked the file${plan.signoff ? ` on ${fmtDate(plan.signoff, true)}` : ""}`)) para(doc, t, { size: 9.5, x: doc.margin.side + 8 });
   }
-  doc.y -= 6;
-  para(doc, GOOD_NOTE, { size: 9.5, color: C.soft, after: 18 });
-  doc.ensure(70);
-  for (const l of ["Signed (worker)", "Reviewed by (manager)"]) {
-    doc.y -= 26;
-    doc.text(l, doc.margin.side, doc.y, 10, C.navy, true);
-    doc.line(doc.margin.side + 130, doc.y - 2, doc.margin.side + 330, doc.y - 2, C.faint);
-    doc.text("Date", doc.margin.side + 350, doc.y, 10, C.navy, true);
-    doc.line(doc.margin.side + 380, doc.y - 2, doc.margin.side + doc.width, doc.y - 2, C.faint);
-  }
+
+  doc.y -= 4;
+  const all = mine.flatMap((r) => actions(r).filter((a) => !/manager|another|different|other worker/i.test(a.owner)).map((a) => ({ ...a, r })));
+  all.sort((a, b) => dueDays(a.by) - dueDays(b.by));
+  const rows = all.length ? all.map((a) => [`${mine.length > 1 ? `**${a.r.initials}** – ` : ""}${a.action}`, byWhen(a.by, o.date)]) : [["Read each resident's recent notes and check each one says what support was given and what changed.", answers]];
+  table(doc, [{ label: "Action", w: doc.width - 96 }, { label: "By", w: 96 }], rows);
+  doc.y -= 8;
+  para(doc, GOOD_NOTE, { size: 9.5, italic: true, after: 10 });
+  signatures(doc);
   const fileName = `${ws.rag} - ${o.company.slice(0, 40)} Support Audit - ${worker} - ${shortDate(o.date)}.pdf`;
-  return { pdf: finish(doc, fileName.replace(/\.pdf$/, "")), fileName };
+  return { pdf: finish(doc), fileName };
 }
 
 /* ---------- Resident file review ---------- */
@@ -705,7 +907,7 @@ export function residentPlanPdf(run: RunResult, ref: string, o: { company: strin
   doc.y -= 10;
   para(doc, o.signedOff ? `Signed off by ${o.signedOff.by} on ${fmtDate(o.signedOff.at)}.` : "Manager: ______________________   Signed: ______________   Date: ________", { size: 10 });
   if (r.ai) para(doc, "Scores and sections from the full read of the notes were written by Claude (AI) from redacted records. Check them against the originals before acting.", { size: 8, color: C.faint });
-  return finish(doc, residentFileName(r, o.company, o.date).replace(/\.pdf$/, ""));
+  return finish(doc);
 }
 
 export type { AiReview };

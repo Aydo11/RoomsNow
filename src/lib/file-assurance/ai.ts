@@ -24,7 +24,8 @@ export type AiReview = {
   documents: { doc: string; status: AiDocStatus; found: string }[];
   findings: { severity: "Critical" | "High" | "Medium"; text: string }[];
   /** verdict = what the notes show for that risk; link = whether the support matches it. */
-  riskReview: { area: string; score: string; verdict: string; link?: RiskLink }[];
+  /** now / target: where the file shows the resident on the 1–10 journey scale, and a realistic target by the 3-month review. */
+  riskReview: { area: string; score: string; verdict: string; link?: RiskLink; now?: number; target?: number }[];
   working: string[];
   actions: { action: string; owner: string; by: string }[];
   conversations: { with: string; why: string; questions: string[]; record: string }[];
@@ -59,7 +60,7 @@ Reply with JSON only, no other text:
  "findings": [{"severity": "Critical|High|Medium", "text": "one specific finding with the evidence"}],
  "scores": {"assessed": 0-4, "personCentred": 0-4, "delivered": 0-4, "outcomes": 0-4, "honest": 0-4},
  "autoRed": "empty, or the serious issue that makes this file RED whatever the score: no contact for weeks, notes made after the records were requested, notes pre-filled before the session, AI-written notes, or another person's records in the file",
- "riskReview": [{"area": "risk area as named on the risk assessment", "score": "its score, e.g. 7", "verdict": "what the notes actually show for this risk: sessions, dates, referrals, results (1-2 sentences)", "link": "Linked (support matches the risk and shows a result) | Partly (talked about, no result) | GAP (no support for that risk)"}],
+ "riskReview": [{"area": "risk area as named on the risk assessment", "score": "its score, e.g. 7", "verdict": "what the notes actually show for this risk: sessions, dates, referrals, results (1-2 sentences)", "link": "Linked (support matches the risk and shows a result) | Partly (talked about, no result) | GAP (no support for that risk)", "now": "1-10 on the journey scale, where the notes show the resident now", "target": "1-10, a realistic target by the 3-month review"}],
  "records": "1-3 sentences on how the records were made: created dates against session dates, batches typed in one sitting with dates and times, blank or pre-filled notes, signatures",
  "conclusion": "1-2 sentences: the overall judgement a council reviewer would reach, and the biggest gap",
  "working": ["specific things that are good, e.g. weekly in-person contact on topics relevant to the goals"],
@@ -69,6 +70,7 @@ Reply with JSON only, no other text:
 }
 Score each area 0-4 (whole numbers):
 ${AREAS.map((a) => `- ${a.key} (${a.label}): 0 = ${a.zero}; 2 = ${a.two}; 4 = ${a.four}.`).join("\n")}
+Journey scale (based on the Outcomes Star): 1-2 stuck, not accepting help; 3-4 accepting help; 5-6 believing things can change, taking part; 7-8 learning to do it themselves; 9-10 self-reliant.
 Score from the evidence only, and be strict: a council reviewer will be. List every risk on the risk assessment in riskReview, highest score first (up to 10).
 Your findings list replaces the rule findings in the report, so include every rule finding that matters (reworded with the specific dates, counts and quotes the records show) plus anything else you find. Order findings from most to least serious; give at most 12. Give 4-10 actions. Always include a conversation with the worker, and one with the resident by a different worker if anything is doubtful. Only flag problems the rule findings don't already cover.`;
 
@@ -98,6 +100,14 @@ export function aiPrompt(m: AiMaterial, worker = "the worker", ruleFindings: Fin
 const str = (v: unknown, max = 600) => (typeof v === "string" ? v.trim().slice(0, max) : "");
 const arr = <T>(v: unknown, max: number, map: (x: Record<string, unknown>) => T | null): T[] =>
   Array.isArray(v) ? v.slice(0, max).map((x) => (x && typeof x === "object" ? map(x as Record<string, unknown>) : typeof x === "string" ? map({ text: x }) : null)).filter((x): x is T => x !== null) : [];
+const step = (v: unknown) => {
+  const n = typeof v === "string" && v.trim() ? Number(v) : v;
+  return typeof n === "number" && Number.isFinite(n) ? Math.max(1, Math.min(10, Math.round(n))) : null;
+};
+const journey = (r: Record<string, unknown>) => {
+  const now = step(r.now), target = step(r.target);
+  return now && target ? { now, target: Math.max(now, target) } : {};
+};
 const LINKS: RiskLink[] = ["Linked", "Partly", "GAP"];
 const STATUSES: AiDocStatus[] = ["OK", "Issues", "Unreliable", "Missing", "N/A"];
 
@@ -113,7 +123,7 @@ export function parseAiReply(reply: string): { review: AiReview | null; findings
     headline: str(p.headline, 900),
     documents: arr(p.documents, 12, (d) => (str(d.doc) ? { doc: str(d.doc, 80), status: STATUSES.includes(d.status as AiDocStatus) ? (d.status as AiDocStatus) : "Issues", found: str(d.found, 700) } : null)),
     findings: arr(p.findings, 12, (f) => (str(f.text) ? { severity: (["Critical", "High", "Medium"].includes(String(f.severity)) ? f.severity : "Medium") as AiReview["findings"][number]["severity"], text: str(f.text, 900) } : null)),
-    riskReview: arr(p.riskReview, 12, (r) => (str(r.area) ? { area: str(r.area, 60), score: str(r.score, 80), verdict: str(r.verdict, 500), ...(LINKS.includes(r.link as RiskLink) && { link: r.link as RiskLink }) } : null)),
+    riskReview: arr(p.riskReview, 12, (r) => (str(r.area) ? { area: str(r.area, 60), score: str(r.score, 80), verdict: str(r.verdict, 500), ...(LINKS.includes(r.link as RiskLink) && { link: r.link as RiskLink }), ...journey(r) } : null)),
     working: arr(p.working, 8, (w) => str(w.text ?? w, 400) || null),
     actions: arr(p.actions, 12, (a) => (str(a.action) ? { action: str(a.action, 400), owner: str(a.owner, 60) || "Manager", by: str(a.by, 40) || "Within 5 days" } : null)),
     conversations: arr(p.conversations, 3, (c) => (str(c.with) ? { with: str(c.with, 80), why: str(c.why, 200), questions: arr(c.questions, 8, (q) => str(q.text ?? q, 300) || null), record: str(c.record, 200) } : null)),
