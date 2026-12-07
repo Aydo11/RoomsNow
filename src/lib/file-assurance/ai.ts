@@ -132,7 +132,7 @@ export async function askClaude(user: string, system: string, maxTokens: number)
       return null;
     }
     const data = (await res.json()) as { content?: { type: string; text?: string }[]; stop_reason?: string };
-    if (data.stop_reason === "max_tokens") console.error("[file-assurance] AI reply cut off at", maxTokens, "tokens");
+    if (data.stop_reason === "max_tokens") console.error("[file-assurance] AI reply cut off at", maxTokens, "tokens; block types:", (data.content ?? []).map((p) => p.type).join(","));
     return data.content?.filter((p) => p.type === "text").map((p) => p.text ?? "").join("") ?? null;
   } catch (err) {
     console.error("[file-assurance] AI reading failed:", err instanceof Error ? err.name : "unknown");

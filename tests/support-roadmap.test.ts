@@ -57,24 +57,24 @@ test("the name is put back for display, and the PDF reads back as the previous r
   assert.match(back, /No sharing of card or PIN/);
 });
 
-test("a 12-week roadmap is written in steps: the route, then three weeks per call, with a failed batch kept as outline", async () => {
+test("a 12-week roadmap is written in steps: the route, then one week per call, a failed week kept as outline", async () => {
   const calls: string[] = [];
   let failed = 0;
   const ask = async (user: string) => {
     calls.push(user);
     if (user.includes("plan the route only")) return JSON.stringify({ goals: [{ text: "Stop worrying about bills", source: "Support plan, 3" }], sessions: Array.from({ length: 12 }, (_, n) => ({ week: n + 1, title: `Step ${n + 1}`, outcome: `Outcome ${n + 1}` })) });
-    const [, from, to] = user.match(/weeks (\d+) to (\d+) only/)!.map(Number);
-    if (from === 10 && failed++ < 2) return "not json";
-    return JSON.stringify({ sessions: Array.from({ length: to - from + 1 }, (_, n) => ({ week: from + n, title: "renamed", main: ["Do it"], residentAction: `Act ${from + n}` })) });
+    const week = Number(user.match(/guide for week (\d+) ONLY/)![1]);
+    if (week === 10 && failed++ < 2) return "not json";
+    return JSON.stringify({ sessions: [{ week: 99, title: "renamed", main: ["Do it"], residentAction: `Act ${week}` }] });
   };
   const out = await writeRoadmap({ ...input, weeks: 12 }, ask);
   assert.ok(out);
   assert.equal(out.roadmap.sessions.length, 12);
-  assert.deepEqual(out.missing, [10, 11, 12]);
+  assert.deepEqual(out.missing, [10]);
   assert.equal(out.roadmap.sessions[0].title, "Step 1", "the route's titles are kept");
-  assert.equal(out.roadmap.sessions[0].residentAction, "Act 1");
+  assert.equal(out.roadmap.sessions[11].residentAction, "Act 12", "each guide lands on its own week");
   assert.equal(out.roadmap.sessions[9].residentAction, "");
-  assert.equal(calls.length, 1 + 4 + 1, "one route call, four batches, one retry for the failed batch");
+  assert.equal(calls.length, 1 + 12 + 1, "one route call, one per week, one retry for the failed week");
   assert.ok(calls.every((c) => !c.includes("Jordan")), "the name never reaches the AI");
 });
 
