@@ -60,12 +60,12 @@ test("the name is put back for display, and the PDF reads back as the previous r
 test("a 12-week roadmap is written in steps: the route, then one week per call, a failed week kept as outline", async () => {
   const calls: string[] = [];
   let failed = 0;
-  const ask = async (user: string) => {
+  const ask = async (user: string, system: string) => {
     calls.push(user);
-    if (user.includes("plan the route only")) return JSON.stringify({ goals: [{ text: "Stop worrying about bills", source: "Support plan, 3" }], sessions: Array.from({ length: 12 }, (_, n) => ({ week: n + 1, title: `Step ${n + 1}`, outcome: `Outcome ${n + 1}` })) });
-    const week = Number(user.match(/guide for week (\d+) ONLY/)![1]);
+    if (system.includes("plans the route only")) return JSON.stringify({ goals: [{ text: "Stop worrying about bills", source: "Support plan, 3" }], sessions: Array.from({ length: 12 }, (_, n) => ({ week: n + 1, title: `Step ${n + 1}`, outcome: `Outcome ${n + 1}` })) });
+    const week = Number(user.match(/guide for week (\d+) only/)![1]);
     if (week === 10 && failed++ < 2) return "not json";
-    return JSON.stringify({ sessions: [{ week: 99, title: "renamed", main: ["Do it"], residentAction: `Act ${week}` }] });
+    return JSON.stringify({ session: { week: 99, title: "renamed", main: ["Do it"], residentAction: `Act ${week}` } });
   };
   const out = await writeRoadmap({ ...input, weeks: 12 }, ask);
   assert.ok(out);

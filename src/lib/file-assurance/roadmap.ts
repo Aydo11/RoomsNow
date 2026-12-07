@@ -66,7 +66,7 @@ export type RoadmapInput = {
   weeks: number;
 };
 
-export const ROADMAP_SYSTEM = `You help a support worker at a UK supported accommodation provider plan practical support sessions for one resident, using the resident's own risk assessment and support plan. The resident is called ${RESIDENT}; their name and address have been removed.
+const RULES = `You help a support worker at a UK supported accommodation provider plan practical support sessions for one resident, using the resident's own risk assessment and support plan. The resident is called ${RESIDENT}; their name and address have been removed.
 
 Write for a support worker to use in conversation: plain English, short sentences, warm and respectful, strengths-based (start from what ${RESIDENT} can already do) and trauma-informed (offer choices, never pressure, explain why you're asking). Match any communication needs in the documents.
 
@@ -81,6 +81,12 @@ Rules:
 - Flag gaps (a goal with no matching control, or a risk with no support action), contradictions between documents (quote both) and documents past their review date.
 - If a previous roadmap is supplied, keep sessions already done out of the plan, keep unchanged upcoming sessions as they were (change ""), and mark sessions you add "New" or alter "Changed" with a one-line changeNote saying what changed and why.
 
+`;
+
+/** Step 1: the route only (short reply). */
+const OUTLINE_SYSTEM = `${RULES}
+This step plans the route only. The session guides are written separately, so keep this reply short.
+
 Reply with JSON only:
 {
  "goals": [{"text": "${RESIDENT}'s goal, in their own words where the plan quotes them", "source": "Support plan, section"}],
@@ -89,9 +95,17 @@ Reply with JSON only:
  "beforeYouGo": ["what to bring, what to read first, who to tell where you are"],
  "flags": [{"type": "Review required|Gap|Contradiction|Out of date|Safeguarding", "text": "what to check", "source": "document and section", "weeks": [1]}],
  "safeguarding": false,
- "sessions": [{
-  "week": 1, "title": "short title", "change": "", "changeNote": "",
-  "outcome": "the change for ${RESIDENT}", "outcomeSource": "Support plan, section",
+ "sessions": [{"week": 1, "title": "short title", "change": "", "changeNote": "", "outcome": "the change for ${RESIDENT}", "outcomeSource": "Support plan, section"}]
+}
+Each session has only those six fields.`;
+
+/** Step 2: one week's full guide. */
+const WEEK_SYSTEM = `${RULES}
+This step writes ONE week's session guide. Keep every item short and practical: one or two sentences.
+
+Reply with JSON only:
+{"session": {
+  "week": 1, "title": "short title", "outcome": "the change for ${RESIDENT}", "outcomeSource": "Support plan, section",
   "prepare": ["what to bring or prepare"], "checkFirst": ["what to read in the risk assessment first, with the section"], "advice": ["practical tips for this topic"],
   "start": "5 min check-in: what to cover", "main": ["3-5 small steps done together"], "minutes": "about 40 min", "finish": "5 min recap and next booking", "planB": "a lighter alternative",
   "opening": "natural opening question", "choice": "follow-up that gives a choice", "encourage": "what to say when it goes well", "avoid": ["words or phrases to avoid, and why"],
@@ -100,9 +114,8 @@ Reply with JSON only:
   "watchFor": [{"sign": "early warning sign from the risk assessment", "action": "what to do"}],
   "progressQuestion": "one question to ask for their feedback",
   "residentAction": "one small specific action with a day", "workerAction": "one action for the worker", "tell": "who else to tell and why, or empty"
- }]
-}
-Give 3 or 4 ifTheySay items per session, including what to do if ${RESIDENT} discloses something.`;
+}}
+Give 3 or 4 ifTheySay items, including what to do if ${RESIDENT} discloses something.`;
 
 const cap = (t: string, n: number) => (t.length > n ? `${t.slice(0, n)}\n[cut short]` : t);
 
@@ -144,9 +157,8 @@ const json = (reply: string): Record<string, unknown> | null => {
 };
 
 type Ask = (user: string, system: string, maxTokens: number) => Promise<string | null>;
-const OUTLINE_STEP = `\n\nTHIS STEP: plan the route only. Reply with the JSON described, but give each session ONLY "week", "title", "change", "changeNote", "outcome" and "outcomeSource". The full session guides are written next, one week at a time.`;
 const WEEK_STEP = (route: string, week: number) =>
-  `\n\nTHE AGREED ROUTE (keep each week's title and outcome):\n${route}\n\nTHIS STEP: write the full session guide for week ${week} ONLY. Leave out goals, flags and every other week. Keep each item short and practical. Reply with JSON only: {"sessions": [one session object as described, for week ${week}]}`;
+  `\n\nTHE AGREED ROUTE (keep each week's title and outcome):\n${route}\n\nWrite the session guide for week ${week} only.`;
 
 /**
  * Writes the roadmap in steps so long plans (up to 12 weeks) never outgrow one
@@ -156,7 +168,7 @@ const WEEK_STEP = (route: string, week: number) =>
  */
 export async function writeRoadmap(input: RoadmapInput, ask: Ask): Promise<{ roadmap: Roadmap; missing: number[] } | null> {
   const base = roadmapPrompt(input);
-  const outline = json((await ask(base + OUTLINE_STEP, ROADMAP_SYSTEM, 8000)) ?? "");
+  const outline = json((await ask(base, OUTLINE_SYSTEM, 16000)) ?? "");
   if (!outline || !Array.isArray(outline.sessions)) return null;
   const weeks = (outline.sessions as unknown[]).filter((x): x is Record<string, unknown> => Boolean(x && typeof x === "object")).slice(0, 12).map((w, n): Record<string, unknown> & { week: number } => ({ ...w, week: n + 1 }));
   if (!weeks.length) return null;
@@ -168,8 +180,8 @@ export async function writeRoadmap(input: RoadmapInput, ask: Ask): Promise<{ roa
     Array.from({ length: 12 }, async () => {
       for (let w = queue.shift(); w; w = queue.shift()) {
         for (let attempt = 0; attempt < 2; attempt++) {
-          const got = json((await ask(base + WEEK_STEP(route, w.week), ROADMAP_SYSTEM, 32000)) ?? "");
-          const one = got && Array.isArray(got.sessions) ? (got.sessions as unknown[]).find((x): x is Record<string, unknown> => Boolean(x && typeof x === "object")) : null;
+          const got = json((await ask(base + WEEK_STEP(route, w.week), WEEK_SYSTEM, 32000)) ?? "");
+          const one = got?.session && typeof got.session === "object" ? (got.session as Record<string, unknown>) : null;
           if (one) {
             written.push({ ...one, week: w.week });
             break;
