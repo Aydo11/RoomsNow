@@ -11,7 +11,7 @@ const residents: ResidentResult[] = [
     ],
     ai: { headline: "Six notes were written up in one sitting after the council's request.", documents: [{ doc: "Support notes", status: "Unreliable", found: "Six notes for September and October were created on 20–21 November." }, { doc: "Risk assessment (STAR)", status: "Issues", found: "Mental health scored 4 with no review since August." }, { doc: "Support plan", status: "OK", found: "Signed and in date." }],
       findings: [{ severity: "Critical", text: "Notes created after the request are presented without a late-entry label." }, { severity: "High", text: "No risk review after a recorded low-mood disclosure on 12 Oct." }],
-      riskReview: [{ area: "Mental health – low mood", score: "7", verdict: "Low mood recorded on 12 Oct. Mind signposted but no GP appointment or referral made.", link: "Partly" }, { area: "Money – rent arrears", score: "6", verdict: "Arrears mentioned in three notes. No budget written and no benefits check.", link: "GAP" }, { area: "Physical health", score: "4", verdict: "Registered with a GP on 19 Aug; surgery named in the note.", link: "Linked" }],
+      riskReview: [{ area: "Mental health – low mood", score: "7", verdict: "Low mood recorded on 12 Oct. Mind signposted but no GP appointment or referral made.", link: "Partly", now: 3, target: 6 }, { area: "Money – rent arrears", score: "6", verdict: "Arrears mentioned in three notes. No budget written and no benefits check.", link: "GAP", now: 2, target: 5 }, { area: "Physical health", score: "4", verdict: "Registered with a GP on 19 Aug; surgery named in the note.", link: "Linked", now: 6, target: 8 }],
       scores: { assessed: 2, personCentred: 2, delivered: 2, outcomes: 1, honest: 0 },
       autoRed: "Notes created after the council asked for them",
       records: "Six Sep–Oct notes were created on 20–21 Nov, five of them between 09:10 and 10:02 on 21 Nov, after the request. Nothing is signed.",
@@ -25,12 +25,12 @@ const residents: ResidentResult[] = [
     findings: [{ sev: "MEDIUM", code: "shared_login", title: "Notes entered under a shared login", detail: "3 of 31 notes were entered under the shared login \"office\", while Priya Shah is named as the worker." }] },
   { ref: "s4", initials: "G.H.", worker: "Priya Shah", movedIn: "11/01/2026", rating: "OK", notes: 40, working: ["Weekly face-to-face support", "Risk assessment reviewed on time"], docCheck: dc(), findings: [] },
 ];
-const run: RunResult = { residents, files: Array.from({ length: 12 }, (_, i) => ({ name: `sample-file-${i + 1}.pdf`, type: "pdf", size: 1000, sha256: "x", modifiedSource: "file", status: "CHECKED" as const })), context: { requestedBy: "Example City Council", requestDate: "20/11/2026", dueBy: "04/12/2026" } };
-const date = new Date("2026-11-25T10:00:00Z");
+const run: RunResult = { residents, files: Array.from({ length: 12 }, (_, i) => ({ name: `sample-file-${i + 1}.pdf`, type: "pdf", size: 1000, sha256: "x", modifiedSource: "file", status: "CHECKED" as const })), context: { requestedBy: "Example City Council", requestDate: "20/11/2026", dueBy: "27/12/2026" } };
+const date = new Date("2026-12-07T10:00:00Z");
 const company = "Sample Housing Ltd (example)";
 
 export const SAMPLE_PDFS: Record<string, () => Buffer> = {
   "file-audit-sample-summary.pdf": () => managerSummaryPdf(run, { company, date }),
   "file-audit-sample-resident-plan.pdf": () => residentPlanPdf(run, "s1", { company, date })!,
-  "file-audit-sample-worker-plan.pdf": () => workerPlanPdf(run, "Sam Taylor", { company, date, replyTo: "manager@example.co.uk", deadline: new Date("2026-12-01T17:00:00Z") }).pdf,
+  "file-audit-sample-worker-plan.pdf": () => workerPlanPdf(run, "Sam Taylor", { company, date, replyTo: "manager@example.co.uk", deadline: new Date("2026-12-11T17:00:00Z") }).pdf,
 };

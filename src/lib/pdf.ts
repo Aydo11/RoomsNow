@@ -88,8 +88,8 @@ export class PdfDoc {
   line(x1: number, y1: number, x2: number, y2: number, color: RGB, width = 0.8) {
     this.page.ops.push(`${col(color)} RG ${f(width)} w ${f(x1)} ${f(y1)} m ${f(x2)} ${f(y2)} l S`);
   }
-  text(s: string, x: number, y: number, size: number, color: RGB, bold = false) {
-    this.page.ops.push(`BT /${bold ? "F2" : "F1"} ${f(size)} Tf ${col(color)} rg ${f(x)} ${f(y)} Td (${encode(s, bold)}) Tj ET`);
+  text(s: string, x: number, y: number, size: number, color: RGB, bold = false, italic = false) {
+    this.page.ops.push(`BT /${bold ? "F2" : italic ? "F3" : "F1"} ${f(size)} Tf ${col(color)} rg ${f(x)} ${f(y)} Td (${encode(s, bold)}) Tj ET`);
   }
   link(x: number, y: number, w: number, h: number, url: string) {
     this.page.links.push({ rect: [x, y, x + w, y + h], url });
@@ -123,12 +123,13 @@ export class PdfDoc {
     add("PAGES");
     add("<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>");
     add("<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>");
+    add("<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Oblique /Encoding /WinAnsiEncoding >>");
     const kids: number[] = [];
     for (const p of this.pages) {
       const stream = p.ops.join("\n");
       const content = add(`<< /Length ${Buffer.byteLength(stream, "latin1")} >>\nstream\n${stream}\nendstream`);
       const annots = p.links.map((l) => add(`<< /Type /Annot /Subtype /Link /Rect [${l.rect.map(f).join(" ")}] /Border [0 0 0] /A << /S /URI /URI (${l.url.replace(/[\\()]/g, "")}) >> >>`));
-      kids.push(add(`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${A4.w} ${A4.h}] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents ${content} 0 R${annots.length ? ` /Annots [${annots.map((a) => `${a} 0 R`).join(" ")}]` : ""} >>`));
+      kids.push(add(`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${A4.w} ${A4.h}] /Resources << /Font << /F1 3 0 R /F2 4 0 R /F3 5 0 R >> >> /Contents ${content} 0 R${annots.length ? ` /Annots [${annots.map((a) => `${a} 0 R`).join(" ")}]` : ""} >>`));
     }
     objs[1] = `<< /Type /Pages /Kids [${kids.map((k) => `${k} 0 R`).join(" ")}] /Count ${kids.length} >>`;
     let out = "%PDF-1.4\n%\xe2\xe3\xcf\xd3\n";
