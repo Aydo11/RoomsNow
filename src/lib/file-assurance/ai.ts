@@ -19,7 +19,7 @@ import { AREAS, type Scores } from "./score";
 
 export type AiMaterial = { name: string; others: string[]; logs: SupportLog[]; star: StarEntry[]; docs: Doc[] };
 
-export type AiDocStatus = "OK" | "Issues" | "Unreliable" | "Missing" | "N/A";
+export type AiDocStatus = "OK" | "Issues" | "Unreliable" | "Missing" | "N/A" | "Copied" | "Not done" | "Unresolved" | "Gap";
 export type AiReview = {
   headline: string;
   documents: { doc: string; status: AiDocStatus; found: string }[];
@@ -41,6 +41,12 @@ export type AiReview = {
   read?: { notes: number; of: number };
   records?: string;
   conclusion?: string;
+  /** Who the resident is, in a few plain sentences (initials only). */
+  profile?: string;
+  /** Weak notes from this file, and the same note written outcome-first ([placeholders] for facts not in the records). */
+  rewrites?: { date: string; risk: string; before: string; after: string }[];
+  /** Serious points a manager must decide on (advice, supervision, whether the file is sent). */
+  decisions?: string[];
 };
 export type RiskLink = "Linked" | "Partly" | "GAP";
 
@@ -64,17 +70,20 @@ Write the review the way an experienced manager would for their own team: specif
 Reply with JSON only, no other text:
 {
  "headline": "2-4 sentences: the main concerns with numbers and dates, then what can and can't be relied on.",
- "documents": [{"doc": "e.g. Needs assessment / Licence / Risk assessment (STAR) / Support plan / Support notes / Contact log / Exit form", "status": "OK|Issues|Unreliable|Missing|N/A", "found": "1-3 sentences of what you found, with dates"}],
+ "profile": "2-4 plain sentences on who the resident is, from the records only: age, where they're from, health and diagnoses, what has happened to them, their goals and income. Initials only.",
+ "documents": [{"doc": "each document, and each specific record or fact that is a problem, e.g. 'Risk assessment 2 (10 Feb 2026)', '23 Nov 2026 note', 'Savings', 'Signatures', 'Latest contact'", "status": "OK|Issues|Unreliable|Missing|N/A|Copied|Not done|Unresolved|Gap", "found": "1-3 sentences of what it shows, with dates. Say where documents contradict each other (e.g. 'no savings' on the risk assessment, £16,000 in a note), where a review or assessment repeats an earlier one, dates in the future, and scores that change with no reason"}],
  "findings": [{"severity": "Critical|High|Medium", "text": "one specific finding with the evidence"}],
  "scores": {"assessed": 0-4, "personCentred": 0-4, "delivered": 0-4, "outcomes": 0-4, "honest": 0-4},
  "scoreReasons": {"assessed": "one sentence of evidence for that score, with dates or counts", "personCentred": "...", "delivered": "...", "outcomes": "...", "honest": "..."},
  "autoRed": "empty, or the serious issue that makes this file RED whatever the score: no contact for weeks, notes made after the records were requested, notes pre-filled before the session, AI-written notes, or another person's records in the file",
- "riskReview": [{"area": "risk area as named on the risk assessment", "score": "its score, e.g. 7", "verdict": "what the notes actually show for this risk: sessions, dates, referrals, results (1-2 sentences)", "link": "Linked (support matches the risk and shows a result) | Partly (talked about, no result) | GAP (no support for that risk)", "now": "1-10 on the journey scale, where the notes show the resident now", "target": "1-10, a realistic target by the 3-month review", "next": "the next outcome step for this risk, concrete and done with the resident, e.g. 'Pension Credit claim made together' or 'referral to the local drug and alcohol service made' (not 'discuss' or 'signpost')", "proof": "what to save in the file to prove it, e.g. 'claim reference' or 'referral confirmation'"}],
+ "riskReview": [{"area": "risk area as named on the risk assessment", "score": "its score; if it was scored more than once, every score oldest first, e.g. '8, 9, 8, 7'", "verdict": "what the notes actually show for this risk: sessions, dates, referrals, results (1-2 sentences)", "link": "Linked (support matches the risk and shows a result) | Partly (talked about, no result) | GAP (no support for that risk)", "now": "1-10 on the journey scale, where the notes show the resident now", "target": "1-10, a realistic target by the 3-month review", "next": "the next outcome step for this risk, concrete and done with the resident, e.g. 'Pension Credit claim made together' or 'referral to the local drug and alcohol service made' (not 'discuss' or 'signpost')", "proof": "what to save in the file to prove it, e.g. 'claim reference' or 'referral confirmation'"}],
  "quarters": [{"quarter": "Q1, Q2, ... as listed under 'Quarters of this stay'", "summary": "2-3 sentences: how often they were seen, what the support worked on, and how the records were made that quarter, with counts and dates", "results": "what changed for the resident that quarter, with the proof on file, or 'none recorded'", "reached": "how many of that quarter's notes record an output (e.g. a referral or claim made, with proof) or an outcome (a change for the resident), as a number", "rag": "RED | AMBER | GREEN for that quarter"}],
  "records": "1-3 sentences on how the records were made: created dates against session dates, batches typed in one sitting with dates and times, blank or pre-filled notes, signatures",
  "conclusion": "1-2 sentences: the overall judgement a council reviewer would reach, and the biggest gap",
  "working": ["specific things that are good, e.g. weekly in-person contact on topics relevant to the goals"],
- "actions": [{"action": "specific action", "owner": "Manager | the worker's name | Allocated worker | a different worker", "by": "Today | Within 3 days | Within 5 days | On request"}],
+ "actions": [{"action": "specific action, with who to contact and what proof to save", "owner": "Manager | the worker's name | Allocated worker | a different worker", "by": "Today | Within 3 days | Within 5 days | On request"}],
+ "decisions": ["serious points a manager must decide on that the worker can't fix: e.g. benefits or legal advice, overpayments, safeguarding, supervision of the worker, checking the worker's other files, whether this file is sent as it is"],
+ "rewrites": [{"date": "date of a weak note in this file", "risk": "the risk it should have worked on, with its score", "before": "a short quote from that note (under 50 words)", "after": "the same session written outcome-first: need and score, what was done, the output with proof, what changed in the resident's words, next step and date. Use [square brackets] for every fact the records don't give; never invent one"}],
  "conversations": [{"with": "e.g. the worker's name – fact-finding (recorded)", "why": "one line", "questions": ["specific questions"], "record": "what to keep on file"}],
  "flags": [{"code": "one of: ai_vague_notes, ai_no_outcomes, ai_copy_paste, ai_risk_not_in_star, ai_missed_disclosure, ai_risk_score, ai_records_conflict", "why": "one sentence"}]
 }
@@ -83,7 +92,7 @@ ${AREAS.map((a) => `- ${a.key} (${a.label}): 0 = ${a.zero}; 2 = ${a.two}; 4 = ${
 Journey scale (based on the Outcomes Star): 1-2 stuck, not accepting help; 3-4 accepting help; 5-6 believing things can change, taking part; 7-8 learning to do it themselves; 9-10 self-reliant.
 Review every quarter listed under 'Quarters of this stay', reading all the notes in it: this is the 3-monthly breakdown of the support from the start of the stay.
 Score from the evidence only, and be strict: a council reviewer will be. List every risk on the risk assessment in riskReview, highest score first (up to 10).
-Your findings list replaces the rule findings in the report, so include every rule finding that matters (reworded with the specific dates, counts and quotes the records show) plus anything else you find. Order findings from most to least serious; give at most 12. Give 4-10 actions. Always include a conversation with the worker, and one with the resident by a different worker if anything is doubtful. Only flag problems the rule findings don't already cover.`;
+Your findings list replaces the rule findings in the report, so include every rule finding that matters (reworded with the specific dates, counts and quotes the records show) plus anything else you find. Order findings from most to least serious; give at most 12. Give 4-10 actions. Give 1-2 rewrites, picking the weakest notes on the highest risks, and up to 5 decisions (none if nothing needs a manager). Always include a conversation with the worker, and one with the resident by a different worker if anything is doubtful. Only flag problems the rule findings don't already cover.`;
 
 const day = (d: Date | null) => (d ? ukDate(d) : "no date");
 const time = (d: Date | null) => (d && (d.getUTCHours() || d.getUTCMinutes()) ? ` ${String(d.getUTCHours()).padStart(2, "0")}:${String(d.getUTCMinutes()).padStart(2, "0")}` : "");
@@ -132,7 +141,7 @@ const journey = (r: Record<string, unknown>) => {
   return now && target ? { now, target: Math.max(now, target) } : {};
 };
 const LINKS: RiskLink[] = ["Linked", "Partly", "GAP"];
-const STATUSES: AiDocStatus[] = ["OK", "Issues", "Unreliable", "Missing", "N/A"];
+const STATUSES: AiDocStatus[] = ["OK", "Issues", "Unreliable", "Missing", "N/A", "Copied", "Not done", "Unresolved", "Gap"];
 
 /** Turns Claude's reply into a review and "AI suggests" findings. Malformed replies give null. */
 export function parseAiReply(reply: string): { review: AiReview | null; findings: Finding[] } {
@@ -144,7 +153,7 @@ export function parseAiReply(reply: string): { review: AiReview | null; findings
   }
   const review: AiReview = {
     headline: str(p.headline, 900),
-    documents: arr(p.documents, 12, (d) => (str(d.doc) ? { doc: str(d.doc, 80), status: STATUSES.includes(d.status as AiDocStatus) ? (d.status as AiDocStatus) : "Issues", found: str(d.found, 700) } : null)),
+    documents: arr(p.documents, 16, (d) => (str(d.doc) ? { doc: str(d.doc, 80), status: STATUSES.includes(d.status as AiDocStatus) ? (d.status as AiDocStatus) : "Issues", found: str(d.found, 700) } : null)),
     findings: arr(p.findings, 12, (f) => (str(f.text) ? { severity: (["Critical", "High", "Medium"].includes(String(f.severity)) ? f.severity : "Medium") as AiReview["findings"][number]["severity"], text: str(f.text, 900) } : null)),
     riskReview: arr(p.riskReview, 12, (r) => (str(r.area) ? { area: str(r.area, 60), score: str(r.score, 80), verdict: str(r.verdict, 500), ...(LINKS.includes(r.link as RiskLink) && { link: r.link as RiskLink }), ...journey(r), ...(str(r.next) && { next: str(r.next, 200) }), ...(str(r.proof) && { proof: str(r.proof, 120) }) } : null)),
     working: arr(p.working, 8, (w) => str(w.text ?? w, 400) || null),
@@ -154,7 +163,11 @@ export function parseAiReply(reply: string): { review: AiReview | null; findings
   const sc = p.scores && typeof p.scores === "object" ? (p.scores as Record<string, unknown>) : null;
   const scores = Object.fromEntries(AREAS.flatMap((a) => (typeof sc?.[a.key] === "number" ? [[a.key, Math.max(0, Math.min(4, Math.round(sc[a.key] as number)))]] : [])));
   if (Object.keys(scores).length === AREAS.length) review.scores = scores;
-  for (const k of ["autoRed", "records", "conclusion"] as const) if (str(p[k])) review[k] = str(p[k], 600);
+  for (const k of ["autoRed", "records", "conclusion", "profile"] as const) if (str(p[k])) review[k] = str(p[k], k === "profile" ? 900 : 600);
+  const rewrites = arr(p.rewrites, 2, (x) => (str(x.before) && str(x.after) ? { date: str(x.date, 30), risk: str(x.risk, 80), before: str(x.before, 500), after: str(x.after, 900) } : null));
+  if (rewrites.length) review.rewrites = rewrites;
+  const decisions = arr(p.decisions, 5, (d) => str(d.text ?? d, 400) || null);
+  if (decisions.length) review.decisions = decisions;
   const sr = p.scoreReasons && typeof p.scoreReasons === "object" ? (p.scoreReasons as Record<string, unknown>) : null;
   const reasons = Object.fromEntries(AREAS.flatMap((a) => (str(sr?.[a.key]) ? [[a.key, str(sr![a.key], 300)]] : [])));
   if (Object.keys(reasons).length) review.scoreReasons = reasons;
@@ -215,7 +228,7 @@ export async function aiReview(material: Map<string, AiMaterial>, residents: Res
     Array.from({ length: 5 }, async () => {
       for (let next = queue.shift(); next; next = queue.shift()) {
         const r = residents.find((x) => x.ref === next![0]);
-        const reply = depth === "MILD" ? await askClaude(aiPrompt(next[1], r?.worker, r?.findings, MILD_CHARS) + MILD_NOTE, AI_SYSTEM, 8000) : await askClaude(aiPrompt(next[1], r?.worker, r?.findings, INTENSE_CHARS), AI_SYSTEM, 16000);
+        const reply = depth === "MILD" ? await askClaude(aiPrompt(next[1], r?.worker, r?.findings, MILD_CHARS) + MILD_NOTE, AI_SYSTEM, 8000) : await askClaude(aiPrompt(next[1], r?.worker, r?.findings, INTENSE_CHARS), AI_SYSTEM, 20000);
         if (reply) {
           const got = parseAiReply(reply);
           const { kept, total } = fitNotes(next[1], depth === "MILD" ? MILD_CHARS : INTENSE_CHARS);

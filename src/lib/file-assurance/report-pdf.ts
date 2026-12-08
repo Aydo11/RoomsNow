@@ -23,7 +23,7 @@ import { AREAS, areaOf, RAG_RULE, scoreOf, workerScore, RAG_ORDER, type Rag, typ
 type RGB = [number, number, number];
 const RED = hex("#B42318"), AMBER = hex("#B54708"), BLUE = hex("#1666AA"), GREEN = hex("#2E9E6B"), GREY = hex("#667085");
 const SEV: Record<string, RGB> = { CRITICAL: RED, Critical: RED, HIGH: AMBER, High: AMBER, MEDIUM: BLUE, Medium: BLUE };
-const STATUS_COLOUR: Record<string, RGB> = { OK: GREEN, Issues: AMBER, Unreliable: RED, Missing: RED, "N/A": GREY };
+const STATUS_COLOUR: Record<string, RGB> = { OK: GREEN, Issues: AMBER, Unreliable: RED, Missing: RED, "N/A": GREY, Copied: RED, "Not done": RED, Unresolved: RED, Gap: RED };
 const SEV_LABEL: Record<string, string> = { CRITICAL: "Critical", HIGH: "High", MEDIUM: "Medium", NOTE: "Note" };
 const RAG_COLOUR: Record<Rag, RGB> = { RED, AMBER, GREEN };
 const RAG_TINT: Record<Rag, RGB> = { RED: hex("#FBE0DD"), AMBER: hex("#FDF0D5"), GREEN: hex("#DCF2E6") };
@@ -69,6 +69,22 @@ const EVERY_WEEK = [
   "If a session doesn't happen, write a missed-contact note that day saying why and what you'll do next.",
 ];
 
+const USEFUL_NUMBERS = [
+  "**Samaritans** (free, 24 hours): 116 123",
+  "**NHS 111, option 2**: mental health crisis · **Emergency**: 999",
+  "**NHS Talking Therapies**: the resident can self-refer online or through their GP",
+  "**Citizens Advice**: benefits, debt and savings advice (0800 144 8848 in England)",
+  "**Shelter** housing advice: 0808 800 4444 · **National Domestic Abuse Helpline** (24 hours): 0808 2000 247 · **FRANK** (drugs): 0300 123 6600",
+];
+const ADVICE: [string, string][] = [
+  ["Safety first: ask about suicide directly", "Asking someone whether they have thought about ending their life does not put the idea in their head; it shows you take them seriously. Ask in private, in plain words, write down the answer in their words and tell your manager the same day."],
+  ["Stop, then correct, never rewrite", "Old notes stay exactly as they are. If something in them is wrong, add a separate LATE ENTRY underneath: today's date, your name, what is wrong and why. Never re-upload a file over the old one: that wipes the version history the council may ask to see."],
+  ["Never copy a note", "If you cover the same topic again, the note must say what was different this time: what they tried since last week, what worked, what didn't, what they said. A copied note counts as no note."],
+  ["Work with how the resident takes in information", "Use plain words, short written steps they keep, and ask them to tell you back what they will do. A long video and a long talk are not support on their own."],
+  ["Every claim needs a receipt", "If a note says 'checked the claim', 'booked the GP' or 'applied for housing', the proof goes in the file the same day: a screenshot, email, letter or reference number. A note without proof counts as talk only."],
+];
+const NOTE_TEMPLATE = ["Resident", "Date and duration", "1. Need: which risk or goal (and its score)?", "2. What we did (activity, who was there, in person or by phone)", "3. What came out of it (referral, application, budget or appointment, with the reference number)", "4. What changed for the resident (in their words, and a number if possible)", "Proof saved in the file? (what and where, or why not)", "Journey score 1–10 (last time / today, agreed with the resident)", "Safety or safeguarding concern? (no / yes: told the manager on ___ at ___)", "5. Next step and date", "Resident's comment (their own words, never pre-written)", "Signed: resident and worker"];
+const COPY_MATTERS = "When two notes months apart are the same, the council can't tell whether either session happened as written. It puts the whole file in doubt, including the good notes.";
 const GOOD_NOTE = "A good note says what you did, who was involved, what changed for the resident and what happens next. It links to a risk or goal, is written on the day, and is signed.";
 
 export const MANAGER_NOTE_TEMPLATE = [
@@ -318,9 +334,14 @@ const ACTIONS: Record<string, string> = {
   ai_risk_not_in_star: "Add the risk to the STAR and plan how it will be managed.",
   ai_missed_disclosure: "Follow up the disclosure now and record what was done.",
   ai_risk_score: "Review the score with the resident and record the reason for it.",
+  copied_notes: "Explain in writing what really happened in each copied session. Don't change the old notes; add a LATE ENTRY under each. From today, write every note new, on the day.",
+  copied_document: "Redo the assessment or plan with the resident, with today's date, and get it signed by you both. Keep the old one as it is.",
+  future_date: "Check the future date against the diary and correct it with a dated note; don't overwrite the document.",
+  ra_stale: "Redo the risk assessment with the resident (not a copy), score every risk and sign it together.",
+  score_jump: "Record why the score changed, in a dated note or review agreed with the resident.",
 };
 export const actionFor = (code: string) => ACTIONS[code] ?? "Review this finding and record what was done.";
-const MANAGER_CODES = /^(created_before_session|backdated_after_request|star_after_request|edited_after_request|other_resident|ai_link|credentials|bulk_same_day|many_logins|ai_records_conflict)$/;
+const MANAGER_CODES = /^(copied_document|created_before_session|backdated_after_request|star_after_request|edited_after_request|other_resident|ai_link|credentials|bulk_same_day|many_logins|ai_records_conflict)$/;
 
 type Row = { severity: string; text: string };
 function findingRows(r: ResidentResult): Row[] {
@@ -355,9 +376,9 @@ function actions(r: ResidentResult): Action[] {
 }
 
 const DOC_CODES: Record<string, RegExp> = {
-  SESSION_NOTE: /^(created_before_session|backdated_after_request|late_notes|bulk_same_day|no_in_person|repeated_note|short_notes|shared_login|unassigned|claim_gap|ai_link|other_resident|disclosure_no_action|many_logins)$/,
-  RISK_ASSESSMENT: /^(star_\w+|review_early)$/,
-  SUPPORT_PLAN: /^(unsigned)$/,
+  SESSION_NOTE: /^(copied_notes|created_before_session|backdated_after_request|late_notes|bulk_same_day|no_in_person|repeated_note|short_notes|shared_login|unassigned|claim_gap|ai_link|other_resident|disclosure_no_action|many_logins)$/,
+  RISK_ASSESSMENT: /^(star_\w+|review_early|copied_document|ra_stale|score_jump|future_date)$/,
+  SUPPORT_PLAN: /^(unsigned|copied_document|future_date)$/,
   NEEDS_ASSESSMENT: /^(no_phone|no_primary_need)$/,
   LICENCE: /^(licence_dates|unsigned)$/,
 };
@@ -484,7 +505,8 @@ const STEP_LIBRARY: [RegExp, string, string][] = [
 
 type Outcome = { area: string; score: string; verdict: string; link: RiskLink; now: number; target: number; next: string; proof: string; by: string };
 const LINK_ORDER: Record<RiskLink, number> = { GAP: 0, Partly: 1, Linked: 2 };
-const riskNum = (s: string) => parseInt(s, 10) || 0;
+/** The current score: the last of a history like "8, 9, 8, 7", else the first number. */
+const riskNum = (s: string) => Number(s.match(/^\s*\d+(?:\s*[,→]\s*\d+)*/)?.[0].match(/\d+/g)?.pop() ?? 0);
 /** Each risk as an outcome to reach: where they are, the target, the next concrete step, the proof and a date. Gaps and the highest scores first. */
 export function outcomeSteps(r: ResidentResult): Outcome[] {
   return (r.ai?.riskReview ?? []).map((x) => {
@@ -623,7 +645,7 @@ function noteBox(doc: PdfDoc, text: string, after?: () => void) {
 }
 
 /** How the records were made: Claude's read, or the rule checks about timing and signing. */
-const RECORD_CODES = /^(backdated_after_request|created_before_session|late_notes|bulk_same_day|ai_link|other_resident|shared_login|unsigned|dates_out_of_order|worker_not_named|repeated_note|ai_copy_paste)$/;
+const RECORD_CODES = /^(copied_notes|copied_document|future_date|backdated_after_request|created_before_session|late_notes|bulk_same_day|ai_link|other_resident|shared_login|unsigned|dates_out_of_order|worker_not_named|repeated_note|ai_copy_paste)$/;
 function records(r: ResidentResult) {
   if (r.ai?.records) return r.ai.records;
   const hits = r.findings.filter((f) => RECORD_CODES.test(f.code)).slice(0, 3);
@@ -644,6 +666,7 @@ function residentBlock(doc: PdfDoc, r: ResidentResult, o: { date: Date; actionsT
   doc.y -= 24;
   scoreCard(doc, s);
   if (s.autoRed) para(doc, `Automatic RED: ${s.autoRed}`, { size: 9.5, bold: true, color: RED, after: 2 });
+  if (r.ai?.profile) para(doc, `**Who ${r.initials} is:** ${r.ai.profile}`, { size: 9.5, after: 4 });
   if (s.estimated) para(doc, "Scores estimated from the automatic checks. An AI read (Mild or Intense audit) scores every area from the notes themselves.", { size: 8, color: C.faint });
   part(doc, "Part 1 · Audit of the support work", "What the file shows, with the evidence");
   scoreEvidence(doc, r, s);
@@ -659,16 +682,18 @@ function residentBlock(doc: PdfDoc, r: ResidentResult, o: { date: Date; actionsT
       return [`${x.area}${x.score ? ` (${x.score})` : ""}`, x.verdict, { text: link, bold: true, colour: LINK_STYLE[link][0], fill: LINK_STYLE[link][1] }];
     }));
   }
-  heading(doc, "Document check");
-  table(doc, [{ label: "Document", w: 120 }, { label: "Status", w: 70 }, { label: "What we found", w: doc.width - 190 }], documents(r).map((d) => [{ text: d.doc, bold: true }, { text: d.status, colour: STATUS_COLOUR[d.status] ?? C.ink, bold: true }, d.found]), 8.5);
+  heading(doc, "What we checked, and what we found");
+  table(doc, [{ label: "Record", w: 120 }, { label: "Verdict", w: 70 }, { label: "What it shows", w: doc.width - 190 }], documents(r).map((d) => [{ text: d.doc, bold: true }, { text: d.status, colour: STATUS_COLOUR[d.status] ?? C.ink, bold: true }, d.found]), 8.5);
   heading(doc, "What we found");
   findingsTable(doc, findingRows(r));
   doc.y -= 2;
   para(doc, `Records: ${records(r)}`, { size: 9.5, after: 2 });
+  if (r.findings.some((f) => f.code === "copied_notes" || f.code === "copied_document") || r.ai?.documents.some((d) => d.status === "Copied")) noteBox(doc, `**Why copying matters so much:** ${COPY_MATTERS}`);
   callout(doc, "Conclusion", conclusion(r), RAG_COLOUR[s.rag]);
 
   part(doc, `Part 2 · Action plan for ${r.initials}`, "What must change for the resident, and what must be fixed in the file");
   outcomesPlan(doc, r, o.date);
+  beforeAfter(doc, r);
 
   // The worker pack lists every action once, in date order, at the end.
   if (o.worker) return s;
@@ -678,6 +703,15 @@ function residentBlock(doc: PdfDoc, r: ResidentResult, o: { date: Date; actionsT
   if (!list.length) para(doc, "No actions. Keep to the weekly routine.", { size: 9.5, color: C.soft });
   else table(doc, [{ label: "Action", w: doc.width - 200 }, { label: "Who", w: 90 }, { label: "By", w: 110 }], list.map((a) => [a.action, a.owner, byWhen(a.by, o.date)]));
   return s;
+}
+
+/** Weak notes from this file next to the same session written outcome-first. */
+function beforeAfter(doc: PdfDoc, r: ResidentResult) {
+  for (const x of r.ai?.rewrites ?? []) {
+    heading(doc, `Before and after: a note for ${r.initials}${x.risk ? ` (${x.risk}${x.date ? `, ${x.date}` : ""})` : x.date ? ` (${x.date})` : ""}`);
+    table(doc, [{ label: "What the council sees now (not enough)", w: doc.width * 0.42 }, { label: "What they need (outcome-based)", w: doc.width * 0.58 }], [[{ text: x.before, colour: C.soft }, x.after]], 8.5);
+  }
+  if (r.ai?.rewrites?.length) para(doc, "The details in [square brackets] are placeholders. Write only what really happened.", { size: 8, italic: true, color: C.soft });
 }
 
 /* ---------- The support work, in depth ---------- */
@@ -805,6 +839,8 @@ export function managerSummaryPdf(run: RunResult, o: { company: string; date: Da
     if (codes.has("credentials")) first.push(`Remove the login details from ${x.initials}'s file, change the password and log a data breach.`);
   }
   box(doc, "Do these first (this week)", first.length ? first.slice(0, 10) : ["No file needs holding back. Work through each worker's actions below."]);
+  const decide = r.flatMap((x) => (x.ai?.decisions ?? []).map((d) => `**${x.initials} (${x.worker}):** ${d}`));
+  if (decide.length) box(doc, "For management: serious points to decide on", decide.slice(0, 12));
   box(doc, `What ${who(run) === "The council" ? "the council" : who(run)} checks`, COUNCIL_CHECKS);
   box(doc, "Rules – read before you touch any record", RECORD_RULES);
   outcomeBased(doc, who(run), r);
@@ -963,6 +999,14 @@ export function workerPlanPdf(run: RunResult, worker: string, o: { company: stri
   const worst = [...mine].sort((a, b) => scoreOf(a).total - scoreOf(b).total)[0];
   if (worst) para(doc, (worst.ai?.headline || mainIssue(worst)).replace(/^/, mine.length > 1 ? `**${worst.initials}:** ` : ""), { size: 9.5, after: 4 });
   for (const m of mine) para(doc, `**${m.initials}** – ${scoreOf(m).total}/20 ${scoreOf(m).rag}`, { size: 9, color: C.soft, after: 0 });
+  const well = mine.flatMap((r) => (r.ai?.working.length ? r.ai.working : r.working).map((w) => `${mine.length > 1 ? `**${r.initials}:** ` : ""}${w}`));
+  if (well.length) box(doc, "What you're doing well", well.slice(0, 5));
+  const top = mine.flatMap((r) => outcomeSteps(r).filter((x) => x.link !== "Linked").map((x) => ({ x, r }))).sort((a, b) => dueDays(a.x.by) - dueDays(b.x.by) || riskNum(b.x.score) - riskNum(a.x.score)).slice(0, 2)
+    .map(({ x, r }) => `**${byWhen(x.by, o.date)}:** ${mine.length > 1 ? `${r.initials} – ` : ""}${x.next.replace(/\.$/, "")}.`);
+  if (mine.some((r) => r.findings.some((f) => f.code === "copied_notes"))) top.push("**From now on:** never copy a note. Write each note new, on the day, about what happened, and get it signed.");
+  else { const fix = mine.flatMap((r) => actions(r).filter((a) => !/manager|another|different|other worker/i.test(a.owner)))[0]; if (fix) top.push(`**${byWhen(fix.by, o.date)}:** ${fix.action}`); }
+  if (top.length) box(doc, `Your top ${top.length} priorit${top.length === 1 ? "y" : "ies"}`, top.slice(0, 3).map((t, i) => `${i + 1}. ${t}`));
+  noteBox(doc, "**How to use this pack:** start with the priorities above, then work through the actions in date order at the end. Tick and initial each action when it's done, and send the proof to your manager. If you're stuck or a date can't be met, tell your manager before the date, not after. Do not open, edit or re-upload any old record.");
 
   heading(doc, `Your timeline to the ${councilDue ? `${req} ` : ""}deadline`);
   timeline(doc, plan);
@@ -996,6 +1040,14 @@ export function workerPlanPdf(run: RunResult, worker: string, o: { company: stri
   table(doc, [{ label: "Action", w: doc.width - 96 }, { label: "By", w: 96 }], rows);
   doc.y -= 8;
   para(doc, GOOD_NOTE, { size: 9.5, italic: true, after: 10 });
+  box(doc, "Useful numbers", USEFUL_NUMBERS);
+  heading(doc, "Advice: how to put this right");
+  for (const [h, t] of ADVICE) { para(doc, h, { size: 9.5, bold: true, color: C.navy, after: 1 }); para(doc, t, { size: 9, after: 5 }); }
+  const copied = mine.flatMap((r) => r.findings.filter((f) => f.code === "copied_notes" || f.code === "late_notes" || f.code === "backdated_after_request"))[0];
+  noteBox(doc, `**How to write a LATE ENTRY:** "LATE ENTRY – written [today's date] by ${worker}. Relates to the note dated [date]. ${copied?.code === "copied_notes" ? "That note repeats the text of an earlier note." : "This note was written after the session."} What actually happened was: [what really happened]. The original note is left unchanged." The date at the top is the day you write it.`);
+  heading(doc, "Session note template (copy for every session)");
+  table(doc, [{ label: "Field", w: doc.width * 0.45 }, { label: "Write here", w: doc.width * 0.55 }], NOTE_TEMPLATE.map((t) => [{ text: t, bold: /^\d\./.test(t) }, "\n\n"]), 8.5);
+  para(doc, "Write it on the same day. Anything added later is headed LATE ENTRY with the date you write it, your name and the reason.", { size: 8, italic: true, color: C.soft });
   signatures(doc);
   const fileName = `${ws.rag} - ${o.company.slice(0, 40)} Support Audit - ${worker} - ${shortDate(o.date)}.pdf`;
   return { pdf: finish(doc), fileName };
@@ -1009,6 +1061,7 @@ export function residentPlanPdf(run: RunResult, ref: string, o: { company: strin
   const doc = newDoc(o.company, r.initials, "MANAGEMENT");
   title(doc, `Support Audit: ${r.initials}`, ctxLine(run, o.date));
   residentBlock(doc, r, { date: o.date, actionsTitle: "Action plan" });
+  if (r.ai?.decisions?.length) box(doc, "For management: serious points to decide on", r.ai.decisions);
 
   section(doc, "What is working");
   const working = r.ai?.working.length ? r.ai.working : r.working;

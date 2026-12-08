@@ -3,7 +3,7 @@ import test from "node:test";
 import { deflateRawSync } from "node:zlib";
 import { extract, decodeText, docxText, xlsxSheets, pdfText } from "../src/lib/file-assurance/extract";
 import { classify, parseDate, readDoc, readTable, residentFromFileName, formFields } from "../src/lib/file-assurance/records";
-import { checkResident, rate, DEFAULT_THRESHOLDS, type Finding } from "../src/lib/file-assurance/checks";
+import { checkResident, copiedRecords, rate, DEFAULT_THRESHOLDS, type Finding } from "../src/lib/file-assurance/checks";
 import { redact, hasCredentials } from "../src/lib/file-assurance/redact";
 import { runAudit, compareRuns } from "../src/lib/file-assurance/run";
 import { PdfDoc, hex } from "../src/lib/pdf";
@@ -527,4 +527,37 @@ test("quarters of the stay run from the first session, and long files keep the n
   const logs = Array.from({ length: 500 }, () => log("2026-03-01"));
   assert.deepEqual(fitNotes({ name: "A", others: [], logs, star: [], docs: [] }, 300_000), { kept: 360, total: 500 });
   assert.deepEqual(fitNotes({ name: "A", others: [], logs: logs.slice(0, 100), star: [], docs: [] }, 300_000), { kept: 100, total: 100 });
+});
+
+test("copied notes and documents are found word for word, and make the file RED", () => {
+  const body = "We watched a video on ten ways to improve your mental health and talked about going for short daily walks, eating regular meals, keeping a sleep routine and contacting Mind if things get harder before our next session together next week";
+  const at = (d: string) => new Date(`${d}T10:00:00Z`);
+  const note = (d: string, details: string) => ({ sessionAt: at(d), createdAt: at(d), type: "Support", mode: "Face to Face", createdBy: "", assignedTo: null, details, file: "notes.docx" });
+  const logs = [note("2026-03-02", body), note("2026-05-04", "Completely different session about his bank statement and a council tax letter, we phoned the council together and agreed a payment plan of ten pounds a month starting in June with reference number saved"), note("2026-11-23", body)];
+  const ra = "Risk assessment. ".concat(Array.from({ length: 90 }, (_, i) => `risk${i} scored ${i % 9}`).join(" "));
+  const docs = [{ type: "RISK_ASSESSMENT" as const, text: ra, fields: {}, file: "RA 2025.docx", worker: null, date: at("2025-02-10") }, { type: "RISK_ASSESSMENT" as const, text: ra, fields: {}, file: "RA 2026.docx", worker: null, date: at("2026-02-10") }];
+  const copies = copiedRecords(logs, docs);
+  assert.deepEqual(copies.map((c) => [c.kind, c.copy, c.of]), [["note", "23/11/2026 note", "02/03/2026 note"], ["document", "RA 2026.docx", "RA 2025.docx"]]);
+  const f = checkResident({ name: "Kurt Test", logs, star: [], docs, others: [] }, { now: at("2026-12-08"), fileModified: {} });
+  assert.ok(f.some((x) => x.code === "copied_notes" && /word for word/.test(x.detail)));
+  assert.ok(f.some((x) => x.code === "copied_document"));
+  assert.equal(rate(f), "MAJOR");
+});
+
+test("dates in the future are flagged, review dates are not", () => {
+  const at = (d: string) => new Date(`${d}T10:00:00Z`);
+  const doc = (text: string) => ({ type: "SUPPORT_PLAN" as const, text, fields: {}, file: "plan.docx", worker: null, date: null });
+  const ctx = { now: at("2026-12-08"), fileModified: {} };
+  const flagged = (text: string) => checkResident({ name: "A B", logs: [], star: [], docs: [doc(text)], others: [] }, ctx).some((x) => x.code === "future_date");
+  assert.equal(flagged("Goals chosen with the resident on 17/02/2027."), true);
+  assert.equal(flagged("Next review date: 17/02/2027."), false);
+  assert.equal(flagged("Goals chosen on 17/02/2026."), false);
+});
+
+test("AI reply keeps the profile, before/after rewrites, decisions and new verdicts", () => {
+  const { review } = parseAiReply(JSON.stringify({ headline: "h", profile: "K.H. is 34.", documents: [{ doc: "23 Nov 2026 note", status: "Copied", found: "Same as 2 Mar." }], rewrites: [{ date: "2 Nov", risk: "Mental health (6)", before: "We watched a video.", after: "Risk: mental health (6). [his words]" }, { before: "" , after: "x" }], decisions: ["Get welfare-rights advice on his savings."] }));
+  assert.equal(review?.profile, "K.H. is 34.");
+  assert.equal(review?.documents[0].status, "Copied");
+  assert.equal(review?.rewrites?.length, 1);
+  assert.deepEqual(review?.decisions, ["Get welfare-rights advice on his savings."]);
 });
