@@ -43,10 +43,10 @@ const TABS = [
   },
   {
     value: "VISIBILITY",
-    label: "Get more messages",
-    subject: "Get more messages from your RoomsNow adverts",
-    body: "Most messages on RoomsNow go to the adverts people see first. If your rooms sit further down the search results, referrers and people looking for a room may never reach them.\n\nThere are a few simple ways to move your adverts up and make it easier to get in touch. Below is what each one does, what it costs, and what our own numbers show.",
-    ctaLabel: "Boost an advert",
+    label: "Fill your rooms",
+    subject: "FILL YOUR ROOMS: get your adverts seen first, boosts from £5",
+    body: "Got rooms sitting empty? Most messages on RoomsNow go to the adverts people see first. If yours sit further down the search results, referrers and people looking for a room may never reach them.\n\nBelow are the packages that move your adverts to the top and make it easier to get in touch, with every price.",
+    ctaLabel: "Fill your rooms now",
     ctaUrl: "/provider/membership",
   },
   {
