@@ -8,7 +8,6 @@ import * as sponsorPackages from "../../src/lib/sponsor-packages";
 import * as spotlight from "../../src/lib/spotlight";
 import * as whatsappAccess from "../../src/lib/whatsapp-access";
 import * as proServices from "../../src/lib/pro-services";
-import * as visibilityProof from "../../src/lib/visibility-proof";
 import type * as Templates from "../../src/lib/email-template";
 
 // Exercise the real server template outside Next's server-only module loader.
@@ -20,7 +19,7 @@ export function emailRenderer() {
    if (name === "server-only") return {};
    if (name === "@/brand.config") return { brand };
    if (name === "./welcome-content") return welcome;
-   const pure: Record<string, unknown> = { "./boost-packages": boostPackages, "./sponsor-packages": sponsorPackages, "./spotlight": spotlight, "./whatsapp-access": whatsappAccess, "./pro-services": proServices, "./visibility-proof": visibilityProof };
+   const pure: Record<string, unknown> = { "./boost-packages": boostPackages, "./sponsor-packages": sponsorPackages, "./spotlight": spotlight, "./whatsapp-access": whatsappAccess, "./pro-services": proServices };
    if (name in pure) return pure[name];
    throw new Error(`Unexpected email dependency: ${name}`);
  } });

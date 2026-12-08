@@ -1,7 +1,6 @@
 import { z } from "zod";
 import { requireAdmin } from "@/lib/rbac";
 import { renderFileAuditEmail, renderPreLaunchInviteEmail, renderProWebsitesEmail, renderProviderMailshotEmail, renderSeekerAboutEmail, renderVisibilityEmail } from "@/lib/email-template";
-import { loadVisibilityProof } from "@/server/visibility-proof";
 
 export const dynamic = "force-dynamic";
 
@@ -42,7 +41,7 @@ export async function POST(request: Request) {
   } else if (data.type === "provider") {
     const cta = data.ctaUrl.trim();
     const ctaUrl = cta ? (/^https?:\/\//.test(cta) ? cta : `${appUrl}${cta.startsWith("/") ? "" : "/"}${cta}`) : `${appUrl}/dashboard`;
-    html = data.kind === "VISIBILITY" ? renderVisibilityEmail({ senderName: sender, intro: data.body.trim() || "Your intro will appear here.", ctaLabel: data.ctaLabel.trim() || "Boost an advert", ctaUrl, proof: await loadVisibilityProof() }) : data.kind === "AUDIT" ? renderFileAuditEmail({ senderName: sender, intro: data.body.trim() || "Your intro will appear here.", ctaLabel: data.ctaLabel.trim() || "Try File Audit free", ctaUrl }) : data.kind === "WEBSITES" ? renderProWebsitesEmail({ senderName: sender, intro: data.body.trim() || "Your intro will appear here.", ctaLabel: data.ctaLabel.trim() || "View in RoomsNow", ctaUrl }) : renderProviderMailshotEmail({
+    html = data.kind === "VISIBILITY" ? renderVisibilityEmail({ senderName: sender, intro: data.body.trim() || "Your intro will appear here.", ctaLabel: data.ctaLabel.trim() || "Fill your rooms now", ctaUrl }) : data.kind === "AUDIT" ? renderFileAuditEmail({ senderName: sender, intro: data.body.trim() || "Your intro will appear here.", ctaLabel: data.ctaLabel.trim() || "Try File Audit free", ctaUrl }) : data.kind === "WEBSITES" ? renderProWebsitesEmail({ senderName: sender, intro: data.body.trim() || "Your intro will appear here.", ctaLabel: data.ctaLabel.trim() || "View in RoomsNow", ctaUrl }) : renderProviderMailshotEmail({
       kind: data.kind as "PROMO" | "NEWS" | "CUSTOM" | "AUDIT",
       senderName: sender,
       heading: data.subject.trim() || "Your subject line",

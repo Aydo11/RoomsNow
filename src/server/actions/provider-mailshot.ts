@@ -7,7 +7,6 @@ import { requireAdmin } from "@/lib/rbac";
 import { rateLimit, refundRateLimit } from "@/lib/rate-limit";
 import { mailshotRecipientEmails } from "@/lib/audit";
 import { renderFileAuditEmail, renderFileAuditText, renderProWebsitesEmail, renderProWebsitesText, renderProviderMailshotEmail, renderProviderMailshotText, renderVisibilityEmail, renderVisibilityText } from "@/lib/email-template";
-import { loadVisibilityProof } from "@/server/visibility-proof";
 import { prepareMarketingBroadcast, sendPreparedMarketingBroadcast } from "@/lib/resend-marketing";
 import type { FormState } from "@/lib/validation";
 
@@ -154,8 +153,7 @@ export async function sendProviderMailshot(_previous: FormState, form: FormData)
 
   const websites = kind === "WEBSITES";
   const audit = kind === "AUDIT";
-  // Live numbers at prepare time, so the email matches the preview the admin just checked.
-  const visibility = kind === "VISIBILITY" ? { senderName, intro: body, ctaLabel: finalCtaLabel, ctaUrl: finalCtaUrl, proof: await loadVisibilityProof() } : null;
+  const visibility = kind === "VISIBILITY" ? { senderName, intro: body, ctaLabel: finalCtaLabel, ctaUrl: finalCtaUrl } : null;
   const text = visibility ? renderVisibilityText(visibility) : audit ? renderFileAuditText({ senderName, intro: body, ctaLabel: finalCtaLabel, ctaUrl: finalCtaUrl }) : websites ? renderProWebsitesText({ senderName, intro: body, ctaLabel: finalCtaLabel, ctaUrl: finalCtaUrl }) : renderProviderMailshotText({
     senderName,
     bodyText: body,
@@ -196,7 +194,6 @@ export async function sendProviderMailshot(_previous: FormState, form: FormData)
           subject,
           senderName,
           recipientCount: providers.length,
-          ...(visibility ? { proof: visibility.proof } : {}),
           filters: { status: statusValue, verification: verificationValue ?? null, source: sourceValue ?? null },
         },
       },
