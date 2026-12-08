@@ -1,6 +1,12 @@
 import "server-only";
 import { brand } from "@/brand.config";
 import { WELCOME_SERVICES, WELCOME_STEPS, WELCOME_TIP } from "./welcome-content";
+import { BOOST_PACKAGES } from "./boost-packages";
+import { SPONSOR_PACKAGES } from "./sponsor-packages";
+import { SPOTLIGHT_PACKAGES } from "./spotlight";
+import { WHATSAPP_ADDON_LABEL } from "./whatsapp-access";
+import { PRO_BUYABLES } from "./pro-services";
+import { timesMore, type ProofGroup, type VisibilityProof } from "./visibility-proof";
 
 /**
  * Shared visual shell for every transactional email RoomsNow sends
@@ -1071,4 +1077,200 @@ export function renderMembershipExpiryText(params: MembershipExpiryEmail) {
   ]
     .filter(Boolean)
     .join("\n\n");
+}
+
+const gbp = (pence: number) => `&pound;${pence % 100 ? (pence / 100).toFixed(2) : pence / 100}`;
+const gbpText = (pence: number) => gbp(pence).replace("&pound;", "£");
+
+/** The paid ways to get more messages, priced from the same constants checkout charges. */
+function visibilityOptions() {
+  const sponsor = SPONSOR_PACKAGES;
+  const boost = BOOST_PACKAGES;
+  const spot = SPOTLIGHT_PACKAGES;
+  const monthly = (key: string) => PRO_BUYABLES.find((item) => item.key === key)?.amount ?? 0;
+  return [
+    {
+      icon: "bolt",
+      title: "Boost an advert",
+      price: `${gbp(boost.SINGLE.amount)} each, ${boost.THREE.credits} for ${gbp(boost.THREE.amount)} or ${boost.TEN.credits} for ${gbp(boost.TEN.amount)}`,
+      text: "Moves an advert up the search results for 24 hours. The newest boost gets top priority for the first 3 hours. Best used the day a room comes free. Credits never expire.",
+    },
+    {
+      icon: "star",
+      title: "Sponsor an advert",
+      price: `${gbp(sponsor.WEEK.amount)} for 7 days, ${gbp(sponsor.MONTH.amount)} for 30 days, ${gbp(sponsor.QUARTER.amount)} for 90 days`,
+      text: "Pins the advert to the first page of every matching search, labelled Sponsored. Longer slots rank above shorter ones.",
+    },
+    {
+      icon: "chat",
+      title: "WhatsApp enquiry button",
+      price: `Included on Business, or ${WHATSAPP_ADDON_LABEL} on Professional`,
+      text: "Puts a WhatsApp button on your adverts so referrers and people looking for a room can message you from their phone in one tap.",
+    },
+    {
+      icon: "home",
+      title: "Homepage spotlight",
+      price: `${gbp(spot.WEEK.amount)} for 7 days or ${gbp(spot.MONTH.amount)} for 30 days`,
+      text: "Your organisation in the labelled spotlight directly under the RoomsNow homepage search, the first thing every visitor sees.",
+    },
+    {
+      icon: "calendar",
+      title: "Always-on visibility",
+      price: `${gbp(monthly("visibility_sponsor"))}/month sponsorship or ${gbp(monthly("visibility_boosts"))}/month for 30 boosts`,
+      text: "Keeps an advert sponsored, or tops up 30 boosts, every month without re-buying.",
+    },
+  ];
+}
+
+/** Industry figures, each with its source. Wording says whose claim it is. */
+const VISIBILITY_SOURCES = [
+  {
+    text: "SpareRoom, the UK&apos;s biggest flatshare site, says its upgraded Bold ads get on average twice as many enquiries, and that Bold advertisers fill their rooms 7 days faster.",
+    plain: "SpareRoom says its upgraded Bold ads get on average twice as many enquiries, and that Bold advertisers fill their rooms 7 days faster.",
+    source: "SpareRoom, Why upgrade to Bold",
+    url: "https://www.spareroom.co.uk/content/secure/why-bold",
+  },
+  {
+    text: "Ofcom&apos;s Online Nation 2025 report found 90% of UK adults use WhatsApp, so a WhatsApp button meets most people in an app they already have open.",
+    plain: "Ofcom's Online Nation 2025 report found 90% of UK adults use WhatsApp.",
+    source: "Ofcom, Online Nation 2025",
+    url: "https://www.ofcom.org.uk/media-use-and-attitudes/online-habits/from-apps-to-ai-search-how-the-uk-goes-online-in-2025",
+  },
+];
+
+function proofCell(label: string, group: ProofGroup, hot: boolean) {
+  const fg = hot ? "#FFFFFF" : COLORS.pineDark;
+  const soft = hot ? MKT.offerMuted : COLORS.inkSoft;
+  return `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background-color:${hot ? COLORS.pineDark : COLORS.paper}; border:1px solid ${hot ? COLORS.pineDark : MKT.surfaceLine}; border-radius:12px;">
+                        <tr><td style="padding:18px 16px;">
+                          <p style="margin:0; font-size:13px; font-weight:bold; color:${hot ? "#FFFFFF" : COLORS.ink};">${label}</p>
+                          <p style="margin:10px 0 0; font-family:${MKT.serif}; font-size:28px; line-height:30px; color:${fg};">${group.messagesPerWeek}</p>
+                          <p style="margin:2px 0 0; font-size:12px; color:${soft};">messages a week, per advert</p>
+                          <p style="margin:10px 0 0; font-family:${MKT.serif}; font-size:22px; line-height:26px; color:${fg};">${group.viewsPerWeek}</p>
+                          <p style="margin:2px 0 0; font-size:12px; color:${soft};">views a week, per advert</p>
+                          <p style="margin:10px 0 0; font-size:12px; color:${soft};">${group.adverts} live adverts</p>
+                        </td></tr>
+                      </table>`;
+}
+
+function proofHeadline(proof: VisibilityProof) {
+  const messages = timesMore(proof.promoted.messagesPerWeek, proof.standard.messagesPerWeek);
+  const views = timesMore(proof.promoted.viewsPerWeek, proof.standard.viewsPerWeek);
+  if (messages) return `Sponsored and boosted adverts get ${messages}&times; the messages`;
+  if (views) return `Sponsored and boosted adverts get ${views}&times; the views`;
+  return "How promoted adverts compare";
+}
+
+const proofDate = (date: Date) => date.toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "Europe/London" });
+
+/**
+ * "Get more messages" campaign for registered providers: what each paid
+ * visibility option does and costs, RoomsNow's own promoted-vs-standard
+ * numbers (left out when there are too few adverts to compare), and cited
+ * industry figures. `intro` is the admin's own opening paragraph(s).
+ */
+export function renderVisibilityEmail(params: { senderName: string; intro: string; ctaLabel: string; ctaUrl: string; proof: VisibilityProof | null; asOf?: Date }) {
+  const sender = escapeHtml(params.senderName);
+  const proof = params.proof;
+  const proofRows = proof
+    ? [
+        mkRow(mkSectionHeading("Our own numbers", proofHeadline(proof)), 34),
+        mkRow(
+          `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"><tr>
+                    <td class="mk-stack" width="50%" valign="top" style="padding:0 6px 0 0;">${proofCell("Sponsored or boosted", proof.promoted, true)}</td>
+                    <td class="mk-stack mk-gap" width="50%" valign="top" style="padding:0 0 0 6px;">${proofCell("Never promoted", proof.standard, false)}</td>
+                  </tr></table>`,
+          16,
+        ),
+        mkRow(
+          mkParagraph(
+            `Every live advert on RoomsNow on ${proofDate(params.asOf ?? new Date())}: views and messages since it went live, averaged per week. This compares what we see on the site; it isn&apos;t a controlled test, and results vary by area and room.`,
+            true,
+          ),
+          10,
+        ),
+      ]
+    : [];
+  const rows = [
+    mkRow(
+      `<p style="margin:0; font-size:16px; line-height:26px; color:${COLORS.ink};">Hi {{{FIRST_NAME|there}}},</p>
+                <div style="margin-top:14px;">${paragraphsHtml(params.intro, COLORS.inkSoft)}</div>`,
+      28,
+    ),
+    ...proofRows,
+    mkRow(mkSectionHeading("Ways to get seen", "What each option does and costs"), 34),
+    mkRow(mkFeatureGrid(visibilityOptions().map((o) => ({ icon: artIcon(o.icon), title: o.title, text: `<strong style="color:${COLORS.pineDark};">${o.price}</strong><br />${o.text}` }))), 16),
+    mkRow(mkSectionHeading("It&apos;s not just us", "What other sites see"), 34),
+    mkRow(
+      VISIBILITY_SOURCES.map((s, i) => mkParagraph(`${s.text} <a href="${s.url}" style="color:${COLORS.pine};">Source: ${s.source}</a>`, i === 0)).join(""),
+      16,
+    ),
+    mkRow(
+      mkOfferPanel({
+        figure: "24h",
+        figureLabel: "per boost",
+        title: "Start with one boost",
+        text: `A single boost is ${gbp(BOOST_PACKAGES.SINGLE.amount)}. Use it on your emptiest room the day it comes free and watch the views in your dashboard.`,
+      }),
+      30,
+    ),
+    `<tr>
+              <td class="mk-px" align="center" style="padding:30px 40px 0;">
+                ${mkButton(escapeHtml(params.ctaLabel), params.ctaUrl)}
+              </td>
+            </tr>`,
+    mkRow(
+      mkTintNote(`<table role="presentation" cellpadding="0" cellspacing="0" border="0"><tr><td valign="top" width="56" style="padding-right:12px;">${artIcon("shield")}</td><td valign="top"><strong>Paid placements are always labelled.</strong> Sponsored adverts and spotlights are marked as sponsored, and every advert still has to meet the same checks. Paying moves an advert up; it never hides anyone else&apos;s.</td></tr></table>`),
+      26,
+    ),
+    mkRow(`<p style="margin:0; font-size:15px; line-height:22px; color:${COLORS.ink};">Kind regards,<br /><strong>${sender}</strong></p>`, 30),
+    `<tr><td style="padding:34px 0 0; font-size:0; line-height:0;">&nbsp;</td></tr>`,
+  ].join("\n            ");
+
+  return marketingDocument({
+    preheader: "Boosts, sponsored adverts and a WhatsApp button: what each costs and what our own numbers show.",
+    badge: "For providers",
+    heroEyebrow: "Get more messages",
+    heroTitle: "Put your rooms where people look first",
+    heroIntro: "Most messages go to the adverts people see first. Here&apos;s how to move yours up, and what it costs.",
+    rows,
+    footerReason: "You are receiving this because your organisation has a RoomsNow provider account.",
+  });
+}
+
+/** Plain-text fallback for renderVisibilityEmail. */
+export function renderVisibilityText(params: { senderName: string; intro: string; ctaLabel: string; ctaUrl: string; proof: VisibilityProof | null; asOf?: Date }) {
+  const strip = (html: string) => html.replace(/<[^>]+>/g, "").replace(/&pound;/g, "£").replace(/&apos;/g, "'").replace(/&times;/g, "x");
+  const proof = params.proof;
+  return [
+    "PUT YOUR ROOMS WHERE PEOPLE LOOK FIRST: GET MORE MESSAGES ON ROOMSNOW",
+    "",
+    "Hi {{{FIRST_NAME|there}}},",
+    "",
+    params.intro.trim(),
+    ...(proof
+      ? [
+          "",
+          `OUR OWN NUMBERS: ${strip(proofHeadline(proof)).toUpperCase()}`,
+          `- Sponsored or boosted (${proof.promoted.adverts} live adverts): ${proof.promoted.messagesPerWeek} messages and ${proof.promoted.viewsPerWeek} views a week per advert`,
+          `- Never promoted (${proof.standard.adverts} live adverts): ${proof.standard.messagesPerWeek} messages and ${proof.standard.viewsPerWeek} views a week per advert`,
+          `Every live advert on RoomsNow on ${proofDate(params.asOf ?? new Date())}, averaged per week since it went live. An observed comparison, not a controlled test.`,
+        ]
+      : []),
+    "",
+    "WAYS TO GET SEEN",
+    ...visibilityOptions().map((o) => `- ${o.title} (${strip(o.price)}): ${o.text}`),
+    "",
+    "WHAT OTHER SITES SEE",
+    ...VISIBILITY_SOURCES.map((s) => `- ${s.plain} Source: ${s.url}`),
+    "",
+    `START WITH ONE BOOST: ${gbpText(BOOST_PACKAGES.SINGLE.amount)} for 24 hours at the top.`,
+    "",
+    `${params.ctaLabel}: ${params.ctaUrl}`,
+    "",
+    "Paid placements are always labelled as sponsored, and every advert still has to meet the same checks.",
+    "",
+    "Kind regards,",
+    params.senderName,
+  ].join("\n");
 }

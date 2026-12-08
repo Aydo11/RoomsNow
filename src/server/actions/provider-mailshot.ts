@@ -6,7 +6,8 @@ import { db } from "@/lib/db";
 import { requireAdmin } from "@/lib/rbac";
 import { rateLimit, refundRateLimit } from "@/lib/rate-limit";
 import { mailshotRecipientEmails } from "@/lib/audit";
-import { renderFileAuditEmail, renderFileAuditText, renderProWebsitesEmail, renderProWebsitesText, renderProviderMailshotEmail, renderProviderMailshotText } from "@/lib/email-template";
+import { renderFileAuditEmail, renderFileAuditText, renderProWebsitesEmail, renderProWebsitesText, renderProviderMailshotEmail, renderProviderMailshotText, renderVisibilityEmail, renderVisibilityText } from "@/lib/email-template";
+import { loadVisibilityProof } from "@/server/visibility-proof";
 import { prepareMarketingBroadcast, sendPreparedMarketingBroadcast } from "@/lib/resend-marketing";
 import type { FormState } from "@/lib/validation";
 
@@ -14,7 +15,7 @@ import type { FormState } from "@/lib/validation";
 const MAX_RECIPIENTS = 500;
 
 const input = z.object({
-  kind: z.enum(["PROMO", "NEWS", "CUSTOM", "WEBSITES", "AUDIT"]),
+  kind: z.enum(["PROMO", "NEWS", "CUSTOM", "WEBSITES", "AUDIT", "VISIBILITY"]),
   senderName: z.string().trim().min(1, "Enter your name.").max(80),
   subject: z.string().trim().min(1, "Enter a subject line.").max(150),
   body: z.string().trim().min(1, "Enter a message.").max(5000),
@@ -153,7 +154,9 @@ export async function sendProviderMailshot(_previous: FormState, form: FormData)
 
   const websites = kind === "WEBSITES";
   const audit = kind === "AUDIT";
-  const text = audit ? renderFileAuditText({ senderName, intro: body, ctaLabel: finalCtaLabel, ctaUrl: finalCtaUrl }) : websites ? renderProWebsitesText({ senderName, intro: body, ctaLabel: finalCtaLabel, ctaUrl: finalCtaUrl }) : renderProviderMailshotText({
+  // Live numbers at prepare time, so the email matches the preview the admin just checked.
+  const visibility = kind === "VISIBILITY" ? { senderName, intro: body, ctaLabel: finalCtaLabel, ctaUrl: finalCtaUrl, proof: await loadVisibilityProof() } : null;
+  const text = visibility ? renderVisibilityText(visibility) : audit ? renderFileAuditText({ senderName, intro: body, ctaLabel: finalCtaLabel, ctaUrl: finalCtaUrl }) : websites ? renderProWebsitesText({ senderName, intro: body, ctaLabel: finalCtaLabel, ctaUrl: finalCtaUrl }) : renderProviderMailshotText({
     senderName,
     bodyText: body,
     promoCode: kind === "PROMO" ? promoCode || undefined : undefined,
@@ -161,8 +164,8 @@ export async function sendProviderMailshot(_previous: FormState, form: FormData)
     ctaLabel: finalCtaLabel,
     ctaUrl: finalCtaUrl,
   });
-  const html = audit ? renderFileAuditEmail({ senderName, intro: body, ctaLabel: finalCtaLabel, ctaUrl: finalCtaUrl }) : websites ? renderProWebsitesEmail({ senderName, intro: body, ctaLabel: finalCtaLabel, ctaUrl: finalCtaUrl }) : renderProviderMailshotEmail({
-    kind,
+  const html = visibility ? renderVisibilityEmail(visibility) : audit ? renderFileAuditEmail({ senderName, intro: body, ctaLabel: finalCtaLabel, ctaUrl: finalCtaUrl }) : websites ? renderProWebsitesEmail({ senderName, intro: body, ctaLabel: finalCtaLabel, ctaUrl: finalCtaUrl }) : renderProviderMailshotEmail({
+    kind: kind as "PROMO" | "NEWS" | "CUSTOM",
     senderName,
     heading: subject,
     bodyText: body,
@@ -193,6 +196,7 @@ export async function sendProviderMailshot(_previous: FormState, form: FormData)
           subject,
           senderName,
           recipientCount: providers.length,
+          ...(visibility ? { proof: visibility.proof } : {}),
           filters: { status: statusValue, verification: verificationValue ?? null, source: sourceValue ?? null },
         },
       },
