@@ -42,6 +42,14 @@ const TABS = [
     ctaUrl: "/provider/file-assurance",
   },
   {
+    value: "VISIBILITY",
+    label: "Get more messages",
+    subject: "Get more messages from your RoomsNow adverts",
+    body: "Most messages on RoomsNow go to the adverts people see first. If your rooms sit further down the search results, referrers and people looking for a room may never reach them.\n\nThere are a few simple ways to move your adverts up and make it easier to get in touch. Below is what each one does, what it costs, and what our own numbers show.",
+    ctaLabel: "Boost an advert",
+    ctaUrl: "/provider/membership",
+  },
+  {
     value: "CUSTOM",
     label: "Custom message",
     subject: "",
@@ -89,7 +97,7 @@ export function ProviderMailshotForm({
           opt-outs and tracks bounces, complaints and unsubscribes.
         </p>
 
-        <div className="grid grid-cols-1 gap-1 rounded-[10px] border border-line bg-paper-sunk p-1 sm:grid-cols-2 lg:grid-cols-5" role="tablist">
+        <div className="grid grid-cols-1 gap-1 rounded-[10px] border border-line bg-paper-sunk p-1 sm:grid-cols-3 lg:grid-cols-6" role="tablist">
           {TABS.map((tab) => (
             <button
               key={tab.value}
