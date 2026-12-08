@@ -72,6 +72,62 @@ const span = (ds: Date[]) => {
 const plural = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
 const list = (xs: string[], max = 4) => (xs.length > max ? `${xs.slice(0, max).join(", ")} and ${xs.length - max} more` : xs.length > 1 ? `${xs.slice(0, -1).join(", ")} and ${xs[xs.length - 1]}` : xs[0] ?? "");
 
+/** Word 5-grams of a text, for spotting copied notes and documents. */
+function shingles(text: string) {
+  const w = text.toLowerCase().replace(/[^a-z0-9£ ]+/g, " ").split(/\s+/).filter(Boolean);
+  const out = new Set<string>();
+  for (let i = 0; i + 5 <= w.length; i++) out.add(w.slice(i, i + 5).join(" "));
+  return { set: out, words: w.length };
+}
+/** Share of the shorter text's 5-grams that also appear in the other: 1 = one is a word-for-word copy of the other. */
+const overlap = (a: Set<string>, b: Set<string>) => {
+  const [s, l] = a.size <= b.size ? [a, b] : [b, a];
+  if (!s.size) return 0;
+  let n = 0;
+  for (const x of s) if (l.has(x)) n++;
+  return n / s.size;
+};
+
+export type CopiedRecord = { kind: "note" | "document"; copy: string; of: string; same: number; file?: string; evidence?: string };
+/** Notes (30+ words, different days) and same-type documents (80+ words) that repeat an earlier one word for word, or nearly. */
+export function copiedRecords(logs: SupportLog[], docs: Doc[]): CopiedRecord[] {
+  const out: CopiedRecord[] = [];
+  const notes = logs.filter((l) => l.sessionAt).sort((a, b) => a.sessionAt!.getTime() - b.sessionAt!.getTime()).map((l) => ({ l, ...shingles(l.details) })).filter((n) => n.words >= 30);
+  for (let i = 1; i < notes.length; i++) {
+    for (let j = 0; j < i; j++) {
+      if (dayKey(notes[j].l.sessionAt!) === dayKey(notes[i].l.sessionAt!)) continue;
+      const same = overlap(notes[i].set, notes[j].set);
+      if (same >= 0.85) { out.push({ kind: "note", copy: `${ukDate(notes[i].l.sessionAt)} note`, of: `${ukDate(notes[j].l.sessionAt)} note`, same, file: notes[i].l.file, evidence: notes[i].l.details }); break; }
+    }
+  }
+  const kinds: Doc["type"][] = ["RISK_ASSESSMENT", "SUPPORT_PLAN", "NEEDS_ASSESSMENT", "OTHER"];
+  for (const k of kinds) {
+    const ds = docs.filter((d) => d.type === k).map((d) => ({ d, ...shingles(d.text) })).filter((x) => x.words >= 80).sort((a, b) => (a.d.date?.getTime() ?? 0) - (b.d.date?.getTime() ?? 0));
+    for (let i = 1; i < ds.length; i++) {
+      for (let j = 0; j < i; j++) {
+        if (ds[j].d.file === ds[i].d.file) continue;
+        const same = overlap(ds[i].set, ds[j].set);
+        if (same >= 0.9) { out.push({ kind: "document", copy: ds[i].d.file, of: ds[j].d.file, same, file: ds[i].d.file }); break; }
+      }
+    }
+  }
+  return out;
+}
+
+/** Dates written into a document that are still to come, other than review, due or appointment dates. */
+const FUTURE_OK = /(review|due|next|expir|end|until|by|target|plan(?:ned)?|deadline|appointment|booked|renew|valid|follow.?up|before)\W*(?:\w+\W+){0,3}$/i;
+function futureDates(d: Doc, now: Date) {
+  const re = /\b(\d{1,2}[/.-]\d{1,2}[/.-]\d{2,4}|\d{1,2}(?:st|nd|rd|th)? [A-Za-z]{3,9},? \d{4})\b/g;
+  const hits: string[] = [];
+  for (const m of d.text.matchAll(re)) {
+    const at = parseDate(m[1].replace(/(st|nd|rd|th) /, " "));
+    if (!at || at.getTime() <= now.getTime() + 2 * DAY || at.getUTCFullYear() > now.getUTCFullYear() + 2) continue;
+    if (FUTURE_OK.test(d.text.slice(Math.max(0, m.index! - 40), m.index))) continue;
+    hits.push(`${d.text.slice(Math.max(0, m.index! - 40), m.index).replace(/\s+/g, " ").trim().split(" ").slice(-5).join(" ")} ${m[1]}`.trim());
+  }
+  return hits;
+}
+
 export function checkResident(r: ResidentInput, ctx: RunContext, t: Thresholds = DEFAULT_THRESHOLDS): Finding[] {
   const out: Finding[] = [];
   const names = [r.name, ...r.others];
@@ -123,6 +179,16 @@ export function checkResident(r: ResidentInput, ctx: RunContext, t: Thresholds =
     const hit = texts.find((x) => re.test(x.text));
     if (hit) add({ sev: "CRITICAL", code: "other_resident", title: "Another resident's name in this file", detail: "A different resident is named in this resident's records. Check for copied notes and a possible data breach.", evidence: snippet(hit.text.slice(Math.max(0, hit.text.search(re) - 60)), names), file: hit.file });
   }
+  // Copied notes and documents: the same text under a different date can't be relied on.
+  const copies = copiedRecords(r.logs, r.docs);
+  const copiedNotes = copies.filter((c) => c.kind === "note");
+  if (copiedNotes.length) add({ sev: "CRITICAL", code: "copied_notes", title: "Notes copied word for word from earlier notes", detail: `${plural(copiedNotes.length, "note repeats", "notes repeat")} an earlier note: ${list(copiedNotes.map((c) => `the ${c.copy} is ${c.same >= 0.98 ? "word for word" : `${Math.round(c.same * 100)}% the same as`} the ${c.of}`), 5)}. A copied note can't show what happened in that session.`, evidence: copiedNotes[0].evidence ? snippet(copiedNotes[0].evidence, names, 100) : undefined, file: copiedNotes[0].file });
+  for (const c of copies.filter((x) => x.kind === "document")) add({ sev: "CRITICAL", code: "copied_document", title: "Assessment or plan copied from an earlier one", detail: `${c.copy} is ${c.same >= 0.98 ? "word for word" : `${Math.round(c.same * 100)}% the same as`} ${c.of}. It was not redone with the resident.`, file: c.file });
+  for (const d of r.docs.filter((x) => x.type !== "SESSION_NOTE")) {
+    const future = futureDates(d, ctx.now);
+    if (future.length) add({ sev: "HIGH", code: "future_date", title: "Dates in the future in a document", detail: `${d.file} gives ${future.length === 1 ? "a date" : "dates"} that haven't happened yet: ${list(future.map((f) => `'${f}'`), 3)}. Check whether it was filled in ahead or the date is wrong, and correct it with a dated note.`, file: d.file });
+  }
+
   if (ctx.claimStart && ctx.claimEnd) {
     // Start from the move-in date on the licence or needs assessment, if there is one.
     const docMoveIn = r.docs.map((d) => parseDateSafe(field(d.fields, FIELD_LABELS.moveIn))).find(Boolean) ?? null;
@@ -166,6 +232,18 @@ export function checkResident(r: ResidentInput, ctx: RunContext, t: Thresholds =
     const high = overdue.filter((s) => (s.level ?? 0) >= 4);
     add({ sev: "HIGH", code: "star_overdue", title: "Risk assessment reviews overdue", detail: `${overdue.length} of ${latestByArea.size} STAR areas are past their review date: ${list(overdue.map((s) => `${s.area || "unnamed area"}${s.level ? ` (level ${s.level})` : ""} due ${dm(s.dueAt)}`), 5)}.${high.length ? ` ${plural(high.length, "of these is", "of these are")} scored 4 or 5.` : ""}`, file: overdue[0].file });
   }
+  const raDates = [...r.star.map((s) => s.updatedAt), ...riskDocs.map((d) => d.date)].filter(Boolean) as Date[];
+  const lastRa = raDates.length ? new Date(Math.max(...raDates.map((d) => d.getTime()))) : null;
+  const stillHere = logs.length && days(ctx.now, logs[logs.length - 1].sessionAt!) <= 90;
+  if (lastRa && stillHere && days(ctx.now, lastRa) > 365) add({ sev: "HIGH", code: "ra_stale", title: "Risk assessment not redone in 12 months", detail: `The newest risk assessment is dated ${ukDate(lastRa)}, ${Math.floor(days(ctx.now, lastRa) / 30)} months ago. It should be redone with the resident at least every 12 months.` });
+  const byArea = new Map<string, StarEntry[]>();
+  for (const s of r.star) if (s.updatedAt && s.level) byArea.set(s.area, [...(byArea.get(s.area) ?? []), s]);
+  const jumps: string[] = [];
+  for (const [area, es] of byArea) {
+    es.sort((a, b) => a.updatedAt!.getTime() - b.updatedAt!.getTime());
+    for (let i = 1; i < es.length; i++) if (Math.abs(es[i].level! - es[i - 1].level!) >= 3) jumps.push(`${area || "one area"} ${es[i - 1].level} to ${es[i].level} on ${dm(es[i].updatedAt)}`);
+  }
+  if (jumps.length) add({ sev: "MEDIUM", code: "score_jump", title: "Big change in a risk score", detail: `${list(jumps, 4)}. Check a note or review explains why the score changed.` });
   const blank = r.star.filter((s) => s.level === null || Number.isNaN(s.level) || s.level === 0);
   if (blank.length) add({ sev: "HIGH", code: "star_blank", title: "Risk areas scored 0 or left blank", detail: `${blank.length} STAR entr${blank.length === 1 ? "y has" : "ies have"} no score.`, file: blank[0].file });
   for (const d of [...riskDocs, ...r.docs.filter((x) => x.type === "SUPPORT_PLAN" || x.type === "NEEDS_ASSESSMENT")]) {
