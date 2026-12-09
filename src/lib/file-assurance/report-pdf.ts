@@ -3,7 +3,7 @@ import { C, bullets } from "../pro-pack-pdf";
 import { DOC_CHECK_TYPES, type ResidentResult, type RunResult } from "./run";
 import { DOC_TYPE_LABEL } from "./records";
 import type { Finding } from "./checks";
-import { readOverview, type AiOverview, type AiReview, type RiskLink } from "./ai";
+import { readOverview, type AiOverview, type AiReview, type Fix, type RiskLink } from "./ai";
 import { AREAS, areaOf, RAG_RULE, scoreOf, workerScore, RAG_ORDER, type Rag, type Score } from "./score";
 
 /**
@@ -1049,8 +1049,36 @@ export function workerPlanPdf(run: RunResult, worker: string, o: { company: stri
   table(doc, [{ label: "Field", w: doc.width * 0.45 }, { label: "Write here", w: doc.width * 0.55 }], NOTE_TEMPLATE.map((t) => [{ text: t, bold: /^\d\./.test(t) }, "\n\n"]), 8.5);
   para(doc, "Write it on the same day. Anything added later is headed LATE ENTRY with the date you write it, your name and the reason.", { size: 8, italic: true, color: C.soft });
   signatures(doc);
+  notesPlanPage(doc, mine, worker, o.date, answers);
   const fileName = `${ws.rag} - ${o.company.slice(0, 40)} Support Audit - ${worker} - ${shortDate(o.date)}.pdf`;
   return { pdf: finish(doc), fileName };
+}
+
+/* ---------- Support notes action plan: an extra page naming each record to fix ---------- */
+
+const NOTES_RULES = "**Rules:** never edit, delete or backdate an existing note or form. Every fix is a new note headed **LATE ENTRY**, dated today, with your name, saying what it corrects and why. New forms are dated the day they are completed with the resident. Never write a note for a session that didn't happen.";
+const FUTURE_PROOF = "**Future-proofing:** write each note the same day, using need → what we did → proof → what changed → next step. Record the language used and who interpreted in every note. Check that the name in the file title and text matches the resident before saving. Do the risk assessment and support plan reviews on their due dates. Get every form and review signed.";
+
+/** Claude's list of records to fix, else one row per rule finding (its file, or its title, as the place). */
+export function fixesFor(r: ResidentResult): Fix[] {
+  if (r.ai?.fixes?.length) return r.ai.fixes;
+  return r.findings.filter((f) => f.sev !== "NOTE" && !f.code.startsWith("ai_"))
+    .map((f) => ({ where: f.file || f.title, problem: f.file ? `${f.title}. ${f.detail}` : f.detail, todo: actionFor(f.code) }));
+}
+
+function notesPlanPage(doc: PdfDoc, mine: ResidentResult[], worker: string, date: Date, due: string) {
+  doc.addPage();
+  title(doc, `Support notes action plan: ${worker}`, `${fmtDate(date)} · Notes, dates and periods that need fixing or don't make sense · Complete by **${due}** unless stated`);
+  noteBox(doc, NOTES_RULES);
+  const w = doc.width - 96 - 34;
+  for (const r of mine) {
+    heading(doc, `${r.initials}${r.movedIn ? ` · moved in ${r.movedIn}` : ""}`);
+    const rows = fixesFor(r);
+    if (!rows.length) { para(doc, "Nothing in the notes needs fixing.", { size: 9.5, color: C.soft }); continue; }
+    table(doc, [{ label: "Note / period", w: 96 }, { label: "What doesn't add up", w: w * 0.5 }, { label: "What to do", w: w * 0.5 }, { label: "Done", w: 34 }], rows.map((f) => [{ text: f.where, bold: true }, f.problem, f.todo, ""]), 8.5);
+  }
+  doc.y -= 4;
+  para(doc, FUTURE_PROOF, { size: 9, after: 0 });
 }
 
 /* ---------- Resident file review ---------- */

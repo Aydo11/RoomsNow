@@ -47,7 +47,11 @@ export type AiReview = {
   rewrites?: { date: string; risk: string; before: string; after: string }[];
   /** Serious points a manager must decide on (advice, supervision, whether the file is sent). */
   decisions?: string[];
+  /** The notes action plan: each note, form or period that needs fixing, what's wrong with it and what to do. */
+  fixes?: Fix[];
 };
+/** where = the exact note, form or period ("SD-9, 22 Jun", "8 Aug – 16 Oct, 11 notes"). */
+export type Fix = { where: string; problem: string; todo: string };
 export type RiskLink = "Linked" | "Partly" | "GAP";
 
 
@@ -83,6 +87,7 @@ Reply with JSON only, no other text:
  "working": ["specific things that are good, e.g. weekly in-person contact on topics relevant to the goals"],
  "actions": [{"action": "specific action, with who to contact and what proof to save", "owner": "Manager | the worker's name | Allocated worker | a different worker", "by": "Today | Within 3 days | Within 5 days | On request"}],
  "decisions": ["serious points a manager must decide on that the worker can't fix: e.g. benefits or legal advice, overpayments, safeguarding, supervision of the worker, checking the worker's other files, whether this file is sent as it is"],
+ "fixes": [{"where": "exactly which record or period: a form and its date ('SD-9, 22 Jun', 'Risk assessment, 4 Aug'), a note ('23 Oct note'), a run of notes ('8 Aug – 16 Oct, 11 notes'), a gap ('22 Jun – 7 Aug, first 6 weeks') or 'This week'", "problem": "what doesn't add up in it, with the facts: dates, names, quotes, scores, what's missing", "todo": "what the worker must do about it: a LATE ENTRY saying what, a form redone with the resident and signed today, a referral with the reference saved, a welfare visit, proof to save"}],
  "rewrites": [{"date": "date of a weak note in this file", "risk": "the risk it should have worked on, with its score", "before": "a short quote from that note (under 50 words)", "after": "the same session written outcome-first: need and score, what was done, the output with proof, what changed in the resident's words, next step and date. Use [square brackets] for every fact the records don't give; never invent one"}],
  "conversations": [{"with": "e.g. the worker's name – fact-finding (recorded)", "why": "one line", "questions": ["specific questions"], "record": "what to keep on file"}],
  "flags": [{"code": "one of: ai_vague_notes, ai_no_outcomes, ai_copy_paste, ai_risk_not_in_star, ai_missed_disclosure, ai_risk_score, ai_records_conflict", "why": "one sentence"}]
@@ -92,7 +97,7 @@ ${AREAS.map((a) => `- ${a.key} (${a.label}): 0 = ${a.zero}; 2 = ${a.two}; 4 = ${
 Journey scale (based on the Outcomes Star): 1-2 stuck, not accepting help; 3-4 accepting help; 5-6 believing things can change, taking part; 7-8 learning to do it themselves; 9-10 self-reliant.
 Review every quarter listed under 'Quarters of this stay', reading all the notes in it: this is the 3-monthly breakdown of the support from the start of the stay.
 Score from the evidence only, and be strict: a council reviewer will be. List every risk on the risk assessment in riskReview, highest score first (up to 10).
-Your findings list replaces the rule findings in the report, so include every rule finding that matters (reworded with the specific dates, counts and quotes the records show) plus anything else you find. Order findings from most to least serious; give at most 12. Give 4-10 actions. Give 1-2 rewrites, picking the weakest notes on the highest risks, and up to 5 decisions (none if nothing needs a manager). Always include a conversation with the worker, and one with the resident by a different worker if anything is doubtful. Only flag problems the rule findings don't already cover.`;
+Your findings list replaces the rule findings in the report, so include every rule finding that matters (reworded with the specific dates, counts and quotes the records show) plus anything else you find. Order findings from most to least serious; give at most 12. Give 4-10 actions. Give 3-10 fixes, oldest record first, one for each note, form or period that needs putting right (copied text, wrong name, unsigned, no interpreter recorded, no proof of a result, a gap in contact, a risk with no referral); never suggest writing notes for sessions that didn't happen. Give 1-2 rewrites, picking the weakest notes on the highest risks, and up to 5 decisions (none if nothing needs a manager). Always include a conversation with the worker, and one with the resident by a different worker if anything is doubtful. Only flag problems the rule findings don't already cover.`;
 
 const day = (d: Date | null) => (d ? ukDate(d) : "no date");
 const time = (d: Date | null) => (d && (d.getUTCHours() || d.getUTCMinutes()) ? ` ${String(d.getUTCHours()).padStart(2, "0")}:${String(d.getUTCMinutes()).padStart(2, "0")}` : "");
@@ -168,6 +173,8 @@ export function parseAiReply(reply: string): { review: AiReview | null; findings
   if (rewrites.length) review.rewrites = rewrites;
   const decisions = arr(p.decisions, 5, (d) => str(d.text ?? d, 400) || null);
   if (decisions.length) review.decisions = decisions;
+  const fixes = arr(p.fixes, 12, (f) => (str(f.where) && str(f.problem) ? { where: str(f.where, 60), problem: str(f.problem, 500), todo: str(f.todo, 400) } : null));
+  if (fixes.length) review.fixes = fixes;
   const sr = p.scoreReasons && typeof p.scoreReasons === "object" ? (p.scoreReasons as Record<string, unknown>) : null;
   const reasons = Object.fromEntries(AREAS.flatMap((a) => (str(sr?.[a.key]) ? [[a.key, str(sr![a.key], 300)]] : [])));
   if (Object.keys(reasons).length) review.scoreReasons = reasons;
@@ -228,7 +235,7 @@ export async function aiReview(material: Map<string, AiMaterial>, residents: Res
     Array.from({ length: 5 }, async () => {
       for (let next = queue.shift(); next; next = queue.shift()) {
         const r = residents.find((x) => x.ref === next![0]);
-        const reply = depth === "MILD" ? await askClaude(aiPrompt(next[1], r?.worker, r?.findings, MILD_CHARS) + MILD_NOTE, AI_SYSTEM, 8000) : await askClaude(aiPrompt(next[1], r?.worker, r?.findings, INTENSE_CHARS), AI_SYSTEM, 20000);
+        const reply = depth === "MILD" ? await askClaude(aiPrompt(next[1], r?.worker, r?.findings, MILD_CHARS) + MILD_NOTE, AI_SYSTEM, 10000) : await askClaude(aiPrompt(next[1], r?.worker, r?.findings, INTENSE_CHARS), AI_SYSTEM, 20000);
         if (reply) {
           const got = parseAiReply(reply);
           const { kept, total } = fitNotes(next[1], depth === "MILD" ? MILD_CHARS : INTENSE_CHARS);
