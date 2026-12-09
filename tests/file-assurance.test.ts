@@ -561,3 +561,8 @@ test("AI reply keeps the profile, before/after rewrites, decisions and new verdi
   assert.equal(review?.rewrites?.length, 1);
   assert.deepEqual(review?.decisions, ["Get welfare-rights advice on his savings."]);
 });
+
+test("reads the notes action plan rows and drops ones with no place or problem", () => {
+  const { review } = parseAiReply(JSON.stringify({ headline: "h", fixes: [{ where: "SD-9, 22 Jun", problem: "Copied from another resident.", todo: "Redo it with an interpreter." }, { where: "", problem: "x" }, { where: "23 Oct note" }] }));
+  assert.deepEqual(review?.fixes, [{ where: "SD-9, 22 Jun", problem: "Copied from another resident.", todo: "Redo it with an interpreter." }]);
+});
