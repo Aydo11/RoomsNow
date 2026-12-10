@@ -422,6 +422,10 @@ model UserProfile {
 model Company {
   id                     String             @id @default(cuid())
   name                   String
+  /// A new name the provider asked for; it goes live only when an admin approves it.
+  pendingName            String?
+  pendingNameAt          DateTime?
+  pendingNameBy          String?
   tradingName            String?
   slug                   String             @unique
   registrationNumber     String?

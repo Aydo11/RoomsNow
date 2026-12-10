@@ -17,7 +17,7 @@ export async function adminNav(): Promise<NavItem[]> {
   ];
   // One query for every badge in the menu; this runs on every admin page.
   const [counts] = await db.$queryRaw<
-    Array<Record<"pendingListings" | "pendingVerification" | "pendingAccreditations" | "openReports" | "newFeedback" | "marketplaceQueue" | "supportQueue" | "proEnquiries", bigint>>
+    Array<Record<"pendingListings" | "pendingVerification" | "pendingAccreditations" | "openReports" | "newFeedback" | "marketplaceQueue" | "supportQueue" | "proEnquiries" | "pendingNames", bigint>>
   >`
     SELECT
       (SELECT count(*) FROM "Listing" WHERE status::text = 'PENDING_REVIEW') AS "pendingListings",
@@ -32,7 +32,8 @@ export async function adminNav(): Promise<NavItem[]> {
            WHERE e.status::text = 'PENDING' AND b.status::text IN ('PENDING_REVIEW', 'APPROVED'))
       ) AS "marketplaceQueue",
       (SELECT count(*) FROM "SupportOrganisation" WHERE status::text = 'PENDING') AS "supportQueue",
-      (SELECT count(*) FROM "ProServiceEnquiry" WHERE status = 'NEW') AS "proEnquiries"
+      (SELECT count(*) FROM "ProServiceEnquiry" WHERE status = 'NEW') AS "proEnquiries",
+      (SELECT count(*) FROM "Company" WHERE "pendingName" IS NOT NULL) AS "pendingNames"
   `;
   const n = (value: bigint | number | null | undefined) => Number(value ?? 0);
   const pendingListings = n(counts?.pendingListings);
@@ -43,6 +44,7 @@ export async function adminNav(): Promise<NavItem[]> {
   const marketplaceQueue = n(counts?.marketplaceQueue);
   const supportQueue = n(counts?.supportQueue);
   const proEnquiries = n(counts?.proEnquiries);
+  const pendingNames = n(counts?.pendingNames);
 
   // Five folding groups under Overview (grouping agreed with ChatGPT); the
   // group holding the current page opens and closed groups total their badges.
@@ -66,7 +68,7 @@ export async function adminNav(): Promise<NavItem[]> {
     { group: M, href: "/admin/feedback", label: "Site feedback", badge: newFeedback || undefined },
 
     { group: P, href: "/admin/users", label: "Users" },
-    { group: P, href: "/admin/companies", label: "Providers" },
+    { group: P, href: "/admin/companies", label: "Providers", badge: pendingNames || undefined },
     { group: P, href: "/admin/memberships", label: "Memberships" },
     { group: P, href: "/admin/council-access", label: "Council access" },
     { group: P, href: "/admin/team", label: "Team & permissions" },

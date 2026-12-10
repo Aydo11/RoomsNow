@@ -233,6 +233,64 @@ export async function setCompanyStatusAction(companyId: string, status: "ACTIVE"
   revalidatePath("/admin/companies");
 }
 
+/** Admin sets a provider's company name directly. Also clears any request waiting. */
+export async function renameCompanyAction(companyId: string, rawName: string) {
+  const admin = await requireAdmin();
+  const name = rawName.trim();
+  if (name.length < 2 || name.length > 200) return { ok: false, message: "Enter a company name of 2 to 200 characters." };
+  const company = await db.company.findUnique({ where: { id: companyId }, select: { name: true } });
+  if (!company) return { ok: false, message: "Provider not found." };
+  await db.company.update({ where: { id: companyId }, data: { name, pendingName: null, pendingNameAt: null, pendingNameBy: null } });
+  await audit({ actorId: admin.id, action: "admin.company_renamed", targetType: "Company", targetId: companyId, metadata: { from: company.name, to: name } });
+  if (company.name !== name) {
+    await notifyCompany(companyId, {
+      type: "SYSTEM",
+      title: "Company name updated",
+      body: `RoomsNow changed your company name from “${company.name}” to “${name}”.`,
+      href: "/provider/settings",
+      email: true,
+    });
+  }
+  revalidateCompanyName();
+  return { ok: true, message: "Name saved." };
+}
+
+/** Approve or reject the name a provider asked for. */
+export async function reviewCompanyNameAction(companyId: string, approve: boolean) {
+  const admin = await requireAdmin();
+  const company = await db.company.findUnique({ where: { id: companyId }, select: { name: true, pendingName: true } });
+  if (!company?.pendingName) return { ok: false, message: "There is no name change waiting for this provider." };
+  await db.company.update({
+    where: { id: companyId },
+    data: { ...(approve ? { name: company.pendingName } : {}), pendingName: null, pendingNameAt: null, pendingNameBy: null },
+  });
+  await audit({
+    actorId: admin.id,
+    action: approve ? "admin.company_name_approved" : "admin.company_name_rejected",
+    targetType: "Company",
+    targetId: companyId,
+    metadata: { from: company.name, to: company.pendingName },
+  });
+  await notifyCompany(companyId, {
+    type: "SYSTEM",
+    title: approve ? "New company name approved" : "Company name change not approved",
+    body: approve
+      ? `Your company now shows as “${company.pendingName}” on RoomsNow.`
+      : `We kept your company name as “${company.name}”. If “${company.pendingName}” is right, contact RoomsNow support with proof of the name.`,
+    href: "/provider/settings",
+    email: true,
+  });
+  revalidateCompanyName();
+  return { ok: true, message: approve ? "Approved." : "Rejected." };
+}
+
+function revalidateCompanyName() {
+  revalidatePath("/admin/companies");
+  revalidatePath("/provider/settings");
+  revalidatePath("/companies/[slug]", "page");
+  revalidatePath("/listings/[id]", "page");
+}
+
 export async function resolveReportAction(reportId: string, status: ReportStatus, resolution?: string) {
   const admin = await requireAdmin("MODERATION");
   const id = z.string().cuid().parse(reportId);
