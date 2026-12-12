@@ -11,6 +11,7 @@ export function SubmitButton({
   disabled = false,
   name,
   value,
+  formNoValidate,
 }: {
   children: React.ReactNode;
   pendingLabel?: string;
@@ -18,10 +19,11 @@ export function SubmitButton({
   disabled?: boolean;
   name?: string;
   value?: string;
+  formNoValidate?: boolean;
 }) {
   const { pending } = useFormStatus();
   return (
-    <button type="submit" name={name} value={value} className={className} disabled={pending || disabled} aria-busy={pending}>
+    <button type="submit" name={name} value={value} formNoValidate={formNoValidate} className={className} disabled={pending || disabled} aria-busy={pending}>
       {pending && (
         <svg
           className="h-4 w-4 animate-spin"
