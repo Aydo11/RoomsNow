@@ -617,6 +617,14 @@ export async function saveAssessmentAction(_prev: FormState, formData: FormData)
   if (!client) return { ok: false, errors: { form: "Client not found." } };
 
   const assessment = assessmentFromForm(formData);
+  const signing = formData.get("then") === "sign";
+  if (signing && (!assessment.signedBy || !assessment.signedOn || formData.get("confirm") !== "yes")) {
+    return { ok: false, errors: { form: "To sign, type your name, pick the date and tick the box to confirm." } };
+  }
+  if (!signing) {
+    // Saving without signing keeps the draft but drops any half-typed sign-off.
+    for (const k of ["signedBy", "signedOn"] as const) delete assessment[k];
+  }
   const empty = Object.keys(assessment).length === 0;
   await db.client.update({
     where: { id: clientId },
@@ -627,5 +635,6 @@ export async function saveAssessmentAction(_prev: FormState, formData: FormData)
   revalidatePath(`/referrals/clients/${clientId}/matches`);
 
   if (formData.get("then") === "matches") redirect(`/referrals/clients/${clientId}/matches`);
-  return { ok: true, message: empty ? "Assessment cleared." : "Assessment saved. Matches now use it." };
+  if (signing) redirect(`/referrals/clients/${clientId}?signed=1`);
+  return { ok: true, message: empty ? "Assessment cleared." : "Saved. You can come back and finish it any time." };
 }

@@ -109,7 +109,25 @@ export type Assessment = {
   triggers?: string;
   whatHelps?: string;
   goals?: string;
+  // Guided extras: what happened for each risk, and the person's own view
+  riskDetails?: Partial<Record<RiskArea, string>>;
+  personViews?: string;
+  // Sign-off
+  signedBy?: string;
+  signedRole?: string;
+  signedOn?: string; // YYYY-MM-DD
+  personInvolved?: PersonInvolved;
+  personName?: string;
+  reviewBy?: string; // YYYY-MM-DD
 };
+
+export const PERSON_INVOLVED = {
+  YES_AGREED: "Yes, and they agree with it",
+  YES_DISAGREED: "Yes, but they disagree with parts",
+  NO_DECLINED: "No, they didn't want to take part",
+  NO_UNABLE: "No, they weren't able to",
+} as const;
+export type PersonInvolved = keyof typeof PERSON_INVOLVED;
 
 const ACCOMMODATION: AccommodationType[] = ["SINGLE_ROOM", "SHARED_ACCOMMODATION", "MOTHER_AND_BABY_UNIT", "SELF_CONTAINED", "FLAT", "HOUSE", "OTHER"];
 const HOUSEHOLDS: GenderArrangement[] = ["ANY", "FEMALE_ONLY", "MALE_ONLY", "MIXED"];
@@ -133,21 +151,27 @@ export function assessmentFromForm(form: FormData): Assessment {
     .map((a) => a.trim())
     .filter(Boolean)
     .slice(0, 6);
-  const moveBy = text(get("moveBy"), 10);
   const needs: Assessment["needs"] = {};
   for (const key of Object.keys(NEED_AREAS) as NeedArea[]) {
     const v = pick(get(`need_${key}`), Object.keys(NEED_LEVELS) as NeedLevel[]);
     if (v) needs[key] = v;
   }
   const risks: Assessment["risks"] = {};
+  const riskDetails: Assessment["riskDetails"] = {};
   for (const key of Object.keys(RISK_AREAS) as RiskArea[]) {
     const v = pick(get(`risk_${key}`), Object.keys(LEVELS) as Level[]);
     if (v) risks[key] = v;
+    const d = text(get(`riskDetail_${key}`), 1000);
+    if (d) riskDetails[key] = d;
   }
+  const date = (k: string) => {
+    const d = text(get(k), 10);
+    return d && /^\d{4}-\d{2}-\d{2}$/.test(d) ? d : undefined;
+  };
   const clean: Assessment = {
     areas: areas.length ? areas : undefined,
     radiusMiles: num(get("radiusMiles"), 1, 100),
-    moveBy: moveBy && /^\d{4}-\d{2}-\d{2}$/.test(moveBy) ? moveBy : undefined,
+    moveBy: date("moveBy"),
     accommodationTypes: form.getAll("accommodationTypes").map((v) => pick(v, ACCOMMODATION)).filter(Boolean) as AccommodationType[],
     household: pick(get("household"), HOUSEHOLDS),
     gender: pick(get("gender"), Object.keys(GENDERS) as Gender[]),
@@ -164,6 +188,14 @@ export function assessmentFromForm(form: FormData): Assessment {
     triggers: text(get("triggers")),
     whatHelps: text(get("whatHelps")),
     goals: text(get("goals")),
+    riskDetails: Object.keys(riskDetails).length ? riskDetails : undefined,
+    personViews: text(get("personViews")),
+    signedBy: text(get("signedBy"), 120),
+    signedRole: text(get("signedRole"), 120),
+    signedOn: date("signedOn"),
+    personInvolved: pick(get("personInvolved"), Object.keys(PERSON_INVOLVED) as PersonInvolved[]),
+    personName: text(get("personName"), 120),
+    reviewBy: date("reviewBy"),
   };
   if (!clean.accommodationTypes?.length) delete clean.accommodationTypes;
   // The form always sends a blank "facilities" entry, so an empty list means
@@ -197,6 +229,9 @@ export function assessmentCompleteness(a: Assessment) {
   ];
   return Math.round((checks.filter(Boolean).length / checks.length) * 100);
 }
+
+/** Signed means a named person put a date on it. */
+export const isSigned = (a: Assessment) => Boolean(a.signedBy && a.signedOn);
 
 /** Risk areas rated medium or high, for flags and the summary panel. */
 export function raisedRisks(a: Assessment) {

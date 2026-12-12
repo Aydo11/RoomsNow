@@ -13,7 +13,7 @@ import { ageFrom, shortDate, timeAgo } from "@/lib/format";
 import { clsx } from "@/lib/clsx";
 import { referrerNav } from "../../nav";
 import { matchesForClient } from "@/server/client-matches";
-import { assessmentCompleteness, parseAssessment, raisedRisks, SUPPORT_LEVELS, FUNDING } from "@/lib/assessment";
+import { assessmentCompleteness, isSigned, parseAssessment, raisedRisks, SUPPORT_LEVELS, FUNDING } from "@/lib/assessment";
 import { matchBand } from "@/lib/client-matching";
 import { teamFor, teamMemberIds } from "@/lib/referral-team";
 import { CaseOwnerSelect } from "@/components/referral-team-forms";
@@ -250,7 +250,7 @@ export default async function ClientDetailPage({ params }: { params: Promise<{ i
               <div className="flex flex-wrap items-baseline justify-between gap-2">
                 <h2 className="text-[18px]">Needs and risk assessment</h2>
                 <Link href={`/referrals/clients/${client.id}/assessment`} className="text-[14px] text-pine-dark hover:underline">
-                  {completeness ? "Update" : "Add assessment"}
+                  {completeness ? "Open" : "Start assessment"}
                 </Link>
               </div>
               <div className="mt-3 flex items-center gap-3">
@@ -262,6 +262,13 @@ export default async function ClientDetailPage({ params }: { params: Promise<{ i
                   {client.assessedAt ? ` · updated ${shortDate(client.assessedAt)}` : ""}
                 </span>
               </div>
+              {completeness > 0 && (
+                <p className={clsx("mt-3 text-[14px]", isSigned(assessment) ? "text-pine-dark" : "text-clay")}>
+                  {isSigned(assessment)
+                    ? `Signed by ${assessment.signedBy}${assessment.signedRole ? `, ${assessment.signedRole}` : ""} on ${shortDate(assessment.signedOn!)}${assessment.reviewBy ? ` · review by ${shortDate(assessment.reviewBy)}` : ""}`
+                    : "Not signed yet. Open it and go to the last question to sign and date it."}
+                </p>
+              )}
               {completeness > 0 && (
                 <dl className="mt-4 grid gap-3 text-[14px] sm:grid-cols-2">
                   {assessment.supportLevel && (
