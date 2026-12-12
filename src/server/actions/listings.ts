@@ -149,7 +149,7 @@ export async function saveListingAction(_prev: FormState, formData: FormData): P
   let listingId = id;
 
   if (id) {
-    const existing = await db.listing.findUnique({ where: { id }, select: { companyId: true, propertyId: true } });
+    const existing = await db.listing.findUnique({ where: { id }, select: { companyId: true, propertyId: true, pausedReason: true } });
     if (!existing) return { ok: false, errors: { form: "Advert not found." }, values: raw };
     await assertCompanyAccess(user, existing.companyId);
     // A listing normally always has at least one room from the moment it's
@@ -160,7 +160,8 @@ export async function saveListingAction(_prev: FormState, formData: FormData): P
     const existingRoomCount = await db.room.count({ where: { listingId: id } });
     await db.$transaction([
       db.property.update({ where: { id: existing.propertyId }, data: propertyFields }),
-      db.listing.update({ where: { id }, data: listingFields }),
+      // Editing never un-hides an advert that's over the plan's limit.
+      db.listing.update({ where: { id }, data: existing.pausedReason === "PLAN_LIMIT" ? { ...listingFields, pausedReason: "PLAN_LIMIT" } : listingFields }),
       ...(existingRoomCount === 0
         ? [
             db.room.createMany({
@@ -498,6 +499,17 @@ export async function setListingStatusAction(
   // A provider can pause or archive, but cannot self-approve an unapproved advert.
   if (status === "ACTIVE" && !["PAUSED", "ACTIVE"].includes(listing.status)) {
     return { ok: false, message: "Only a paused advert can be made live directly — submit for review otherwise." };
+  }
+  if (status === "ACTIVE" && listing.status === "PAUSED") {
+    const limits = await planLimits(listing.companyId);
+    const max = limits.membership.maxListings;
+    const live = await db.listing.count({ where: { companyId: listing.companyId, status: "ACTIVE" } });
+    if (max !== -1 && live >= max) {
+      return {
+        ok: false,
+        message: `Your ${limits.membership.name} plan allows ${max} live advert${max === 1 ? "" : "s"}. Renew or upgrade your membership to bring this one back.`,
+      };
+    }
   }
   // Unarchiving deliberately lands back in Draft, not straight to Active: an
   // archived advert may be stale (rent, availability, staff have all moved on

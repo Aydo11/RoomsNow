@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { membershipEndingStage, membershipLosses, stillCoveredAfter } from "../src/lib/membership-expiry-rules";
+import { membershipEndingStage, membershipLosses, planLimitChanges, stillCoveredAfter } from "../src/lib/membership-expiry-rules";
 
 const now = new Date("2026-12-01T12:00:00Z");
 const day = 24 * 60 * 60 * 1000;
@@ -40,4 +40,15 @@ test("lists what the free plan doesn't have", () => {
   assert.ok(losing.includes("Priority placement in search results"));
   assert.ok(losing.includes("3 included boosts every month"));
   assert.ok(!losing.includes("Advert analytics: views, enquiries and referrals"));
+});
+
+test("hides the newest adverts over the plan limit and brings them back on renewal", () => {
+  const ad = (id: string, days: number) => ({ id, createdAt: at(days) });
+  const live = [ad("c", -1), ad("a", -30), ad("b", -10)];
+  assert.deepEqual(planLimitChanges(live, [], 2), { hide: ["c"], restore: [] });
+  assert.deepEqual(planLimitChanges(live, [], 3), { hide: [], restore: [] });
+  const hidden = [ad("e", -2), ad("d", -5)];
+  assert.deepEqual(planLimitChanges([ad("a", -30)], hidden, 2), { hide: [], restore: ["d"] });
+  assert.deepEqual(planLimitChanges([ad("a", -30)], hidden, 6), { hide: [], restore: ["d", "e"] });
+  assert.deepEqual(planLimitChanges([ad("a", -30)], hidden, -1), { hide: [], restore: ["d", "e"] });
 });

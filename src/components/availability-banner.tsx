@@ -10,6 +10,7 @@ const REASON_COPY: Record<string, string> = {
   NO_AVAILABILITY: "This was paused automatically because every room was marked unavailable.",
   STALE: "This was paused automatically because nobody confirmed it was still available.",
   NO_REPLIES: "This was paused automatically because people have been waiting over 30 days for a reply to their messages.",
+  PLAN_LIMIT: "Your membership has ended and this advert is over your plan's advert limit, so it's hidden from search. Nothing has been deleted.",
 };
 
 /**
@@ -45,7 +46,9 @@ export function AvailabilityBanner({
       <div className="card mt-4 border-clay/30 bg-clay-light/60 p-4">
         <p className="text-[14px] font-semibold text-clay">Paused automatically</p>
         <p className="mt-1 text-[14px] text-ink-soft">{REASON_COPY[pausedReason]}</p>
-        {pausedReason === "NO_REPLIES" ? (
+        {pausedReason === "PLAN_LIMIT" ? (
+          <a href="/provider/membership" className="btn-primary mt-3 inline-flex">Renew membership to bring it back</a>
+        ) : pausedReason === "NO_REPLIES" ? (
           <a href="/messages" className="btn-primary mt-3 inline-flex">Reply to messages to bring it back</a>
         ) : pausedReason === "STALE" ? (
           <button className="btn-primary mt-3" disabled={pending} onClick={() => confirm(true)}>

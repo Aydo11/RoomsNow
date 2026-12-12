@@ -659,7 +659,9 @@ model Listing {
   availableFrom  DateTime?
 
   /// Set by the system when it pauses an advert on the provider's behalf —
-  /// "NO_AVAILABILITY" (every room stopped being lettable) or "STALE" (a
+  /// "NO_AVAILABILITY" (every room stopped being lettable), "PLAN_LIMIT"
+  /// (over the plan's advert limit after a membership ended, see
+  /// syncPlanLimitLock in src/lib/membership-expiry.ts) or "STALE" (a
   /// "still available?" nudge went unanswered). Null when live, or when a
   /// person paused it themselves. Read by syncListingAvailability and
   /// runListingFreshnessCheck (src/lib/listing-availability.ts) to

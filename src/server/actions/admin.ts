@@ -8,6 +8,7 @@ import { notify, notifyCompany } from "@/lib/notify";
 import { sendWhatsappSetupInstructions } from "@/lib/whatsapp-setup-email";
 import { notifyInstantSavedSearches } from "@/lib/saved-search-alerts";
 import { syncListingAvailability } from "@/lib/listing-availability";
+import { syncPlanLimitLock } from "@/lib/membership-expiry";
 import type { ReportStatus } from "@prisma/client";
 import { z } from "zod";
 import type { VerificationChecks } from "@/lib/verification";
@@ -357,6 +358,7 @@ export async function manageProviderMembershipGrantAction(
       targetId: companyId,
       metadata: { reason },
     });
+    await syncPlanLimitLock(companyId);
     revalidateMembershipPaths();
     return { ok: true, message: `Complimentary membership removed from ${company.name}.` };
   }
@@ -449,6 +451,7 @@ export async function manageProviderMembershipGrantAction(
       reason,
     },
   });
+  if (membership) await syncPlanLimitLock(companyId);
   revalidateMembershipPaths();
   return { ok: true, message: `${parts.join(" and ")} granted to ${company.name}.` };
 }

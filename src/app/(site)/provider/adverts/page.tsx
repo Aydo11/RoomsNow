@@ -60,6 +60,8 @@ export default async function ProviderAdvertsPage({
     mediaByListing.set(row.listingId, items);
   }
 
+  const hiddenByPlan = listings.filter((l) => l.status === "PAUSED" && l.pausedReason === "PLAN_LIMIT").length;
+
   return (
     <DashboardShell
       title="My adverts"
@@ -78,6 +80,16 @@ export default async function ProviderAdvertsPage({
         )
       }
     >
+      {hiddenByPlan > 0 && (
+        <div role="status" className="card mb-4 flex flex-wrap items-center justify-between gap-3 border-clay/30 bg-clay-light/60 p-4">
+          <p className="text-[14px] text-ink-soft">
+            <span className="font-semibold text-clay">Your membership has ended.</span>{" "}
+            {hiddenByPlan} advert{hiddenByPlan === 1 ? " is" : "s are"} over the {limits.membership.name} plan limit, so{" "}
+            {hiddenByPlan === 1 ? "it is" : "they are"} hidden from search. Nothing has been deleted.
+          </p>
+          <Link href="/provider/membership" className="btn-primary">Renew membership</Link>
+        </div>
+      )}
       {boostPurchase === "complete" && <SuccessCelebration kind="boost-purchase" clearQueryParam="boost_pack" />}
       {boostPurchase === "complete" && (
         <p className="mb-4 rounded-[10px] border border-pine/30 bg-pine-light px-4 py-3 text-[14px] text-pine-dark">
@@ -101,7 +113,20 @@ export default async function ProviderAdvertsPage({
         <ul className="space-y-4">
           {listings.map((listing) => (
             <li key={listing.id} data-advert-card className="card relative overflow-hidden p-4 sm:p-5">
-              <div className="grid min-w-0 gap-4 sm:grid-cols-[8rem_minmax(0,1fr)] sm:items-start sm:gap-5">
+              <div className="relative">
+              {listing.pausedReason === "PLAN_LIMIT" && (
+                <div className="absolute inset-0 z-10 grid place-items-center rounded-[10px] bg-paper/40 p-4 text-center">
+                  <div>
+                    <p className="text-[15px] font-semibold text-ink">Hidden: over your plan&apos;s advert limit</p>
+                    <p className="mt-1 text-[13px] text-ink-soft">Renew your membership and it goes live again straight away.</p>
+                    <Link href="/provider/membership" className="btn-primary mt-3 inline-flex">Renew membership</Link>
+                  </div>
+                </div>
+              )}
+              <div
+                aria-hidden={listing.pausedReason === "PLAN_LIMIT" || undefined}
+                className={`grid min-w-0 gap-4 sm:grid-cols-[8rem_minmax(0,1fr)] sm:items-start sm:gap-5 ${listing.pausedReason === "PLAN_LIMIT" ? "pointer-events-none select-none blur-sm" : ""}`}
+              >
                 <div className="aspect-video w-full overflow-hidden rounded-[10px] bg-paper-sunk sm:aspect-4/3">
                   {coverImage(listing.media)?.isVideoFile ? (
                     <video src={videoPosterSrc(coverImage(listing.media)!.url)} preload="metadata" muted playsInline className="h-full w-full bg-black object-contain" />
@@ -142,7 +167,7 @@ export default async function ProviderAdvertsPage({
                       Not approved: {listing.rejectionNote}
                     </p>
                   )}
-                  {listing.status === "PAUSED" && listing.pausedReason && (
+                  {listing.status === "PAUSED" && listing.pausedReason && listing.pausedReason !== "PLAN_LIMIT" && (
                     <p className="mt-3 rounded-[10px] bg-clay-light px-3 py-2 text-[13px] text-clay">
                       Paused automatically —{" "}
                       {listing.pausedReason === "STALE"
@@ -170,6 +195,7 @@ export default async function ProviderAdvertsPage({
                     </div>
                   )}
                 </div>
+              </div>
               </div>
 
               <div className="mt-4 border-t border-line pt-4">

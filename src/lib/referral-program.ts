@@ -177,6 +177,10 @@ async function grantReferralRewardIfEarned(referrerCompanyId: string) {
     });
   });
 
+  if (!alreadyOnBusiness && owner) {
+    const { syncPlanLimitLock } = await import("./membership-expiry");
+    await syncPlanLimitLock(referrerCompanyId).catch((error) => console.error("[plan-limit-lock] failed", error));
+  }
   await notifyCompany(referrerCompanyId, {
     type: "MEMBERSHIP",
     title: "Referral reward unlocked!",
