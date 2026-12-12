@@ -3,7 +3,9 @@ import { db } from "./db";
 import { notifyCompany, sendEmail } from "./notify";
 import { shortDate } from "./format";
 import { renderMembershipExpiryEmail, renderMembershipExpiryText } from "./email-template";
-import { membershipEndingStage, membershipLosses, stillCoveredAfter } from "./membership-expiry-rules";
+import { membershipEndingStage, membershipLosses, planLimitChanges, stillCoveredAfter } from "./membership-expiry-rules";
+import { planLimits } from "./billing";
+import { syncListingAvailability } from "./listing-availability";
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 
@@ -85,6 +87,66 @@ export async function runMembershipExpiryReminders(now = new Date()) {
   return { reminded };
 }
 
+/**
+ * Keeps a provider's live adverts within their plan. When a paid plan ends,
+ * adverts over the new limit are paused with pausedReason "PLAN_LIMIT"
+ * (nothing is deleted) and the provider is told how to renew. When the plan
+ * comes back, those adverts go live again. Runs hourly and on plan changes.
+ */
+export async function syncPlanLimitLock(companyId: string) {
+  const limits = await planLimits(companyId);
+  const [live, hidden] = await Promise.all([
+    db.listing.findMany({ where: { companyId, status: "ACTIVE" }, select: { id: true, createdAt: true } }),
+    db.listing.findMany({ where: { companyId, status: "PAUSED", pausedReason: "PLAN_LIMIT" }, select: { id: true, createdAt: true } }),
+  ]);
+  const { hide, restore } = planLimitChanges(live, hidden, limits.membership.maxListings);
+  const n = (count: number) => `${count} advert${count === 1 ? "" : "s"}`;
+
+  if (hide.length) {
+    await db.listing.updateMany({ where: { id: { in: hide }, status: "ACTIVE" }, data: { status: "PAUSED", pausedReason: "PLAN_LIMIT" } });
+    await notifyCompany(companyId, {
+      type: "MEMBERSHIP",
+      title: `Your membership has ended: ${n(hide.length)} hidden`,
+      body: `The ${limits.membership.name} plan allows ${limits.membership.maxListings} live advert${limits.membership.maxListings === 1 ? "" : "s"}, so ${n(hide.length)} are hidden from search. Nothing has been deleted. Renew your membership and they go live again straight away.`,
+      href: "/provider/membership",
+      email: true,
+    });
+  }
+  if (restore.length) {
+    await db.listing.updateMany({
+      where: { id: { in: restore }, status: "PAUSED", pausedReason: "PLAN_LIMIT" },
+      data: { status: "ACTIVE", pausedReason: null, availabilityConfirmedAt: new Date(), staleNudgeSentAt: null },
+    });
+    // Pauses any that have no lettable room left, with that reason instead.
+    for (const id of restore) await syncListingAvailability(id);
+    await notifyCompany(companyId, {
+      type: "MEMBERSHIP",
+      title: `${n(restore.length)} live again`,
+      body: `Thanks for renewing. ${n(restore.length)} that were hidden when your membership ended ${restore.length === 1 ? "is" : "are"} back in search.`,
+      href: "/provider/adverts",
+    });
+  }
+  return { hidden: hide.length, restored: restore.length };
+}
+
+/** Hourly: checks every provider that could be over its limit or has hidden adverts. */
+export async function runPlanLimitLocks() {
+  const free = await db.membership.findUnique({ where: { tier: "FREE" }, select: { maxListings: true } });
+  const [overFree, withHidden] = await Promise.all([
+    db.listing.groupBy({
+      by: ["companyId"],
+      where: { status: "ACTIVE" },
+      _count: { _all: true },
+      having: { companyId: { _count: { gt: free?.maxListings ?? 0 } } },
+    }),
+    db.listing.findMany({ where: { status: "PAUSED", pausedReason: "PLAN_LIMIT" }, distinct: ["companyId"], select: { companyId: true } }),
+  ]);
+  const companyIds = new Set([...overFree.map((r) => r.companyId), ...withHidden.map((r) => r.companyId)]);
+  for (const companyId of companyIds) {
+    await syncPlanLimitLock(companyId).catch((error) => console.error("[plan-limit-lock] failed", companyId, error));
+  }
+}
+
 let scheduled = false;
 
 /** Called once from instrumentation.ts; then hourly. */
@@ -93,6 +155,7 @@ export function scheduleMembershipExpiryReminders() {
   scheduled = true;
   const run = () => {
     runMembershipExpiryReminders().catch((error) => console.error("[membership-expiry] failed", error));
+    runPlanLimitLocks().catch((error) => console.error("[plan-limit-lock] failed", error));
   };
   setTimeout(run, 510_000);
   setInterval(run, 60 * 60 * 1000);

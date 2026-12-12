@@ -545,7 +545,7 @@ export async function applySubscriptionChange(params: {
 }) {
   const membership = await db.membership.findUnique({ where: { tier: params.tier } });
   if (!membership) throw new Error(`Unknown membership tier ${params.tier}`);
-  return db.subscription.upsert({
+  const subscription = await db.subscription.upsert({
     where: { companyId: params.companyId },
     create: {
       companyId: params.companyId, membershipId: membership.id, status: params.status ?? "ACTIVE",
@@ -563,6 +563,10 @@ export async function applySubscriptionChange(params: {
       cancelAtPeriodEnd: params.cancelAtPeriodEnd ?? false,
     },
   });
+  // Renewing brings hidden adverts straight back; a lapse hides any over the limit.
+  const { syncPlanLimitLock } = await import("./membership-expiry");
+  await syncPlanLimitLock(params.companyId).catch((error) => console.error("[plan-limit-lock] failed", error));
+  return subscription;
 }
 
 /**

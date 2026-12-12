@@ -51,3 +51,17 @@ export function membershipLosses(plan: Plan, free: Plan | null) {
   losing.push("The location map on your adverts");
   return losing;
 }
+
+type AdvertAge = { id: string; createdAt: Date };
+
+/**
+ * Which live adverts to hide (over the plan's limit) or hidden ones to bring
+ * back (room on the plan again). The oldest adverts stay live. `max` -1 is
+ * unlimited.
+ */
+export function planLimitChanges(live: AdvertAge[], hidden: AdvertAge[], max: number) {
+  const oldestFirst = (list: AdvertAge[]) => [...list].sort((a, b) => a.createdAt.getTime() - b.createdAt.getTime());
+  if (max >= 0 && live.length > max) return { hide: oldestFirst(live).slice(max).map((l) => l.id), restore: [] };
+  const room = max < 0 ? hidden.length : max - live.length;
+  return { hide: [], restore: oldestFirst(hidden).slice(0, room).map((l) => l.id) };
+}
