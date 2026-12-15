@@ -152,6 +152,7 @@ export function CompanyForm({
 }: {
   company: {
     name: string;
+    pendingName?: string | null;
     tradingName: string;
     registrationNumber: string;
     email: string;
@@ -200,7 +201,12 @@ export function CompanyForm({
       </div>
 
       <div className="grid gap-4 sm:grid-cols-2">
-        <Field label="Organisation name" name="name" error={state.errors?.name}>
+        <Field
+          label="Organisation name"
+          name="name"
+          error={state.errors?.name}
+          hint={company.pendingName ? `Waiting for RoomsNow to approve “${company.pendingName}”.` : "A new name shows once RoomsNow approves it."}
+        >
           <input id="name" name="name" defaultValue={company.name} className="field" />
         </Field>
         <Field label="Trading name" name="tradingName">

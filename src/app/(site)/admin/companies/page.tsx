@@ -4,7 +4,7 @@ import { db } from "@/lib/db";
 import { requireAdmin } from "@/lib/rbac";
 import { mailshotRecipientEmails } from "@/lib/audit";
 import { DashboardShell, DataTable } from "@/components/dashboard-shell";
-import { AccountToggle } from "@/components/admin-controls";
+import { AccountToggle, CompanyNameEditor, CompanyNameReview } from "@/components/admin-controls";
 import { AdminFilters, AdminFilterField } from "@/components/admin-filters";
 import { adminNav } from "../nav";
 import { shortDate } from "@/lib/format";
@@ -36,7 +36,7 @@ export default async function AdminCompaniesPage({ searchParams }: { searchParam
   if (source === "MAILSHOT") where.email = { in: Array.from(mailshotEmails) };
   if (source === "ORGANIC") where.email = { notIn: Array.from(mailshotEmails) };
 
-  const [nav, companies, total] = await Promise.all([
+  const [nav, companies, total, nameRequests] = await Promise.all([
     adminNav(),
     db.company.findMany({
       where,
@@ -60,7 +60,17 @@ export default async function AdminCompaniesPage({ searchParams }: { searchParam
       },
     }),
     db.company.count({ where }),
+    db.company.findMany({
+      where: { pendingName: { not: null } },
+      orderBy: { pendingNameAt: "asc" },
+      select: { id: true, slug: true, name: true, pendingName: true, pendingNameAt: true, pendingNameBy: true },
+    }),
   ]);
+  const requesters = await db.user.findMany({
+    where: { id: { in: nameRequests.map((r) => r.pendingNameBy).filter((id): id is string => Boolean(id)) } },
+    select: { id: true, firstName: true, lastName: true, email: true },
+  });
+  const requesterById = new Map(requesters.map((u) => [u.id, u]));
 
   const exportQuery = new URLSearchParams();
   if (q) exportQuery.set("q", q);
@@ -86,6 +96,25 @@ export default async function AdminCompaniesPage({ searchParams }: { searchParam
         </div>
       }
     >
+      {nameRequests.length > 0 && (
+        <section className="mb-6">
+          <h2 className="mb-2 text-[15px] font-semibold">Name change requests</h2>
+          <DataTable compact head={["Current name", "Requested name", "Asked by", "Asked", ""]}>
+            {nameRequests.map((r) => {
+              const by = r.pendingNameBy ? requesterById.get(r.pendingNameBy) : undefined;
+              return (
+                <tr key={r.id}>
+                  <td className="px-4 py-3"><Link href={`/companies/${r.slug}`} className="hover:text-pine-dark">{r.name}</Link></td>
+                  <td className="px-4 py-3 font-semibold">{r.pendingName}</td>
+                  <td className="px-4 py-3 text-ink-soft">{by ? `${by.firstName} ${by.lastName} (${by.email})` : "Unknown"}</td>
+                  <td className="px-4 py-3 text-ink-soft">{r.pendingNameAt ? shortDate(r.pendingNameAt) : ""}</td>
+                  <td className="px-4 py-3 text-right"><CompanyNameReview id={r.id} /></td>
+                </tr>
+              );
+            })}
+          </DataTable>
+        </section>
+      )}
       <AdminFilters>
         <AdminFilterField label="Search" wide><input className="field" name="q" defaultValue={q} placeholder="Name, email or city" /></AdminFilterField>
         <AdminFilterField label="Account status"><select className="field" name="status" defaultValue={status ?? ""}><option value="">All statuses</option>{Object.values(AccountStatus).map((value) => <option key={value} value={value}>{value.toLowerCase()}</option>)}</select></AdminFilterField>
@@ -112,6 +141,8 @@ export default async function AdminCompaniesPage({ searchParams }: { searchParam
                 <Link href={`/companies/${company.slug}`} className="hover:text-pine-dark">
                   {company.name}
                 </Link>
+                {company.pendingName && <div className="text-[12px] text-amber-700">Asked to rename to “{company.pendingName}”</div>}
+                <div><CompanyNameEditor id={company.id} name={company.name} /></div>
               </td>
               <td className="px-4 py-3">
                 {fromMailshot ? (
