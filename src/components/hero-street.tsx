@@ -1,8 +1,5 @@
 /**
- * The homepage "live map": a faint street grid along the bottom of the hero.
- * Map pins drop onto it one after another with a ripple and a little
- * "Room free · Erdington" tag, while light pulses run along the roads.
- * It reads as "rooms are coming up near you, right now".
+ * Decorative map for area and SEO pages. Callers supply the text above it.
  *
  * Pure SVG + CSS (transform/opacity only, no filters) so it stays cheap on
  * phones. Everything sits still, with every pin showing, for anyone who
@@ -41,15 +38,15 @@ const PARKS: [number, number, number, number][] = [
 ];
 
 /** Pins in the order they drop. Spread out so the eye travels across the map. */
-const PINS: { x: number; y: number; label: string }[] = [
-  { x: 700, y: 160, label: "Room free · Erdington" },
-  { x: 1250, y: 78, label: "£115/wk · Aston" },
-  { x: 330, y: 238, label: "Bills incl. · Handsworth" },
-  { x: 1060, y: 238, label: "Room free · Selly Oak" },
-  { x: 520, y: 78, label: "Verified · Moseley" },
-  { x: 1440, y: 160, label: "Room free · Digbeth" },
-  { x: 880, y: 78, label: "En-suite · Edgbaston" },
-  { x: 140, y: 160, label: "Room free · Perry Barr" },
+const PINS: { x: number; y: number }[] = [
+  { x: 700, y: 160 },
+  { x: 1250, y: 78 },
+  { x: 330, y: 238 },
+  { x: 1060, y: 238 },
+  { x: 520, y: 78 },
+  { x: 1440, y: 160 },
+  { x: 880, y: 78 },
+  { x: 140, y: 160 },
 ];
 const CYCLE = PINS.length * STEP;
 
@@ -65,14 +62,9 @@ const PULSES: { road: number; dur: number; delay: number; reverse?: boolean }[] 
 
 export type StreetPill = { at: number; label: string; tone: "amber" | "blue" | "green" };
 
-const DEFAULT_PILLS: StreetPill[] = [
-  { at: 0.24, label: "Room free · Erdington", tone: "amber" },
-  { at: 0.52, label: "Bills included", tone: "blue" },
-  { at: 0.79, label: "Verified provider", tone: "green" },
-];
 
 /** `pills` are the little cards that pop up in turn above the map (0–1 sets where along it, and when). */
-export function HeroStreet({ pills = DEFAULT_PILLS, className }: { pills?: StreetPill[]; className?: string }) {
+export function HeroStreet({ pills = [], className }: { pills?: StreetPill[]; className?: string }) {
   return (
     <div className={className ? `hero-street ${className}` : "hero-street"} aria-hidden="true" style={{ ["--street-cycle" as string]: `${CYCLE}s` }}>
       {pills.map((pill) => (
@@ -133,9 +125,8 @@ export function HeroStreet({ pills = DEFAULT_PILLS, className }: { pills?: Stree
 
         {PINS.map((pin, i) => {
           const delay = `${(i * STEP).toFixed(2)}s`;
-          const tagW = pin.label.length * 7.4 + 30;
           return (
-            <g key={pin.label} transform={`translate(${pin.x} ${pin.y})`}>
+            <g key={pin.x} transform={`translate(${pin.x} ${pin.y})`}>
               <circle className="map-ripple" r="14" style={{ animationDelay: delay }} />
               <g className="map-pin" style={{ animationDelay: delay }}>
                 <circle className="map-pin-glow" cy="-20" r="34" fill="url(#map-glow-grad)" />
@@ -144,13 +135,6 @@ export function HeroStreet({ pills = DEFAULT_PILLS, className }: { pills?: Stree
                 <path className="map-pin-body" d="M0 0 C-3 -7 -12 -13 -12 -22 A12 12 0 0 1 12 -22 C12 -13 3 -7 0 0 Z" />
                 <circle className="map-pin-eye" cy="-22" r="4.5" />
                 </g>
-              </g>
-              <g className="map-tag" style={{ animationDelay: delay }}>
-                <rect x={-tagW / 2} y="-78" width={tagW} height="24" rx="12" className="map-tag-bg" />
-                <circle cx={-tagW / 2 + 15} cy="-66" r="3.5" className="map-tag-dot" />
-                <text x={-tagW / 2 + 25} y="-61.5" className="map-tag-text">
-                  {pin.label}
-                </text>
               </g>
             </g>
           );

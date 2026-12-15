@@ -166,11 +166,11 @@ export function ListingCard({
         </div>
 
         {listing.housingBenefit && (
-          <div className="benefits-strip mt-3 flex items-center gap-2.5 rounded-[12px] border px-3 py-2">
-            <span className="grid h-6 w-6 shrink-0 place-items-center rounded-full bg-[#1F9D6B] text-white" aria-hidden="true">
+          <div className="benefits-strip mt-3 flex items-center gap-2 rounded-[10px] border px-2.5 py-1.5">
+            <span className="grid h-5 w-5 shrink-0 place-items-center rounded-full bg-[#1766a8] text-white" aria-hidden="true">
               <svg viewBox="0 0 16 16" className="h-3.5 w-3.5" fill="currentColor"><path d="M6.2 11.6 2.6 8l1-1 2.6 2.6L12.4 3.4l1 1-7.2 7.2Z" /></svg>
             </span>
-            <span className="min-w-0 leading-tight">
+            <span className="flex min-w-0 flex-wrap items-baseline gap-x-2 gap-y-0.5 leading-tight">
               <strong className="block text-[13.5px] font-bold">Benefits accepted</strong>
               <span className="benefits-strip-sub block text-[12px]">Including Universal Credit</span>
             </span>

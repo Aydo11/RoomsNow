@@ -1,0 +1,43 @@
+.scene {
+  pointer-events: none;
+  color: white;
+  overflow: hidden;
+}
+.scene svg {
+  width: 100%;
+  height: clamp(144px, 17.92vw, 330px);
+  display: block;
+}
+:global(html[data-theme="dark"]) .scene {
+  color: #395678;
+  background: linear-gradient(transparent, #274865);
+}
+:global(html[data-theme="dark"]) .scene svg { filter: brightness(.85); }
+.bus { transform: translateX(544px); }
+.light { opacity: var(--warmth, .12); }
+.scene > svg > g:nth-of-type(odd) > use:nth-of-type(2),
+.scene > svg > g:nth-of-type(even) > use:nth-of-type(3) {
+  --warmth: .92;
+  --switch: 1.6s;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .bus { animation: arrive 4.8s cubic-bezier(.22,.45,.44,1) both; }
+  .pin { animation: settle 1s .25s both; }
+  .clouds { animation: drift 4.8s ease-out both; }
+  .light { animation: lightUp .7s var(--switch, .6s) backwards; }
+}
+@keyframes arrive {
+  from { transform: translateX(-120px); }
+  to { transform: translateX(544px); }
+}
+@keyframes drift { from { transform: translateX(-42px); } }
+@keyframes settle {
+  0% { opacity: 0; transform: translateY(-14px) scale(.7); }
+  60% { opacity: 1; transform: translateY(4px) scale(1.04); }
+  82% { transform: translateY(-3px); }
+  100% { transform: none; }
+}
+@keyframes lightUp {
+  0% { opacity: 0; }
+  100% { opacity: var(--warmth, .12); }
+}

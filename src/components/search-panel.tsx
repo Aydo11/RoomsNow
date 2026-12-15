@@ -72,7 +72,18 @@ function SearchPanelForm({ size }: { size: "hero" | "compact" }) {
       </div>
 
       <div className="min-w-0 sm:contents">
-        <button type="button" onClick={() => setOptionsOpen(!optionsOpen)} aria-expanded={optionsOpen} aria-controls={`search-options-${size}`} className="cursor-pointer py-2 text-left text-[14px] font-medium text-pine-dark sm:hidden">{refinements.length ? `Search options (${refinements.length} selected)` : "Support, move-in date and other options"}</button>
+        <button
+          type="button"
+          onClick={() => setOptionsOpen(!optionsOpen)}
+          aria-expanded={optionsOpen}
+          aria-controls={`search-options-${size}`}
+          className="flex min-h-11 w-full cursor-pointer items-center justify-between gap-2 rounded-xl border border-line px-3 text-left text-[14px] font-semibold text-pine-dark sm:hidden"
+        >
+          {refinements.length ? `Search options (${refinements.length} selected)` : "Support, move-in date and other options"}
+          <svg aria-hidden="true" viewBox="0 0 20 20" className={`size-5 shrink-0 motion-safe:transition-transform ${optionsOpen ? "rotate-180" : ""}`}>
+            <path d="m5 8 5 5 5-5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+          </svg>
+        </button>
         <div id={`search-options-${size}`} className={`${optionsOpen ? "grid" : "hidden"} min-w-0 gap-3 pt-2 sm:contents`}>
       <div className="min-w-0">
         <label className="label" htmlFor="support">Support needed</label>

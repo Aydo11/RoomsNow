@@ -11,7 +11,7 @@ import { JsonLd, locationSlug, pageMetadata } from "@/lib/seo";
 import { guides } from "@/lib/guides";
 import { getCurrentUser } from "@/lib/session";
 import { RecentlyViewed } from "@/components/recently-viewed";
-import { HeroStreet } from "@/components/hero-street";
+import { Neighbourhood } from "@/components/neighbourhood";
 import { RoomMarquee } from "@/components/room-marquee";
 import { COVER_MEDIA } from "@/lib/cover-image";
 import { SpotlightCarousel } from "@/components/home-spotlight";
@@ -185,7 +185,7 @@ export default function HomePage() {
             ))}
           </ul>
         </div>
-        <HeroStreet pills={[]} />
+        <Neighbourhood />
       </section>
 
       <Suspense fallback={null}>
