@@ -21,7 +21,7 @@ export type StarEntry = { area: string; level: number | null; dueAt: Date | null
 export type DocType =
   | "SESSION_NOTE" | "NEEDS_ASSESSMENT" | "RISK_ASSESSMENT" | "SUPPORT_PLAN" | "LICENCE" | "CONTACT_LOG"
   | "EXIT_FORM" | "WARNING_LETTER" | "MISSING_PERSON" | "ID_PROOF" | "OTHER";
-export type Doc = { type: DocType; text: string; fields: Record<string, string>; file: string; worker: string | null; date: Date | null };
+export type Doc = { type: DocType; text: string; fields: Record<string, string>; file: string; worker: string | null; date: Date | null; signature?: "signed" | "unsigned" | "no_box" | "unknown" };
 
 export const DOC_TYPE_LABEL: Record<DocType, string> = {
   SESSION_NOTE: "Session note", NEEDS_ASSESSMENT: "Needs assessment", RISK_ASSESSMENT: "Risk assessment / STAR",
@@ -236,6 +236,54 @@ export function field(fields: Record<string, string>, labels: readonly string[])
   return null;
 }
 
+const SIGN_WORD = /\b(signature|signed|sign)\b(?!-)/i;
+const E_SIGNED = /\[(signature mark|digital signature)\]|\b(docu ?signed by|digitally signed by|electronically signed|signed electronically|e-?signed by)\b/i;
+/** Other boxes found beside a signature: "Date: ___", "Print name". */
+const OTHER_LABEL = /\b(date|dated|print(ed)? name|name|position|role|job title|on behalf of)\b\s*[:.…_]/i;
+
+/** A signature box's content counts when it holds a picture or a typed name, not only lines or dots. */
+function signedValue(v: string | undefined): boolean {
+  if (!v) return false;
+  if (/\[image\]/.test(v)) return true;
+  if (/:\s*$/.test(v)) return false; // another label, e.g. "Support worker signature:"
+  const cut = v.search(OTHER_LABEL);
+  const own = (cut >= 0 ? v.slice(0, cut) : v).replace(/[^A-Za-z]+/g, " ").trim();
+  return !SIGN_WORD.test(own) && own.replace(/\b(date|name|print)\b/gi, "").replace(/\s/g, "").length >= 2 && own.split(" ").length <= 6;
+}
+
+/**
+ * Whether a form is signed: "signed" (a box with a picture, typed name or an
+ * e-signature), "unsigned" (it has signature boxes and all are empty) or
+ * "no_box" (no signature box found).
+ */
+export function signatureState(text: string): "signed" | "unsigned" | "no_box" {
+  if (E_SIGNED.test(text)) return "signed";
+  const rows = text.split("\n").map((l) => l.split(/\s*\|\s*|\t+/).map((c) => c.trim()));
+  let boxes = 0;
+  for (let i = 0; i < rows.length; i++) {
+    const cells = rows[i];
+    for (let c = 0; c < cells.length; c++) {
+      const m = cells[c].match(/^([^:]*?)(?::\s*(.*))?$/)!;
+      const label = m[1];
+      // A label, not a sentence: "Resident signature:", "Signed by the Licensee", a table heading.
+      if (!SIGN_WORD.test(label) || label.split(/\s+/).length > 8) continue;
+      // With no colon, the sign word must start or end it ("Resident signature"), so "Complete and sign the SD-1" is prose.
+      if (m[2] === undefined && !/^\W*(signature|signed|sign)\b|\b(signature|signed|sign)\W*$/i.test(label.replace(/\s*\[image\]\s*/g, ""))) continue;
+      boxes += 1;
+      const next = rows.slice(i + 1).find((r) => r.some(Boolean));
+      const candidates = [
+        m[2],
+        /\[image\]/.test(label) ? label : undefined, // "Signature [image]" with no colon
+        cells[c + 1] !== undefined && !SIGN_WORD.test(cells[c + 1]) && !/:\s*$/.test(cells[c + 1]) ? cells[c + 1] : undefined,
+        next && next.length === cells.length && cells.length > 1 ? next[c] : undefined, // the same column on the row below
+        next && next.length === 1 && c === cells.length - 1 && !/:/.test(next[0]) && !SIGN_WORD.test(next[0]) ? next[0] : undefined, // the line below
+      ];
+      if (candidates.some(signedValue)) return "signed";
+    }
+  }
+  return boxes ? "unsigned" : "no_box";
+}
+
 export function readDoc(name: string, text: string): Doc & { resident: string | null } {
   const fields = formFields(text);
   const type = classify(name, text);
@@ -243,6 +291,7 @@ export function readDoc(name: string, text: string): Doc & { resident: string | 
     type,
     text,
     fields,
+    signature: signatureState(text),
     file: name,
     resident: field(fields, FIELD_LABELS.resident) || residentFromFileName(name),
     worker: field(fields, FIELD_LABELS.worker) || null,

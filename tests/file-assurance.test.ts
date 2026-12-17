@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { deflateRawSync } from "node:zlib";
 import { extract, decodeText, docxText, xlsxSheets, pdfText } from "../src/lib/file-assurance/extract";
-import { classify, parseDate, readDoc, readTable, residentFromFileName, formFields } from "../src/lib/file-assurance/records";
+import { classify, parseDate, readDoc, readTable, residentFromFileName, formFields, signatureState, type Doc } from "../src/lib/file-assurance/records";
 import { checkResident, copiedRecords, rate, DEFAULT_THRESHOLDS, type Finding } from "../src/lib/file-assurance/checks";
 import { redact, hasCredentials } from "../src/lib/file-assurance/redact";
 import { runAudit, compareRuns } from "../src/lib/file-assurance/run";
@@ -203,6 +203,36 @@ test("medium: unsigned plans, licence dates, phone and primary need", () => {
     ],
   }));
   for (const c of ["unsigned", "licence_dates", "no_phone", "no_primary_need"]) assert.ok(f.includes(c), c);
+});
+
+test("signatures: a picture, a typed name in the next box or line, an e-signature; blank lines and dots are not", () => {
+  const picture = zip({ "word/document.xml": `<w:document><w:body><w:p><w:r><w:t>Support plan</w:t></w:r></w:p><w:tbl><w:tr>${cell("Resident signature")}<w:tc><w:p><w:r><w:drawing><pic:pic><a:blip r:embed="rId5"/></pic:pic></w:drawing></w:r></w:p></w:tc></w:tr></w:tbl></w:body></w:document>` });
+  const pictureText = docxText(picture);
+  assert.match(pictureText, /Resident signature \| \[image\]/);
+  assert.equal(signatureState(pictureText), "signed");
+  assert.equal(signatureState("Signature:\nAmy Lee\nDate: 01/12/2026"), "signed");
+  assert.equal(signatureState("Tenant Name | Signature | Date\nJohn Smith | J Smith | 01/12/2026"), "signed");
+  assert.equal(signatureState("Envelope ID 123\nDocuSigned by:\nRisk assessment"), "signed");
+  assert.equal(signatureState("Resident signature: ____________________ Date: 07/12/2026"), "unsigned");
+  assert.equal(signatureState("Applicant Signature:……………….. ………Date…………………………."), "unsigned");
+  assert.equal(signatureState("Signed: | Date:"), "unsigned");
+  assert.equal(signatureState("Date Completed: | | Resident Signature:\nSupport Worker Name: | | Support Worker Signature:"), "unsigned");
+  assert.equal(signatureState("Complete and sign the SD-1 at sign-up."), "no_box");
+  // PDFs: a picture placed beside the label, and a digital signature field.
+  const pdf = (body: string) => Buffer.from(`%PDF-1.4\n${body}\n%%EOF`);
+  const content = "BT /F1 12 Tf 72 700 Td (Resident signature:) Tj ET q 100 0 0 30 200 695 cm /Im1 Do Q";
+  const withImage = pdf(`1 0 obj<</Type/Page/Resources<</XObject<</Im1 2 0 R>>>>/Contents 3 0 R>>endobj\n2 0 obj<</Type/XObject/Subtype/Image/Width 1/Height 1/Length 1>>stream\nx\nendstream endobj\n3 0 obj<</Length ${content.length}>>stream\n${content}\nendstream endobj`);
+  assert.match(pdfText(withImage), /Resident signature: \[image\]/);
+  assert.equal(signatureState(pdfText(withImage)), "signed");
+  const blank = "BT /F1 12 Tf 72 700 Td (Resident signature: ________) Tj ET";
+  const digital = pdf(`1 0 obj<</Length ${blank.length}>>stream\n${blank}\nendstream endobj\n2 0 obj<</FT/Sig/T(Sig1)/V 3 0 R>>endobj\n3 0 obj<</Type/Sig>>endobj`);
+  assert.equal(signatureState(pdfText(digital)), "signed");
+  assert.equal(signatureState(pdfText(pdf(`1 0 obj<</Length ${blank.length}>>stream\n${blank}\nendstream endobj`))), "unsigned");
+  // The rule check: signed forms pass, a scan that can't show a handwritten signature isn't flagged.
+  const plan = (text: string, signature?: Doc["signature"]) => ({ type: "SUPPORT_PLAN" as const, text, fields: {}, file: "plan.docx", worker: null, date: null, signature });
+  assert.ok(!codes(check({ docs: [plan(pictureText)] })).includes("unsigned"));
+  assert.ok(codes(check({ docs: [plan("Resident signature: ______")] })).includes("unsigned"));
+  assert.ok(!codes(check({ docs: [plan("Resident signature: ______", "unknown")] })).includes("unsigned"));
 });
 
 /* ---------- Whole runs ---------- */
