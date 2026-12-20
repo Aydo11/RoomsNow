@@ -383,7 +383,7 @@ export const PRO_BUYABLES: ProBuyable[] = [
   { key: "crm_onboarding", service: "CRM", label: "Assisted onboarding", amount: 19900, mode: "payment", note: "We import your staff and property records" },
   { key: "bespoke_configured_deposit", service: "BESPOKE_CRM", label: "Configured CRM: kick-off deposit", amount: 50000, mode: "payment", note: "50% of the £1,000 starting price" },
   { key: "bespoke_configured_care", service: "BESPOKE_CRM", label: "Configured CRM maintenance", amount: 25000, mode: "subscription", note: "Hosting, backups, updates and fixes" },
-  { key: "bespoke_custom_deposit", service: "BESPOKE_CRM", label: "Custom CRM: kick-off deposit", amount: 150000, mode: "payment", note: "50% of the £3,000 starting price" },
+  { key: "bespoke_custom_deposit", service: "BESPOKE_CRM", label: "Custom CRM: kick-off deposit", amount: 300000, mode: "payment", note: "First payment on the agreed build fee" },
   { key: "bespoke_custom_care", service: "BESPOKE_CRM", label: "Custom CRM maintenance", amount: 40000, mode: "subscription", note: "Hosting, backups, updates and fixes" },
   { key: "web_single_deposit", service: "WEBSITE", label: "Single page website: booking deposit", amount: 12475, mode: "payment", note: "50% of £249.50 (half price, was £499)" },
   { key: "web_brochure_deposit", service: "WEBSITE", label: "Brochure site: booking deposit", amount: 37500, mode: "payment", note: "50% of the £750 starting price (half price)" },
