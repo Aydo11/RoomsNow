@@ -52,8 +52,8 @@ const TABS = [
   {
     value: "AUDITWELL",
     label: "Auditwell: audit CRM",
-    subject: "Would your support files stand up to a Housing Benefit review?",
-    body: "When a council reviews Housing Benefit for supported or exempt accommodation, it goes by what's in the file. If the file doesn't show the support, the council can decide it was minimal, pay a lower rate and ask for past payments back.\n\nAuditwell is our new audit CRM. It reads each resident's file, shows you what a reviewer would question, and gives your team a clear list of what to fix. That helps you find the gaps early and reduce your clawback risk.",
+    subject: "HELP PREVENT CLAWBACKS AND WIN APPEALS: audit your support files with Auditwell",
+    body: "When a council reviews Housing Benefit for supported or exempt accommodation, it goes by what's in the file. If the file doesn't show the support, the council can decide it was minimal, pay a lower rate and ask for past payments back.\n\nAuditwell is our new audit CRM. It reads each resident's file, shows you what a reviewer would question, and gives your team a clear list of what to fix. Fixing the gaps early helps prevent clawbacks. If a decision does go against you, a complete file gives you stronger evidence for your appeal.",
     ctaLabel: "Watch the 1-minute video",
     ctaUrl: "/auditwell/auditwell-promo.mp4",
   },

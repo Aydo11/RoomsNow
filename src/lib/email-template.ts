@@ -827,11 +827,11 @@ export function renderAuditwellEmail(params: { senderName: string; intro: string
   ].join("\n            ");
 
   return marketingDocument({
-    preheader: "Find the gaps in your support files before the council does. Watch the 1-minute video.",
+    preheader: "Find the gaps in your support files before the council does, and go into any appeal with stronger evidence.",
     badge: "Auditwell",
     heroEyebrow: "New from RoomsNow",
-    heroTitle: "Find the gaps before the council does",
-    heroIntro: "Auditwell is the audit CRM for supported and exempt accommodation providers.",
+    heroTitle: "Help prevent clawbacks and win appeals",
+    heroIntro: "Auditwell is the audit CRM for supported and exempt accommodation providers. Find the gaps in your files before the council does.",
     rows,
     footerReason: "You are receiving this because your organisation has a RoomsNow provider account.",
   });
@@ -840,7 +840,7 @@ export function renderAuditwellEmail(params: { senderName: string; intro: string
 /** Plain-text fallback for renderAuditwellEmail. */
 export function renderAuditwellText(params: { senderName: string; intro: string; ctaLabel: string; ctaUrl: string }) {
   return [
-    "FIND THE GAPS BEFORE THE COUNCIL DOES: AUDITWELL, FROM ROOMSNOW",
+    "HELP PREVENT CLAWBACKS AND WIN APPEALS: AUDITWELL, FROM ROOMSNOW",
     "",
     "Hi {{{FIRST_NAME|there}}},",
     "",

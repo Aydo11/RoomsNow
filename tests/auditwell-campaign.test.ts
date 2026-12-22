@@ -8,6 +8,7 @@ test("Auditwell email links the video, gives the demo contact, and never promise
   const params = { senderName: "<Ayden>", intro: "Hello providers.", ctaLabel: "Watch", ctaUrl: "https://www.roomsnow.co.uk/auditwell/auditwell-promo.mp4" };
   for (const body of [renderAuditwellEmail(params), renderAuditwellText(params)]) {
     assert.ok(body.includes(params.ctaUrl));
+    assert.match(body, /help prevent clawbacks and win appeals/i);
     assert.match(body, /07542 473868/);
     assert.match(body, /RESEND_UNSUBSCRIBE_URL/);
     assert.match(body, /don't guarantee any Housing Benefit decision/);
