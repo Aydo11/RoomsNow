@@ -780,6 +780,95 @@ export function renderFileAuditText(params: { senderName: string; intro: string;
   ].join("\n");
 }
 
+/** Sales contact for Auditwell demos; the same number is on the promo video's last screen. */
+const AUDITWELL_PHONE = "07542 473868";
+const AUDITWELL_CHECKS = [
+  { icon: "file", title: "Copied notes", text: "The same wording used for different sessions." },
+  { icon: "calendar", title: "Dates that don't match", text: "For example, one move-in date on the support plan and another on the risk assessment." },
+  { icon: "list", title: "Missing outcomes", text: "Sessions and referrals with nothing recorded about what happened next." },
+  { icon: "shield", title: "Risks not followed up", text: "A high risk with no sign that anyone acted on it." },
+];
+const AUDITWELL_STEPS = [
+  { title: "It reads the whole file", text: "Support notes, risk assessments and support plans are checked against each other." },
+  { title: "Every file gets two scores", text: "One for support quality and one for compliance, each out of 20 and rated red, amber or green." },
+  { title: "You get the paperwork to fix it", text: "An audit report, an action plan for your staff, and a list of mistakes and actions for the managing agent." },
+];
+const AUDITWELL_CRM = "Auditwell also keeps your properties, managing agents, staff, residents and audit history in one place. If you've used File Audit on RoomsNow, this is the full system for running audits across your whole service.";
+const AUDITWELL_SMALL_PRINT = "Your team checks the results and makes the final decision. Audits are general information, not legal advice, and don't guarantee any Housing Benefit decision, review or appeal outcome.";
+
+/** Auditwell (audit CRM) campaign: video, what it finds, how it works, book a demo. */
+export function renderAuditwellEmail(params: { senderName: string; intro: string; ctaLabel: string; ctaUrl: string }) {
+  const base = /^https:\/\//.test(APP_URL) ? APP_URL : "https://www.roomsnow.co.uk";
+  const rows = [
+    mkRow(mkPicture(`${base}/auditwell/auditwell-video.jpg`, "Watch the 1-minute Auditwell video", params.ctaUrl), 30),
+    mkRow(
+      `<p style="margin:0; font-size:16px; line-height:26px; color:${COLORS.ink};">Hi {{{FIRST_NAME|there}}},</p>
+                <div style="margin-top:14px;">${paragraphsHtml(params.intro, COLORS.inkSoft)}</div>`,
+      28,
+    ),
+    mkRow(mkButton(escapeHtml(params.ctaLabel), params.ctaUrl), 26),
+    mkRow(mkSectionHeading("What it finds", "The gaps a reviewer would question"), 34),
+    mkRow(mkFeatureGrid(AUDITWELL_CHECKS.map((c) => ({ ...c, icon: artIcon(c.icon) }))), 16),
+    mkRow(mkSectionHeading("How it works", "From resident file to action plan"), 34),
+    mkRow(mkSteps(AUDITWELL_STEPS), 16),
+    mkRow(mkParagraph(AUDITWELL_CRM, true), 24),
+    mkRow(
+      mkOfferPanel({
+        figure: "Demo",
+        figureLabel: "book yours",
+        title: "See it on a sample file",
+        text: `Reply to this email or call <a href="tel:${AUDITWELL_PHONE.replace(" ", "")}" style="color:#FFFFFF; font-weight:bold;">${AUDITWELL_PHONE}</a> and we'll walk you through a sample audit.`,
+      }),
+      30,
+    ),
+    mkRow(mkTintNote(AUDITWELL_SMALL_PRINT), 26),
+    mkRow(`<p style="margin:0; font-size:15px; line-height:22px; color:${COLORS.ink};">Kind regards,<br /><strong>${escapeHtml(params.senderName)}</strong></p>`, 30),
+    `<tr><td style="padding:34px 0 0; font-size:0; line-height:0;">&nbsp;</td></tr>`,
+  ].join("\n            ");
+
+  return marketingDocument({
+    preheader: "Find the gaps in your support files before the council does. Watch the 1-minute video.",
+    badge: "Auditwell",
+    heroEyebrow: "New from RoomsNow",
+    heroTitle: "Find the gaps before the council does",
+    heroIntro: "Auditwell is the audit CRM for supported and exempt accommodation providers.",
+    rows,
+    footerReason: "You are receiving this because your organisation has a RoomsNow provider account.",
+  });
+}
+
+/** Plain-text fallback for renderAuditwellEmail. */
+export function renderAuditwellText(params: { senderName: string; intro: string; ctaLabel: string; ctaUrl: string }) {
+  return [
+    "FIND THE GAPS BEFORE THE COUNCIL DOES: AUDITWELL, FROM ROOMSNOW",
+    "",
+    "Hi {{{FIRST_NAME|there}}},",
+    "",
+    params.intro.trim(),
+    "",
+    `${params.ctaLabel}: ${params.ctaUrl}`,
+    "",
+    "WHAT IT FINDS",
+    ...AUDITWELL_CHECKS.map((c) => `- ${c.title}: ${c.text}`),
+    "",
+    "HOW IT WORKS",
+    ...AUDITWELL_STEPS.map((s, i) => `${i + 1}. ${s.title}. ${s.text}`),
+    "",
+    AUDITWELL_CRM,
+    "",
+    `BOOK A DEMO: reply to this email or call ${AUDITWELL_PHONE} and we'll walk you through a sample audit.`,
+    "",
+    AUDITWELL_SMALL_PRINT,
+    "",
+    "Kind regards,",
+    params.senderName,
+    "",
+    "---",
+    "You are receiving this because your organisation has a RoomsNow provider account.",
+    `Unsubscribe from RoomsNow marketing emails: ${RESEND_UNSUBSCRIBE_URL}`,
+  ].join("\n");
+}
+
 /** Plain-text fallback for renderProWebsitesEmail. */
 export function renderProWebsitesText(params: { senderName: string; intro: string; ctaLabel: string; ctaUrl: string }) {
   return `DO YOU NEED A PROFESSIONAL WEBSITE? HALF-PRICE WEBSITES FOR ROOMSNOW PROVIDERS

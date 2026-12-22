@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { requireAdmin } from "@/lib/rbac";
-import { renderFileAuditEmail, renderPreLaunchInviteEmail, renderProWebsitesEmail, renderProviderMailshotEmail, renderSeekerAboutEmail, renderVisibilityEmail } from "@/lib/email-template";
+import { renderAuditwellEmail, renderFileAuditEmail, renderPreLaunchInviteEmail, renderProWebsitesEmail, renderProviderMailshotEmail, renderSeekerAboutEmail, renderVisibilityEmail } from "@/lib/email-template";
 
 export const dynamic = "force-dynamic";
 
@@ -10,7 +10,7 @@ const schema = z.discriminatedUnion("type", [
   z.object({ type: z.literal("seeker"), senderName: text(80), note: text(2000) }),
   z.object({
     type: z.literal("provider"),
-    kind: z.enum(["PROMO", "NEWS", "CUSTOM", "WEBSITES", "AUDIT", "VISIBILITY"]).default("NEWS"),
+    kind: z.enum(["PROMO", "NEWS", "CUSTOM", "WEBSITES", "AUDIT", "VISIBILITY", "AUDITWELL"]).default("NEWS"),
     senderName: text(80),
     subject: text(150),
     body: text(5000),
@@ -41,7 +41,7 @@ export async function POST(request: Request) {
   } else if (data.type === "provider") {
     const cta = data.ctaUrl.trim();
     const ctaUrl = cta ? (/^https?:\/\//.test(cta) ? cta : `${appUrl}${cta.startsWith("/") ? "" : "/"}${cta}`) : `${appUrl}/dashboard`;
-    html = data.kind === "VISIBILITY" ? renderVisibilityEmail({ senderName: sender, intro: data.body.trim() || "Your intro will appear here.", ctaLabel: data.ctaLabel.trim() || "Fill your rooms now", ctaUrl }) : data.kind === "AUDIT" ? renderFileAuditEmail({ senderName: sender, intro: data.body.trim() || "Your intro will appear here.", ctaLabel: data.ctaLabel.trim() || "Try File Audit free", ctaUrl }) : data.kind === "WEBSITES" ? renderProWebsitesEmail({ senderName: sender, intro: data.body.trim() || "Your intro will appear here.", ctaLabel: data.ctaLabel.trim() || "View in RoomsNow", ctaUrl }) : renderProviderMailshotEmail({
+    html = data.kind === "AUDITWELL" ? renderAuditwellEmail({ senderName: sender, intro: data.body.trim() || "Your intro will appear here.", ctaLabel: data.ctaLabel.trim() || "Watch the 1-minute video", ctaUrl }) : data.kind === "VISIBILITY" ? renderVisibilityEmail({ senderName: sender, intro: data.body.trim() || "Your intro will appear here.", ctaLabel: data.ctaLabel.trim() || "Fill your rooms now", ctaUrl }) : data.kind === "AUDIT" ? renderFileAuditEmail({ senderName: sender, intro: data.body.trim() || "Your intro will appear here.", ctaLabel: data.ctaLabel.trim() || "Try File Audit free", ctaUrl }) : data.kind === "WEBSITES" ? renderProWebsitesEmail({ senderName: sender, intro: data.body.trim() || "Your intro will appear here.", ctaLabel: data.ctaLabel.trim() || "View in RoomsNow", ctaUrl }) : renderProviderMailshotEmail({
       kind: data.kind as "PROMO" | "NEWS" | "CUSTOM" | "AUDIT",
       senderName: sender,
       heading: data.subject.trim() || "Your subject line",
