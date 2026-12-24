@@ -137,12 +137,14 @@ function marketingDocument(params: {
   heroTitle: string;
   /** Already-safe HTML. */
   heroIntro?: string;
+  /** Pre-built <tr> rows shown instead of the logo bar and hero, for a campaign with its own look. */
+  masthead?: string;
   /** Pre-built <tr> rows for the body of the card. */
   rows: string;
   /** Why the recipient is getting this, shown with the unsubscribe link. Omit for a one-to-one (non-marketing) email, which has no unsubscribe link. */
   footerReason?: string;
 }) {
-  const { preheader, badge, heroEyebrow, heroTitle, heroIntro, rows, footerReason } = params;
+  const { preheader, badge, heroEyebrow, heroTitle, heroIntro, masthead, rows, footerReason } = params;
   return `<!doctype html>
 <html lang="en">
   <head>
@@ -172,7 +174,7 @@ function marketingDocument(params: {
       <tr>
         <td align="center" class="mk-outer" style="padding:28px 12px;">
           <table role="presentation" class="mk-container" width="600" cellpadding="0" cellspacing="0" border="0" style="width:100%; max-width:600px; background-color:${COLORS.card}; border:1px solid ${COLORS.line}; border-radius:14px; overflow:hidden; font-family:${MKT.sans}; color:${COLORS.ink};">
-            <tr>
+            ${masthead ?? `<tr>
               <td class="mk-px" style="padding:22px 40px; background-color:${COLORS.card};">
                 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
                   <tr>
@@ -194,7 +196,7 @@ function marketingDocument(params: {
                 <h1 class="mk-h1" style="margin:${heroEyebrow ? "22px" : "0"} 0 0; font-family:${MKT.serif}; font-size:32px; line-height:39px; font-weight:normal; overflow-wrap:anywhere; color:#FFFFFF;">${heroTitle}</h1>
                 ${heroIntro ? `<p style="margin:16px 0 0; font-size:16px; line-height:25px; color:${MKT.heroText};">${heroIntro}</p>` : ""}
               </td>
-            </tr>
+            </tr>`}
             ${rows}
             <tr>
               <td class="mk-px" style="background-color:${COLORS.paper}; border-top:1px solid ${MKT.hairline}; padding:22px 40px;">
@@ -780,67 +782,135 @@ export function renderFileAuditText(params: { senderName: string; intro: string;
   ].join("\n");
 }
 
-/** Sales contact for Auditwell demos; the same number is on the promo video's last screen. */
+/** Auditwell's own site and sales contact; the video's last screen shows the same details. */
+const AUDITWELL_SITE = "https://auditwell.co.uk";
 const AUDITWELL_PHONE = "07542 473868";
+const AUDITWELL_VIDEO = `${/^https:\/\//.test(APP_URL) ? APP_URL : "https://www.roomsnow.co.uk"}/auditwell`;
+/** Auditwell's colours in place of RoomsNow's. */
+const AUDITWELL_THEME: [string, string][] = [
+  [COLORS.pine, "#0B6583"],
+  [COLORS.pineDark, "#094F67"],
+  [COLORS.ink, "#08242F"],
+];
+const AUDITWELL_DARK = "#061A21";
+const AUDITWELL_STATS = [
+  { figure: "£6.2m", text: "of Housing Benefit five pilot councils estimated they stopped being paid in error, 2020 to 2021." },
+  { figure: "1,285", text: "claims in those pilots where the council decided the housing didn't meet the definition." },
+  { figure: "£108m", text: "gap in 2021-22 between what councils paid for supported housing and what the government gave back." },
+];
+const AUDITWELL_SOURCES = [
+  { label: "Government evaluation of the pilots, 2022", url: "https://assets.publishing.service.gov.uk/government/uploads/system/uploads/attachment_data/file/1068653/Evaluation_of_the_supported_housing_oversight_pilots.pdf" },
+  { label: "National Audit Office, 2023", url: "https://www.nao.org.uk/wp-content/uploads/2023/05/investigation-into-supported-housing-summary.pdf" },
+];
 const AUDITWELL_CHECKS = [
-  { icon: "file", title: "Copied notes", text: "The same wording used for different sessions." },
-  { icon: "calendar", title: "Dates that don't match", text: "For example, one move-in date on the support plan and another on the risk assessment." },
-  { icon: "list", title: "Missing outcomes", text: "Sessions and referrals with nothing recorded about what happened next." },
-  { icon: "shield", title: "Risks not followed up", text: "A high risk with no sign that anyone acted on it." },
+  { icon: "page", title: "Missing pages", text: "The licence, needs assessment, support plan or review that should be on file and isn't." },
+  { icon: "sign", title: "Missing signatures", text: "Forms and agreements nobody signed or dated." },
+  { icon: "clock", title: "Out-of-date records", text: "Plans and risk assessments that are overdue a review." },
+  { icon: "note", title: "Support nobody can see", text: "Visits not written down, copied notes, and risks with no follow-up." },
+];
+const AUDITWELL_APPEALS = [
+  { title: "Know where each file stands", text: "See what your evidence shows, and what it doesn't, before you reply to the council." },
+  { title: "Put your case on solid records", text: "Signed licences, outcome-based plans, regular reviews and dated notes help show the support was real." },
+  { title: "Fix gaps the honest way", text: "Add new, dated entries from today. Never rewrite or backdate an old record." },
 ];
 const AUDITWELL_STEPS = [
-  { title: "It reads the whole file", text: "Support notes, risk assessments and support plans are checked against each other." },
-  { title: "Every file gets two scores", text: "One for support quality and one for compliance, each out of 20 and rated red, amber or green." },
-  { title: "You get the paperwork to fix it", text: "An audit report, an action plan for your staff, and a list of mistakes and actions for the managing agent." },
+  { title: "Add your files", text: "Bring in the paperwork you already have." },
+  { title: "See what needs attention", text: "Each audit shows where the gaps are and what to do about them." },
+  { title: "Your team decides", text: "The software suggests. A person checks every audit and signs it off." },
 ];
-const AUDITWELL_CRM = "Auditwell also keeps your properties, managing agents, staff, residents and audit history in one place. If you've used File Audit on RoomsNow, this is the full system for running audits across your whole service.";
-const AUDITWELL_SMALL_PRINT = "Your team checks the results and makes the final decision. Audits are general information, not legal advice, and don't guarantee any Housing Benefit decision, review or appeal outcome.";
+const AUDITWELL_LINKS = [
+  { label: "See how Auditwell works", url: `${AUDITWELL_SITE}/#how` },
+  { label: "Read the rules in plain English", url: `${AUDITWELL_SITE}/whitepaper.html` },
+  { label: "Ask us a question", url: `${AUDITWELL_SITE}/#contact` },
+];
+const AUDITWELL_DEADLINE = "You usually have one month from the date on the decision letter to ask the council to look again, or to appeal. That's little time to rebuild a file.";
+const AUDITWELL_DEMO = "We'll show you a full audit on made-up files and answer your questions.";
+const AUDITWELL_SMALL_PRINT = "Auditwell can't promise that a claim will be paid, that money won't be asked for back, or that an appeal will succeed. The council or tribunal decides. This email is general information, not legal advice.";
 
-/** Auditwell (audit CRM) campaign: video, what it finds, how it works, book a demo. */
+/** Auditwell (audit CRM) campaign in Auditwell's own look: clawbacks, appeals, how it works, book a demo. */
 export function renderAuditwellEmail(params: { senderName: string; intro: string; ctaLabel: string; ctaUrl: string }) {
-  const base = /^https:\/\//.test(APP_URL) ? APP_URL : "https://www.roomsnow.co.uk";
+  const label = escapeHtml(params.ctaLabel);
+  const url = escapeHtml(params.ctaUrl);
+  const tel = `<a href="tel:${AUDITWELL_PHONE.replace(" ", "")}" style="color:#FFFFFF; font-weight:bold;">${AUDITWELL_PHONE}</a>`;
+  const whiteButton = `<table role="presentation" align="center" cellpadding="0" cellspacing="0" border="0" style="margin:0 auto;"><tr><td align="center" bgcolor="#FFFFFF" style="border-radius:10px; background-color:#FFFFFF;"><a href="${url}" style="display:inline-block; padding:16px 38px; font-size:16px; font-weight:bold; color:#094F67; text-decoration:none; border-radius:10px;">${label} &rarr;</a></td></tr></table>`;
+
+  const masthead = `<tr>
+              <td bgcolor="${AUDITWELL_DARK}" style="background-color:${AUDITWELL_DARK}; padding:0;">
+                <a href="${AUDITWELL_SITE}" style="color:#FFFFFF; text-decoration:none;"><img src="${AUDITWELL_VIDEO}/auditwell-hero.jpg" width="600" alt="Auditwell" style="display:block; width:100%; height:auto; border:0; font-family:${MKT.sans}; font-size:28px; font-weight:bold; color:#FFFFFF;" /></a>
+              </td>
+            </tr>
+            <tr>
+              <td class="mk-px" align="center" bgcolor="${AUDITWELL_DARK}" style="background-color:${AUDITWELL_DARK}; padding:14px 40px 40px; text-align:center;">
+                <h1 class="mk-h1" style="margin:0; font-family:${MKT.sans}; font-size:36px; line-height:42px; font-weight:bold; letter-spacing:-0.5px; color:#FFFFFF;">Help prevent clawbacks.<br /><span style="color:#8FD6EA;">Help win appeals.</span></h1>
+                <p style="margin:16px 0 26px; font-size:17px; line-height:26px; color:#D5E6EC;">Know what's missing from your support files before the council asks.</p>
+                ${whiteButton}
+                <p style="margin:18px 0 0; font-size:14px; line-height:20px;"><a href="${AUDITWELL_SITE}" style="color:#8FD6EA;">auditwell.co.uk</a></p>
+              </td>
+            </tr>`;
+
+  const stats = `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"><tr>${AUDITWELL_STATS.map(
+    (s, i) => `<td class="mk-stack${i ? " mk-gap" : ""}" width="33%" valign="top" style="padding:0 ${i === 2 ? 0 : 6}px 0 ${i ? 6 : 0}px;">
+                    <p style="margin:0; font-size:32px; line-height:36px; font-weight:bold; letter-spacing:-0.5px; color:${COLORS.pine};">${s.figure}</p>
+                    <p style="margin:6px 0 0; font-size:13px; line-height:19px; color:${COLORS.inkSoft};">${s.text}</p>
+                  </td>`,
+  ).join("")}</tr></table>
+                <p style="margin:14px 0 0; font-size:12px; line-height:18px; color:${COLORS.inkFaint};">Sources: ${AUDITWELL_SOURCES.map((s) => `<a href="${s.url}" style="color:${COLORS.inkFaint};">${s.label}</a>`).join("; ")}.</p>`;
+
+  const links = `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">${AUDITWELL_LINKS.map(
+    (l) => `<tr><td style="padding:14px 0; border-top:1px solid ${MKT.surfaceLine};"><a href="${l.url}" style="font-size:15px; font-weight:bold; color:${COLORS.pine}; text-decoration:none;">${l.label} &rarr;</a></td></tr>`,
+  ).join("")}</table>`;
+
   const rows = [
-    mkRow(mkPicture(`${base}/auditwell/auditwell-video.jpg`, "Watch the 1-minute Auditwell video", params.ctaUrl), 30),
     mkRow(
       `<p style="margin:0; font-size:16px; line-height:26px; color:${COLORS.ink};">Hi {{{FIRST_NAME|there}}},</p>
                 <div style="margin-top:14px;">${paragraphsHtml(params.intro, COLORS.inkSoft)}</div>`,
-      28,
+      34,
     ),
-    mkRow(mkButton(escapeHtml(params.ctaLabel), params.ctaUrl), 26),
-    mkRow(mkSectionHeading("What it finds", "The gaps a reviewer would question"), 34),
-    mkRow(mkFeatureGrid(AUDITWELL_CHECKS.map((c) => ({ ...c, icon: artIcon(c.icon) }))), 16),
-    mkRow(mkSectionHeading("How it works", "From resident file to action plan"), 34),
+    mkRow(mkSectionHeading("Why it matters now", "Councils are looking harder at files"), 36),
+    mkRow(stats, 18),
+    mkRow(mkSectionHeading("Help prevent clawbacks", "Find the gaps while you can still fix them"), 40),
+    mkRow(mkFeatureGrid(AUDITWELL_CHECKS.map((c) => ({ ...c, icon: `<img src="${AUDITWELL_VIDEO}/icon-${c.icon}.png" width="44" height="44" alt="" style="display:block; border:0; width:44px; height:44px;" />` }))), 16),
+    mkRow(mkSectionHeading("Help win appeals", "Go in with evidence, not a scramble"), 40),
+    mkRow(mkParagraph(AUDITWELL_DEADLINE, true), 12),
+    mkRow(mkSteps(AUDITWELL_APPEALS), 18),
+    mkRow(mkButton(label, url), 32),
+    mkRow(mkSectionHeading("See it in action", "Auditwell in one minute"), 40),
+    mkRow(mkPicture(`${AUDITWELL_VIDEO}/auditwell-video.jpg`, "Watch the 1-minute Auditwell video", `${AUDITWELL_VIDEO}/auditwell-promo.mp4`), 16),
+    mkRow(mkSectionHeading("How it works", "Three steps, and a person signs off"), 40),
     mkRow(mkSteps(AUDITWELL_STEPS), 16),
-    mkRow(mkParagraph(AUDITWELL_CRM, true), 24),
     mkRow(
-      mkOfferPanel({
-        figure: "Demo",
-        figureLabel: "book yours",
-        title: "See it on a sample file",
-        text: `Reply to this email or call <a href="tel:${AUDITWELL_PHONE.replace(" ", "")}" style="color:#FFFFFF; font-weight:bold;">${AUDITWELL_PHONE}</a> and we'll walk you through a sample audit.`,
-      }),
-      30,
+      `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="${AUDITWELL_DARK}" style="background-color:${AUDITWELL_DARK}; border-radius:14px;"><tr><td align="center" style="padding:32px 26px; text-align:center;">
+                  <p style="margin:0; font-size:25px; line-height:31px; font-weight:bold; color:#FFFFFF;">Book your demo</p>
+                  <p style="margin:10px 0 22px; font-size:15px; line-height:23px; color:#D5E6EC;">${AUDITWELL_DEMO}</p>
+                  ${whiteButton}
+                  <p style="margin:18px 0 0; font-size:14px; line-height:21px; color:#D5E6EC;">Or reply to this email, or call ${tel}</p>
+                </td></tr></table>`,
+      40,
     ),
-    mkRow(mkTintNote(AUDITWELL_SMALL_PRINT), 26),
-    mkRow(`<p style="margin:0; font-size:15px; line-height:22px; color:${COLORS.ink};">Kind regards,<br /><strong>${escapeHtml(params.senderName)}</strong></p>`, 30),
-    `<tr><td style="padding:34px 0 0; font-size:0; line-height:0;">&nbsp;</td></tr>`,
+    mkRow(mkSectionHeading("Find out more", "On auditwell.co.uk"), 36),
+    mkRow(links, 14),
+    mkRow(`<p style="margin:0; font-size:15px; line-height:22px; color:${COLORS.ink};">Kind regards,<br /><strong>${escapeHtml(params.senderName)}</strong><br />Auditwell by RoomsNow</p>`, 22),
+    mkRow(`<p style="margin:0; font-size:12px; line-height:19px; color:${COLORS.inkFaint};">${AUDITWELL_SMALL_PRINT}</p>`, 24),
+    `<tr><td style="padding:30px 0 0; font-size:0; line-height:0;">&nbsp;</td></tr>`,
   ].join("\n            ");
 
-  return marketingDocument({
-    preheader: "Find the gaps in your support files before the council does, and go into any appeal with stronger evidence.",
+  const html = marketingDocument({
+    preheader: "Know what's missing from your support files before the council asks. Book a demo at auditwell.co.uk.",
     badge: "Auditwell",
-    heroEyebrow: "New from RoomsNow",
-    heroTitle: "Help prevent clawbacks and win appeals",
-    heroIntro: "Auditwell is the audit CRM for supported and exempt accommodation providers. Find the gaps in your files before the council does.",
+    heroTitle: "",
+    masthead,
     rows,
     footerReason: "You are receiving this because your organisation has a RoomsNow provider account.",
   });
+  return AUDITWELL_THEME.reduce((out, [from, to]) => out.replaceAll(from, to), html);
 }
 
 /** Plain-text fallback for renderAuditwellEmail. */
 export function renderAuditwellText(params: { senderName: string; intro: string; ctaLabel: string; ctaUrl: string }) {
+  const steps = (items: { title: string; text: string }[]) => items.map((s, i) => `${i + 1}. ${s.title}. ${s.text}`);
   return [
-    "HELP PREVENT CLAWBACKS AND WIN APPEALS: AUDITWELL, FROM ROOMSNOW",
+    "HELP PREVENT CLAWBACKS. HELP WIN APPEALS.",
+    "Auditwell, from RoomsNow: auditwell.co.uk",
     "",
     "Hi {{{FIRST_NAME|there}}},",
     "",
@@ -848,20 +918,34 @@ export function renderAuditwellText(params: { senderName: string; intro: string;
     "",
     `${params.ctaLabel}: ${params.ctaUrl}`,
     "",
-    "WHAT IT FINDS",
+    "COUNCILS ARE LOOKING HARDER AT FILES",
+    ...AUDITWELL_STATS.map((s) => `- ${s.figure} ${s.text}`),
+    ...AUDITWELL_SOURCES.map((s) => `Source: ${s.label}, ${s.url}`),
+    "",
+    "HELP PREVENT CLAWBACKS: FIND THE GAPS WHILE YOU CAN STILL FIX THEM",
     ...AUDITWELL_CHECKS.map((c) => `- ${c.title}: ${c.text}`),
     "",
+    "HELP WIN APPEALS: GO IN WITH EVIDENCE, NOT A SCRAMBLE",
+    AUDITWELL_DEADLINE,
+    ...steps(AUDITWELL_APPEALS),
+    "",
+    `Watch the 1-minute video: ${AUDITWELL_VIDEO}/auditwell-promo.mp4`,
+    "",
     "HOW IT WORKS",
-    ...AUDITWELL_STEPS.map((s, i) => `${i + 1}. ${s.title}. ${s.text}`),
+    ...steps(AUDITWELL_STEPS),
     "",
-    AUDITWELL_CRM,
+    "BOOK YOUR DEMO",
+    `${AUDITWELL_DEMO} ${params.ctaUrl}`,
+    `Or reply to this email, or call ${AUDITWELL_PHONE}.`,
     "",
-    `BOOK A DEMO: reply to this email or call ${AUDITWELL_PHONE} and we'll walk you through a sample audit.`,
-    "",
-    AUDITWELL_SMALL_PRINT,
+    "FIND OUT MORE",
+    ...AUDITWELL_LINKS.map((l) => `- ${l.label}: ${l.url}`),
     "",
     "Kind regards,",
     params.senderName,
+    "Auditwell by RoomsNow",
+    "",
+    AUDITWELL_SMALL_PRINT,
     "",
     "---",
     "You are receiving this because your organisation has a RoomsNow provider account.",
