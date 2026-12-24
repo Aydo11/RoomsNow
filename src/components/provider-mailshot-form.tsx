@@ -52,10 +52,10 @@ const TABS = [
   {
     value: "AUDITWELL",
     label: "Auditwell: audit CRM",
-    subject: "HELP PREVENT CLAWBACKS AND WIN APPEALS: audit your support files with Auditwell",
-    body: "When a council reviews Housing Benefit for supported or exempt accommodation, it goes by what's in the file. If the file doesn't show the support, the council can decide it was minimal, pay a lower rate and ask for past payments back.\n\nAuditwell is our new audit CRM. It reads each resident's file, shows you what a reviewer would question, and gives your team a clear list of what to fix. Fixing the gaps early helps prevent clawbacks. If a decision does go against you, a complete file gives you stronger evidence for your appeal.",
-    ctaLabel: "Watch the 1-minute video",
-    ctaUrl: "/auditwell/auditwell-promo.mp4",
+    subject: "HELP PREVENT CLAWBACKS, HELP WIN APPEALS: book your Auditwell demo",
+    body: "Good support can still look like no support. A missing page, a missing signature, or a visit nobody wrote down, and the council can stop paying or ask for money back.\n\nAuditwell is our new audit software for supported exempt accommodation. It shows you what needs attention in each resident's file, so your team can put it right before anyone asks. If you ever need to challenge a decision, you'll have stronger records behind you.",
+    ctaLabel: "Book a demo",
+    ctaUrl: "https://auditwell.co.uk/#contact",
   },
   {
     value: "CUSTOM",
