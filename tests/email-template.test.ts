@@ -39,8 +39,9 @@ test("marketing and welcome emails retain personalisation and unsubscribe rules"
 });
 
 
-test("only the public email logo receives a cross-origin resource exception", () => {
+test("only public email pictures and the campaign font receive a cross-origin resource exception", () => {
  const config = readFileSync(new URL("../next.config.mjs", import.meta.url), "utf8");
  assert.ok(config.includes('source: "/brand/roomsnow-logo-email.png", headers: [{ key: "Cross-Origin-Resource-Policy", value: "cross-origin" }]'));
+ assert.ok(config.includes('["/email/:path*", "/auditwell/:path*", "/email-art/:path*"].map('));
  assert.ok(config.includes('{ key: "Cross-Origin-Resource-Policy", value: "same-origin" }'));
 });
