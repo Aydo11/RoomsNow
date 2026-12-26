@@ -62,6 +62,8 @@ export function docxText(buf: Buffer): string {
     .map((k) =>
       xmlText(
         zip.get(k)!.toString("utf8")
+          // Pictures (a pasted or drawn signature, a logo) and ink become "[image]" so a signed box isn't read as empty.
+          .replace(/<pic:pic\b|<v:imagedata\b|<w14?:contentPart\b/g, " [image] $&")
           .replace(/<w:tab\/>/g, "\t")
           // Paragraphs inside a table cell stay on one line; each row is a line.
           .replace(/<w:tc>[\s\S]*?<\/w:tc>/g, (tc) => tc.replace(/<\/w:p>/g, " "))
@@ -185,35 +187,56 @@ export function pdfText(buf: Buffer): string {
   const hex = (h: string) => { const t = h.replace(/[^0-9a-f]/gi, ""); const out: number[] = []; for (let i = 0; i < t.length; i += 2) out.push(parseInt(t.slice(i, i + 2).padEnd(2, "0"), 16)); return out; };
   const str = (tok: string, font: Font | undefined) => decode(tok.startsWith("<") ? hex(tok.slice(1, -1)) : literal(tok.slice(1, -1)), font);
 
+  // Pictures and drawings placed on the page (a signature, a logo): resource name → shown as "[image]".
+  const pictures = new Set<string>();
+  for (const m of src.matchAll(/\/XObject\s*(<<[\s\S]*?>>|(\d+) \d+ R)/g)) {
+    const d = m[2] ? objects.get(m[2])?.dict ?? "" : m[1];
+    for (const x of d.matchAll(/\/([^\s/<>\[\]()]+)\s+(\d+) \d+ R/g)) if (/\/Subtype\s*\/(Image|Form)/.test(objects.get(x[2])?.dict ?? "")) pictures.add(x[1]);
+  }
+
   const out: string[] = [];
-  const OPS = /\/([^\s/<>\[\]()]+)\s+[-\d.]+\s+Tf|(\((?:\\.|[^\\)])*\)|<[0-9A-Fa-f\s]*>)\s*(?:Tj|'|")|\[((?:\\.|\((?:\\.|[^\\)])*\)|[^\]])*)\]\s*TJ|[-\d.]+\s+([-\d.]+)\s+T[dD]\b|[-\d.]+\s+[-\d.]+\s+[-\d.]+\s+[-\d.]+\s+[-\d.]+\s+([-\d.]+)\s+Tm\b|\b(T\*|ET)\b/g;
+  const OPS = /\/([^\s/<>\[\]()]+)\s+Do\b|\/([^\s/<>\[\]()]+)\s+[-\d.]+\s+Tf|(\((?:\\.|[^\\)])*\)|<[0-9A-Fa-f\s]*>)\s*(?:Tj|'|")|\[((?:\\.|\((?:\\.|[^\\)])*\)|[^\]])*)\]\s*TJ|[-\d.]+\s+([-\d.]+)\s+T[dD]\b|[-\d.]+\s+[-\d.]+\s+[-\d.]+\s+[-\d.]+\s+[-\d.]+\s+([-\d.]+)\s+Tm\b|\b(T\*|ET)\b/g;
   for (const [, o] of objects) {
     if (o.start < 0 || /\/Subtype\s*\/(Image|Form)|\/Type\s*\/(XRef|ObjStm|Metadata)|\/Length1|\/FontFile/.test(o.dict) || /\/ToUnicode/.test(o.dict)) continue;
     const body = streamOf(o);
     if (!body) continue;
     const s = body.toString("latin1");
-    if (!/T[Jj]/.test(s) || /begincmap/.test(s)) continue;
+    if (!/T[Jj]|\sDo\b/.test(s) || /begincmap/.test(s)) continue;
     let font: Font | undefined;
     let line = "";
     let y: number | null = null;
     const flush = () => { if (line.trim()) out.push(line); line = ""; };
     for (const m of s.matchAll(OPS)) {
-      if (m[1]) font = fonts.get(m[1]);
-      else if (m[2]) line += str(m[2], font);
-      else if (m[3] !== undefined) {
-        for (const part of m[3].matchAll(/\((?:\\.|[^\\)])*\)|<[0-9A-Fa-f\s]*>|(-?[\d.]+)/g)) {
+      if (m[1]) { if (pictures.has(m[1])) line += " [image] "; }
+      else if (m[2]) font = fonts.get(m[2]);
+      else if (m[3]) line += str(m[3], font);
+      else if (m[4] !== undefined) {
+        for (const part of m[4].matchAll(/\((?:\\.|[^\\)])*\)|<[0-9A-Fa-f\s]*>|(-?[\d.]+)/g)) {
           if (part[1] !== undefined) { if (Number(part[1]) < -200 && !line.endsWith(" ")) line += " "; }
           else line += str(part[0], font);
         }
-      } else if (m[4] !== undefined) { if (Number(m[4]) !== 0) flush(); }
-      else if (m[5] !== undefined) { const ny = Number(m[5]); if (y !== null && Math.abs(ny - y) > 1) flush(); y = ny; }
-      else if (m[6] === "T*") flush();
+      } else if (m[5] !== undefined) { if (Number(m[5]) !== 0) flush(); }
+      else if (m[6] !== undefined) { const ny = Number(m[6]); if (y !== null && Math.abs(ny - y) > 1) flush(); y = ny; }
+      else if (m[7] === "T*") flush();
     }
     flush();
     out.push("");
   }
+  // Signatures added on top of the page: drawn or stamped (Preview, Adobe Fill & Sign), a digital signature, typed form boxes.
+  for (const [, o] of objects) {
+    if (/\/Subtype\s*\/(Ink|Stamp)\b/.test(o.dict)) out.push("[signature mark]");
+    else if (/\/FT\s*\/Sig\b/.test(o.dict) && /\/V\s+\d+ \d+ R/.test(o.dict)) out.push("[digital signature]");
+    else {
+      const label = o.dict.match(/\/T\s*(\((?:\\.|[^\\)])*\))/)?.[1];
+      const value = o.dict.match(/\/V\s*(\((?:\\.|[^\\)])*\))/)?.[1];
+      if (label && value) out.push(`${pdfString(literal(label.slice(1, -1)))}: ${pdfString(literal(value.slice(1, -1)))}`);
+    }
+  }
   return out.join("\n").replace(/[ \t]+\n/g, "\n").replace(/\n{3,}/g, "\n\n").trim();
 }
+
+/** A PDF text string: UTF-16 with a byte-order mark, else one byte a character. */
+const pdfString = (b: number[]) => (b[0] === 0xfe && b[1] === 0xff ? new TextDecoder("utf-16be").decode(Uint8Array.from(b.slice(2))) : String.fromCharCode(...b)).trim();
 
 /** A ToUnicode CMap: glyph code → text (bfchar and bfrange). */
 function toUnicodeMap(cm: string) {
@@ -254,7 +277,7 @@ export function extract(name: string, buf: Buffer, sheet?: string): Extracted {
     if (lower.endsWith(".rtf")) return textOrSkip(rtfText(decodeText(buf)));
     if (lower.endsWith(".pdf")) {
       const text = pdfText(buf);
-      return text.replace(/\s/g, "").length < 40 ? { kind: "skip", reason: "Scanned PDF with no readable text. Check the original by hand." } : { kind: "text", text };
+      return readable(text) < 40 ? { kind: "skip", reason: "Scanned PDF with no readable text. Check the original by hand." } : { kind: "text", text };
     }
     if (/\.(txt|md)$/.test(lower)) return textOrSkip(decodeText(buf));
   } catch (error) {
@@ -263,6 +286,9 @@ export function extract(name: string, buf: Buffer, sheet?: string): Extracted {
   return { kind: "skip", reason: "File type not supported." };
 }
 
+/** Characters of real text, leaving out the picture markers (a scanned page is only "[image]"). */
+const readable = (text: string) => text.replace(/\[(image|signature mark|digital signature)\]|\s/g, "").length;
+
 /** Photos and scanned PDFs: worth trying OCR on. */
 export function needsOcr(name: string, buf: Buffer) {
   const lower = name.toLowerCase();
@@ -270,7 +296,7 @@ export function needsOcr(name: string, buf: Buffer) {
   if (IMAGE.test(lower)) return true;
   if (!lower.endsWith(".pdf")) return false;
   try {
-    return pdfText(buf).replace(/\s/g, "").length < 40;
+    return readable(pdfText(buf)) < 40;
   } catch {
     return false;
   }
