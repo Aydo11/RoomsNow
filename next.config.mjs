@@ -114,6 +114,11 @@ const nextConfig = {
       ] },
       // This public wordmark must load in email clients and sandboxed mail previews.
       { source: "/brand/roomsnow-logo-email.png", headers: [{ key: "Cross-Origin-Resource-Policy", value: "cross-origin" }] },
+      // So must campaign pictures, and the campaign font (fonts also need CORS).
+      ...["/email/:path*", "/auditwell/:path*", "/email-art/:path*"].map((source) => ({ source, headers: [
+        { key: "Cross-Origin-Resource-Policy", value: "cross-origin" },
+        { key: "Access-Control-Allow-Origin", value: "*" },
+      ] })),
       // Private documents are never cached by a shared cache.
       {
         source: "/api/documents/:path*",
