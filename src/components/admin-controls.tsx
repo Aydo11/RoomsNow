@@ -6,6 +6,8 @@ import {
   approveListingAction,
   archiveReportAction,
   rejectListingAction,
+  renameCompanyAction,
+  reviewCompanyNameAction,
   resolveReportAction,
   reviewVerificationAction,
   setCompanyStatusAction,
@@ -291,6 +293,59 @@ export function ReportDecision({ id, initialResolution = "", archived = false }:
           router.refresh();
         })}>{archived ? "Restore from archive" : "Archive case"}</button>
       </div>
+    </div>
+  );
+}
+
+/** Inline rename for a provider's company name (admin only, goes live straight away). */
+export function CompanyNameEditor({ id, name }: { id: string; name: string }) {
+  const router = useRouter();
+  const [editing, setEditing] = useState(false);
+  const [value, setValue] = useState(name);
+  const [error, setError] = useState<string | null>(null);
+  const [pending, startTransition] = useTransition();
+  if (!editing) {
+    return (
+      <button type="button" className="text-[12px] text-ink-faint underline hover:text-pine-dark" onClick={() => setEditing(true)}>
+        Rename
+      </button>
+    );
+  }
+  return (
+    <form
+      className="mt-1 flex flex-wrap items-center gap-2"
+      onSubmit={(event) => {
+        event.preventDefault();
+        startTransition(async () => {
+          const result = await renameCompanyAction(id, value);
+          if (!result.ok) return setError(result.message);
+          setError(null);
+          setEditing(false);
+          router.refresh();
+        });
+      }}
+    >
+      <input aria-label="Company name" className="field w-auto! py-1 text-[13px]" value={value} onChange={(e) => setValue(e.target.value)} maxLength={200} autoFocus />
+      <button className="btn-secondary" disabled={pending}>Save</button>
+      <button type="button" className="btn-ghost" disabled={pending} onClick={() => { setValue(name); setEditing(false); setError(null); }}>Cancel</button>
+      {error && <span className="text-[12px] text-clay" role="alert">{error}</span>}
+    </form>
+  );
+}
+
+/** Approve or reject a provider's requested company name. */
+export function CompanyNameReview({ id }: { id: string }) {
+  const router = useRouter();
+  const [pending, startTransition] = useTransition();
+  const review = (approve: boolean) =>
+    startTransition(async () => {
+      await reviewCompanyNameAction(id, approve);
+      router.refresh();
+    });
+  return (
+    <div className="flex justify-end gap-2">
+      <button className="btn-secondary" disabled={pending} onClick={() => review(true)}>Approve</button>
+      <button className="btn-ghost text-clay" disabled={pending} onClick={() => review(false)}>Reject</button>
     </div>
   );
 }
