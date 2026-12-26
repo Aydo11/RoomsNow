@@ -22,6 +22,7 @@ import { whatsappAccess } from "@/lib/whatsapp-access";
 import { WhatsappSetupPrompt } from "@/components/whatsapp-setup-prompt";
 import { LeagueCard } from "@/components/league-card";
 import { ProServicesPromo } from "@/components/pro-services-promo";
+import { AuditwellAd } from "@/components/auditwell-ad";
 import { NEW_PROVIDER_JOINED_MS, spotlightEndsAt } from "@/lib/new-provider";
 import { cookies } from "next/headers";
 import { peopleWaitingFor } from "@/lib/response-time";
@@ -256,6 +257,8 @@ export default async function ProviderDashboard() {
           </section>
         );
       })()}
+
+      {(await cookies()).get("rn-auditwell-ad-hidden")?.value !== "1" && <AuditwellAd dismissible className="mb-5" />}
 
       {!checklistHidden && <SetupChecklist steps={setupSteps} audience="provider" />}
 

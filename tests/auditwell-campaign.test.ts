@@ -18,3 +18,9 @@ test("Auditwell email links the demo form and video, gives the demo contact, and
   assert.doesNotMatch(renderAuditwellEmail(params), /<Ayden>/);
   for (const file of ["auditwell-promo.mp4", "auditwell-video.jpg", "auditwell-hero.jpg", "icon-page.png", "icon-sign.png", "icon-clock.png", "icon-note.png"]) assert.ok(existsSync(new URL(`../public/auditwell/${file}`, import.meta.url)), file);
 });
+
+test("The /auditwell link used by the in-app notification goes to the demo form", async () => {
+  const { default: config } = await import("../next.config.mjs");
+  const redirects = await config.redirects!();
+  assert.ok(redirects.some((r: { source: string; destination: string }) => r.source === "/auditwell" && r.destination === "https://auditwell.co.uk/#contact"));
+});

@@ -99,6 +99,10 @@ const nextConfig = {
     allowedOrigins: process.env.APP_URL ? [new URL(process.env.APP_URL).host] : undefined,
   },
   },
+  async redirects() {
+    // In-app notifications only follow links inside the site, so Auditwell's goes through here.
+    return [{ source: "/auditwell", destination: "https://auditwell.co.uk/#contact", permanent: false }];
+  },
   async headers() {
     return [
       { source: "/:path*", headers: securityHeaders },
