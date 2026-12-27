@@ -1,11 +1,8 @@
 "use client";
 
-import "leaflet/dist/leaflet.css";
 import type L from "leaflet";
 import { useEffect, useRef } from "react";
-
-const TILE_URL = process.env.NEXT_PUBLIC_MAP_TILE_URL || "https://tile.openstreetmap.org/{z}/{x}/{y}.png";
-const TILE_ATTRIBUTION = process.env.NEXT_PUBLIC_MAP_TILE_ATTRIBUTION || "&copy; OpenStreetMap contributors";
+import { addBaseMap } from "./base-map";
 
 export type SupportPin = {
   id: string;
@@ -27,11 +24,12 @@ export function SupportMap({ pins, height = 360 }: { pins: SupportPin[]; height?
     if (!container.current || pins.length === 0) return;
     let active = true;
     let map: L.Map | undefined;
+    let removeBase: (() => void) | undefined;
     void (async () => {
       const { default: Leaflet } = await import("leaflet");
       if (!active || !container.current) return;
-      map = Leaflet.map(container.current, { scrollWheelZoom: false });
-      Leaflet.tileLayer(TILE_URL, { attribution: TILE_ATTRIBUTION, maxZoom: 19 }).addTo(map);
+      map = Leaflet.map(container.current, { maxZoom: 19, scrollWheelZoom: false });
+      removeBase = addBaseMap(Leaflet, map);
       const icon = Leaflet.divIcon({ className: "", html: '<span class="property-map-pin" aria-hidden="true"></span>', iconSize: [34, 42], iconAnchor: [17, 42], popupAnchor: [0, -36] });
       for (const pin of pins) {
         const directions = `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(pin.address)}`;
@@ -47,10 +45,11 @@ export function SupportMap({ pins, height = 360 }: { pins: SupportPin[]; height?
     })();
     return () => {
       active = false;
+      removeBase?.();
       map?.remove();
     };
   }, [pins]);
 
   if (pins.length === 0) return null;
-  return <div ref={container} style={{ height }} className="w-full" role="region" aria-label="Map of support service locations" />;
+  return <div ref={container} style={{ height }} className="isolate w-full" role="region" aria-label="Map of support service locations" />;
 }

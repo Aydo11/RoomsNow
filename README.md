@@ -112,7 +112,7 @@ Built for a catalogue in the thousands rather than the dozens:
   name. Every word has to appear somewhere, so extra words narrow rather than widen.
 - A town or postcode is geocoded and becomes a **radius search** (1–100 miles), with distance shown
   on each result. If geocoding fails it falls back to a name match.
-- The map is real Leaflet with OpenStreetMap tiles, price pins, clustering at low zoom, and a
+- The map is real Leaflet with a RoomsNow-styled street map, price pins, clustering at low zoom, and a
   **search this area** button that turns the viewport into a `bbox` filter.
 - Refinement chips carry **counts**, so nobody has to guess which filter will empty the results.
 - Pagination is windowed and capped at 40 pages; past that the interface asks people to narrow down
@@ -153,7 +153,7 @@ Each adapter picks a driver from an env var and exposes one interface, so nothin
 | File storage | `src/lib/storage.ts` | `local` (default), AWS S3 or an S3-compatible service such as Cloudflare R2 |
 | Billing | `src/lib/billing.ts` | local mock, Stripe Checkout + Customer Portal in production |
 | Email / SMS | `src/lib/notify.ts` | `console` (default), `resend`, `twilio` |
-| Map tiles | `src/components/map-view.tsx` | OpenStreetMap by default; set `NEXT_PUBLIC_MAP_TILE_URL` for a paid provider |
+| Map tiles | `src/components/base-map.ts`, `src/lib/map-style.ts` | RoomsNow street style on OpenFreeMap by default, OpenStreetMap pictures as backup; set `NEXT_PUBLIC_MAP_TILE_URL` for a paid provider |
 | Geocoding | `src/lib/geo.ts` | `postcodes` (postcodes.io, free, UK) or `none` |
 
 Prices in the seed are placeholders.
