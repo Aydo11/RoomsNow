@@ -156,6 +156,7 @@ export async function sendProviderMailshot(_previous: FormState, form: FormData)
   const visibility = kind === "VISIBILITY" ? { senderName, intro: body, ctaLabel: finalCtaLabel, ctaUrl: finalCtaUrl } : null;
   const auditwell = kind === "AUDITWELL" ? { senderName, intro: body, ctaLabel: finalCtaLabel, ctaUrl: finalCtaUrl } : null;
   const text = auditwell ? renderAuditwellText(auditwell) : visibility ? renderVisibilityText(visibility) : audit ? renderFileAuditText({ senderName, intro: body, ctaLabel: finalCtaLabel, ctaUrl: finalCtaUrl }) : websites ? renderProWebsitesText({ senderName, intro: body, ctaLabel: finalCtaLabel, ctaUrl: finalCtaUrl }) : renderProviderMailshotText({
+    kind: kind as "PROMO" | "NEWS" | "CUSTOM",
     senderName,
     bodyText: body,
     promoCode: kind === "PROMO" ? promoCode || undefined : undefined,

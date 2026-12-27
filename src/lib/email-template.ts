@@ -165,6 +165,7 @@ function marketingDocument(params: {
         .mk-h1 { font-size: 27px !important; line-height: 34px !important; }
         .mk-badge { display: none !important; }
         .mk-outer { padding:16px 8px !important; }
+        .mk-btn { padding-left:24px !important; padding-right:24px !important; }
       }
     </style>
   </head>
@@ -291,6 +292,114 @@ function mkButton(label: string, url: string) {
                 </table>`;
 }
 
+/** Centred white button for dark panels. `url` and `label` must already be safe HTML. */
+function mkWhiteButton(label: string, url: string) {
+  return `<table role="presentation" align="center" cellpadding="0" cellspacing="0" border="0" style="margin:0 auto;"><tr><td align="center" bgcolor="#FFFFFF" style="border-radius:10px; background-color:#FFFFFF; mso-padding-alt:16px 38px;"><a class="mk-btn" href="${url}" style="display:inline-block; padding:16px 38px; font-size:16px; font-weight:bold; color:${COLORS.pineDark}; text-decoration:none; border-radius:10px;">${label} &rarr;</a></td></tr></table>`;
+}
+
+/**
+ * The RoomsNow campaign look: an animated night street, then a dark header with
+ * a two-tone headline, matching the Auditwell email. Used by every mailshot.
+ * Files live in public/email. Each GIF opens on its finished picture, because
+ * Outlook desktop only shows the first frame, and has a still .jpg for people
+ * who ask for less motion.
+ */
+const NIGHT = "#061222";
+const NIGHT_SKY = "#8FC7F5";
+const NIGHT_TEXT = "#D3E1F0";
+const NIGHT_FONT = "'Plus Jakarta Sans', Arial, Helvetica, sans-serif";
+const EMAIL_FILES = `${/^https:\/\//.test(APP_URL) ? APP_URL : "https://www.roomsnow.co.uk"}/email`;
+/** Swaps the standard serif headings and blue panels for the campaign font and night blue. */
+const NIGHT_THEME: [string, string][] = [
+  ["font-weight:normal", "font-weight:bold"],
+  [`font-family:${MKT.sans}`, `font-family:${NIGHT_FONT}`],
+  [`font-family:${MKT.serif};`, `font-family:${NIGHT_FONT}; font-weight:bold; letter-spacing:-0.5px;`],
+  [`background-color:${COLORS.pineDark}`, `background-color:${NIGHT}`],
+  [`solid ${COLORS.pineDark}`, `solid ${NIGHT}`],
+];
+// Kept apart from the layout styles: an email app that rejects this block still stacks on phones.
+const NIGHT_STYLES = `<style>
+      @font-face { font-family:'Plus Jakarta Sans'; font-style:normal; font-weight:400 800; src:url('${EMAIL_FILES}/jakarta.woff2') format('woff2'); }
+      @keyframes mk-rise { from { opacity:0; transform:translateY(14px); } }
+      @media (prefers-reduced-motion: no-preference) {
+        .mk-rise { animation:mk-rise .7s cubic-bezier(.22,1,.36,1) backwards; }
+        .mk-rise-2 { animation-delay:.12s; }
+        .mk-rise-3 { animation-delay:.24s; }
+      }
+      .mk-btn:hover { opacity:.88; }
+    </style>
+    <!--[if mso]><style>* { font-family:Arial, sans-serif !important; }</style><![endif]-->`;
+
+/** An animated picture from public/email, with its still version for reduced motion. */
+function mkMotion(name: string, alt: string, width: number, style = "") {
+  return `<picture><source media="(prefers-reduced-motion: reduce)" srcset="${EMAIL_FILES}/${name}.jpg" /><img src="${EMAIL_FILES}/${name}.gif" width="${width}" alt="${alt}" style="display:block; width:100%; height:auto; border:0; ${style}" /></picture>`;
+}
+
+/** An animated product picture inside the body of an email. */
+function mkDemo(name: "web" | "audit" | "boost", alt: string, url: string) {
+  return `<a href="${url}" style="text-decoration:none;">${mkMotion(name, alt, 520, `border-radius:14px; font-family:${MKT.sans}; font-size:14px; color:${COLORS.inkSoft};`)}</a>`;
+}
+
+/** Dark closing panel with a white button. All values must already be safe HTML. */
+function mkNightPanel(params: { title: string; text: string; label: string; url: string; after?: string }) {
+  return `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="${NIGHT}" style="background-color:${NIGHT}; border-radius:14px;"><tr><td align="center" style="padding:32px 26px; text-align:center;">
+                  <p style="margin:0; font-size:25px; line-height:31px; font-weight:bold; letter-spacing:-0.5px; color:#FFFFFF;">${params.title}</p>
+                  <p style="margin:10px 0 22px; font-size:15px; line-height:23px; color:${NIGHT_TEXT};">${params.text}</p>
+                  ${mkWhiteButton(params.label, params.url)}
+                  ${params.after ? `<p style="margin:18px 0 0; font-size:13px; line-height:20px; color:${NIGHT_TEXT};">${params.after}</p>` : ""}
+                </td></tr></table>`;
+}
+
+/** marketingDocument in the campaign look. All values must already be safe HTML. */
+function nightDocument(params: {
+  preheader: string;
+  scene: "street" | "above" | "walk" | "hill";
+  title: string;
+  /** Second headline line, in light blue. */
+  accent?: string;
+  intro?: string;
+  button?: { label: string; url: string };
+  rows: string;
+  footerReason?: string;
+}) {
+  const { preheader, scene, title, accent, intro, button, rows, footerReason } = params;
+  const masthead = `<tr>
+              <td bgcolor="${NIGHT}" style="background-color:${NIGHT}; padding:0;">
+                <a href="${APP_URL}" style="color:#FFFFFF; text-decoration:none;">${mkMotion(scene, brand.name, 600, `font-family:${MKT.sans}; font-size:28px; font-weight:bold; text-align:center; color:#FFFFFF;`)}</a>
+              </td>
+            </tr>
+            <tr>
+              <td class="mk-px" align="center" bgcolor="${NIGHT}" style="background-color:${NIGHT}; padding:18px 40px 40px; text-align:center;">
+                <h1 class="mk-h1 mk-rise" style="margin:0; font-size:36px; line-height:43px; font-weight:bold; letter-spacing:-0.5px; overflow-wrap:anywhere; color:#FFFFFF;">${title}${accent ? `<br /><span style="color:${NIGHT_SKY};">${accent}</span>` : ""}</h1>
+                ${intro ? `<p class="mk-rise mk-rise-2" style="margin:16px 0 0; font-size:17px; line-height:26px; color:${NIGHT_TEXT};">${intro}</p>` : ""}
+                ${button ? `<div class="mk-rise mk-rise-3" style="padding-top:26px;">${mkWhiteButton(button.label, button.url)}</div>` : ""}
+              </td>
+            </tr>`;
+  const html = marketingDocument({ preheader, badge: "", heroTitle: "", masthead, rows, footerReason });
+  return NIGHT_THEME.reduce((out, [from, to]) => out.replaceAll(from, to), html).replace("</head>", `  ${NIGHT_STYLES}\n  </head>`);
+}
+
+/** Splits a typed subject such as "Big news: rooms wanted" into the two headline lines. */
+function splitHeadline(heading: string) {
+  const match = heading.trim().match(/^(.{3,60}?)(?:\s+[\u2014\u2013-]\s+|:\s+)(.+)$/);
+  if (!match) return { title: escapeHtml(heading.trim()) };
+  return { title: escapeHtml(match[1]), accent: escapeHtml(match[2].charAt(0).toUpperCase() + match[2].slice(1)) };
+}
+
+const PROVIDER_FEATURES = [
+  { icon: "home", title: "Advertise any type of home", text: "HMOs and supported, transitional and adult social care accommodation." },
+  { icon: "calendar", title: "Show live availability", text: "Room-level availability, photos, video and eligibility information." },
+  { icon: "mail", title: "Enquiries and referrals", text: "Direct enquiries and professional referrals arrive in one dashboard." },
+  { icon: "shield", title: "Build trust", text: "Due-diligence verification and approved accreditations on your profile." },
+];
+const withArt = <T extends { icon: string }>(items: T[]) => items.map((item) => ({ ...item, icon: artIcon(item.icon) }));
+
+const PROMO_STEPS = [
+  { title: "Open your Membership page", text: "Sign in to RoomsNow and go to Membership." },
+  { title: "Choose a plan", text: "Pick the one that fits how many adverts you need." },
+  { title: "Enter your code at checkout", text: "Your offer is applied before you pay." },
+];
+
 /**
  * The pre-launch provider invitation (see sendPreLaunchInvite in
  * server/actions/marketing.ts). It's deliberately separate from renderEmail:
@@ -307,6 +416,7 @@ export function renderPreLaunchInviteEmail(params: {
   const { recipientName, senderName, ctaUrl } = params;
   const greeting = recipientName ? `Hi ${escapeHtml(recipientName)},` : "Hi,";
   const sender = escapeHtml(senderName);
+  const url = escapeHtml(ctaUrl);
   const rows = [
     mkRow(
       [
@@ -322,12 +432,7 @@ export function renderPreLaunchInviteEmail(params: {
     ),
     mkRow(mkSectionHeading("What providers can do", "One place for your vacancies and referrals"), 34),
     mkRow(
-      mkFeatureGrid([
-        { icon: "&#8962;", title: "Advertise any type of home", text: "HMOs and supported, transitional and adult social care accommodation." },
-        { icon: "&#9719;", title: "Show live availability", text: "Room-level availability, photos, video and eligibility information." },
-        { icon: "&#9993;", title: "Enquiries and referrals", text: "Direct enquiries and professional referrals arrive in one dashboard." },
-        { icon: "&#10003;", title: "Build trust", text: "Due-diligence verification and approved accreditations on your profile." },
-      ]),
+      mkFeatureGrid(withArt(PROVIDER_FEATURES)),
       16,
     ),
     mkRow(
@@ -349,20 +454,21 @@ export function renderPreLaunchInviteEmail(params: {
       }),
       18,
     ),
-    `<tr>
-              <td class="mk-px" align="center" style="padding:30px 40px 0;">
-                ${mkButton("List your available rooms", ctaUrl)}
-                <p style="margin:12px 0 0; font-size:12px; line-height:19px; color:${COLORS.inkFaint};">
-                  If the button doesn&apos;t work, copy this link:<br />
-                  <a href="${ctaUrl}" style="color:${COLORS.pine}; word-break:break-all;">${ctaUrl}</a>
-                </p>
-              </td>
-            </tr>`,
     mkRow(
       mkTintNote(
         `<strong>To claim your 3 free months:</strong> create a provider account, then reply to this email. We&apos;ll switch on Professional for three months without asking for payment details.`,
       ),
-      22,
+      14,
+    ),
+    mkRow(
+      mkNightPanel({
+        title: "List your available rooms",
+        text: "Create your provider profile and first advert in a few minutes.",
+        label: "Get started",
+        url,
+        after: `If the button doesn&apos;t work, copy this link:<br /><a href="${url}" style="color:${NIGHT_SKY}; word-break:break-all;">${url}</a>`,
+      }),
+      34,
     ),
     mkRow(
       `<p style="margin:0; font-size:15px; line-height:22px; color:${COLORS.ink};">Kind regards,<br /><strong>${sender}</strong></p>
@@ -374,13 +480,14 @@ export function renderPreLaunchInviteEmail(params: {
     `<tr><td style="padding:34px 0 0; font-size:0; line-height:0;">&nbsp;</td></tr>`,
   ].join("\n            ");
 
-  return marketingDocument({
+  return nightDocument({
     preheader:
       "Put your available rooms in front of people and professional referrers, with 3 months of Professional free.",
-    badge: "Provider invitation",
-    heroEyebrow: "Fill your voids now",
-    heroTitle: "Make your available rooms easier to find",
-    heroIntro: `${brand.name} gives providers one place to publish live availability and receive relevant enquiries and referrals.`,
+    scene: "above",
+    title: "Make your available rooms",
+    accent: "easier to find",
+    intro: `${brand.name} gives providers one place to publish live availability and receive relevant enquiries and referrals.`,
+    button: { label: "List your available rooms", url },
     rows,
     footerReason:
       "You are receiving this provider invitation because your organisation may offer accommodation relevant to RoomsNow users.",
@@ -450,7 +557,8 @@ export function renderProviderMailshotEmail(params: {
   const { kind, recipientName, senderName, heading, bodyText, promoCode, promoBlurb, ctaLabel, ctaUrl } = params;
   const greeting = recipientName ? `Hi ${escapeHtml(recipientName)},` : "Hi,";
   const sender = escapeHtml(senderName);
-  const badgeLabel = kind === "PROMO" ? "Provider offer" : kind === "CUSTOM" ? "Provider update" : kind === "AUDIT" ? "File Audit" : "Fill vacant rooms";
+  const label = escapeHtml(ctaLabel);
+  const url = escapeHtml(ctaUrl);
   const promoBlock =
     kind === "PROMO" && promoCode
       ? mkRow(
@@ -479,22 +587,22 @@ export function renderProviderMailshotEmail(params: {
       34,
     ),
     promoBlock,
-    `<tr>
-              <td class="mk-px" align="center" style="padding:24px 40px 0;">
-                ${mkButton(escapeHtml(ctaLabel), ctaUrl)}
-              </td>
-            </tr>`,
+    kind === "PROMO" ? mkRow(mkSectionHeading("How to use it", "Three steps to your offer"), 36) + mkRow(mkSteps(PROMO_STEPS), 18) : "",
+    kind === "NEWS" ? mkRow(mkSectionHeading("What you can do", "One place for your vacancies and referrals"), 30) + mkRow(mkFeatureGrid(withArt(PROVIDER_FEATURES)), 18) : "",
+    kind === "NEWS"
+      ? mkRow(mkNightPanel({ title: "Got an empty room?", text: "Put the light on. List it where referrers and people looking for a room are searching.", label, url }), 34)
+      : mkRow(mkButton(label, url), 28),
     mkRow(`<p style="margin:0; font-size:15px; line-height:22px; color:${COLORS.ink};">Kind regards,<br /><strong>${sender}</strong></p>`, 30),
     `<tr><td style="padding:34px 0 0; font-size:0; line-height:0;">&nbsp;</td></tr>`,
   ]
     .filter(Boolean)
     .join("\n            ");
 
-  return marketingDocument({
+  return nightDocument({
     preheader: escapeHtml(heading),
-    badge: "For providers",
-    heroEyebrow: badgeLabel,
-    heroTitle: escapeHtml(heading),
+    scene: kind === "NEWS" ? "street" : "walk",
+    ...splitHeadline(heading),
+    button: kind === "CUSTOM" ? undefined : { label, url },
     rows,
     footerReason: "You are receiving this because your organisation has a RoomsNow provider account.",
   });
@@ -502,6 +610,7 @@ export function renderProviderMailshotEmail(params: {
 
 /** Plain-text fallback for renderProviderMailshotEmail. */
 export function renderProviderMailshotText(params: {
+  kind?: "PROMO" | "NEWS" | "CUSTOM" | "AUDIT";
   recipientName?: string;
   senderName: string;
   bodyText: string;
@@ -514,8 +623,9 @@ export function renderProviderMailshotText(params: {
   const greeting = recipientName ? `Hi ${recipientName},` : "Hi,";
   const lines = [greeting, "", bodyText.trim()];
   if (promoCode) {
-    lines.push("", promoBlurb || "Your code:", `CODE: ${promoCode}`);
+    lines.push("", promoBlurb || "Your code:", `CODE: ${promoCode}`, "", "HOW TO USE IT", ...PROMO_STEPS.map((step, i) => `${i + 1}. ${step.title}. ${step.text}`));
   }
+  if (params.kind === "NEWS") lines.push("", "WHAT YOU CAN DO", ...PROVIDER_FEATURES.map((item) => `- ${item.title}: ${item.text}`));
   lines.push(
     "",
     `${ctaLabel}: ${ctaUrl}`,
@@ -536,7 +646,7 @@ export function renderProviderMailshotText(params: {
 function mkPriceCards(items: { label: string; price: string; was?: string; detail: string; popular?: boolean }[]) {
   const cell = (item: (typeof items)[number], index: number) => {
     const hot = Boolean(item.popular);
-    return `<td class="mk-stack" width="${Math.floor(100 / items.length)}%" valign="top" style="padding:0 ${index === items.length - 1 ? 0 : 6}px 0 ${index === 0 ? 0 : 6}px;">
+    return `<td class="mk-stack${index ? " mk-gap" : ""}" width="${Math.floor(100 / items.length)}%" valign="top" style="padding:0 ${index === items.length - 1 ? 0 : 6}px 0 ${index === 0 ? 0 : 6}px;">
                       <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background-color:${hot ? COLORS.pineDark : COLORS.paper}; border:1px solid ${hot ? COLORS.pineDark : MKT.surfaceLine}; border-radius:12px;">
                         <tr><td style="padding:18px 16px;">
                           ${hot ? `<p style="margin:0 0 8px; font-size:10px; font-weight:bold; letter-spacing:1.2px; text-transform:uppercase; color:${MKT.offerLabel};">Most popular</p>` : ""}
@@ -566,23 +676,25 @@ const WEBSITE_PACKAGES = [
  */
 export function renderProWebsitesEmail(params: { senderName: string; intro: string; ctaLabel: string; ctaUrl: string }) {
   const sender = escapeHtml(params.senderName);
-  const url = params.ctaUrl;
+  const label = escapeHtml(params.ctaLabel);
+  const url = escapeHtml(params.ctaUrl);
   const rows = [
     mkRow(
       `<p style="margin:0; font-size:16px; line-height:26px; color:${COLORS.ink};">Hi {{{FIRST_NAME|there}}},</p>
                 <div style="margin-top:14px;">${paragraphsHtml(params.intro, COLORS.inkSoft)}</div>`,
       34,
     ),
+    mkRow(mkDemo("web", "A provider website being built: homes, eligibility and a Make a referral button", url), 24),
     mkRow(mkSectionHeading("Why it matters", "What a good website does for your service"), 34),
     mkRow(
-      mkFeatureGrid([
-        { icon: "&#10003;", title: "Look credible to commissioners", text: "Councils, probation and support teams check you online before they refer. A clear, professional site answers their questions first." },
-        { icon: "&#9993;", title: "A proper referral route", text: "A simple referral or enquiry form that comes straight to you, so professionals don't have to chase a phone number." },
-        { icon: "&#9719;", title: "Explain who you support", text: "Set out your eligibility, support levels, areas and Housing Benefit position, so you get referrals that actually fit." },
-        { icon: "&#9906;", title: "Get found on Google", text: "Built to load fast on phones and to be found when people search for accommodation in your area." },
-        { icon: "&#8962;", title: "Show your homes properly", text: "Photos, room types and your RoomsNow adverts linked in, so people see live availability." },
-        { icon: "&#9733;", title: "Looked after for you", text: "Optional hosting and managed care: security updates, backups and small edits each month." },
-      ]),
+      mkFeatureGrid(withArt([
+        { icon: "check", title: "Look credible to commissioners", text: "Councils, probation and support teams check you online before they refer. A clear, professional site answers their questions first." },
+        { icon: "mail", title: "A proper referral route", text: "A simple referral or enquiry form that comes straight to you, so professionals don't have to chase a phone number." },
+        { icon: "user", title: "Explain who you support", text: "Set out your eligibility, support levels, areas and Housing Benefit position, so you get referrals that actually fit." },
+        { icon: "search", title: "Get found on Google", text: "Built to load fast on phones and to be found when people search for accommodation in your area." },
+        { icon: "home", title: "Show your homes properly", text: "Photos, room types and your RoomsNow adverts linked in, so people see live availability." },
+        { icon: "shield", title: "Looked after for you", text: "Optional hosting and managed care: security updates, backups and small edits each month." },
+      ])),
       16,
     ),
     mkRow(
@@ -612,28 +724,27 @@ export function renderProWebsitesEmail(params: { senderName: string; intro: stri
       ]),
       16,
     ),
-    `<tr>
-              <td class="mk-px" align="center" style="padding:30px 40px 0;">
-                ${mkButton(escapeHtml(params.ctaLabel), url)}
-                <p style="margin:12px 0 0; font-size:12px; line-height:19px; color:${COLORS.inkFaint};">
-                  Available to Professional and Business members. You can pay a deposit online or ask for a free call first.
-                </p>
-              </td>
-            </tr>`,
     mkRow(
-      mkTintNote(`<strong>Prefer to talk first?</strong> Just reply to this email with your organisation name and the best time to call, and we&apos;ll get back to you within one working day.`),
-      22,
+      mkNightPanel({
+        title: "Get your website at half price",
+        text: "Prefer to talk first? Reply to this email with your organisation name and the best time to call, and we&apos;ll get back to you within one working day.",
+        label,
+        url,
+        after: "Available to Professional and Business members. You can pay a deposit online or ask for a free call first.",
+      }),
+      34,
     ),
     mkRow(`<p style="margin:0; font-size:15px; line-height:22px; color:${COLORS.ink};">Kind regards,<br /><strong>${sender}</strong></p>`, 30),
     `<tr><td style="padding:34px 0 0; font-size:0; line-height:0;">&nbsp;</td></tr>`,
   ].join("\n            ");
 
-  return marketingDocument({
+  return nightDocument({
     preheader: "Half-price websites for housing providers: clear referral routes, built for commissioners and phones, from £249.50.",
-    badge: "Pro Services",
-    heroEyebrow: "Half-price websites",
-    heroTitle: "Do you need a professional website?",
-    heroIntro: `${brand.name} now builds websites for supported accommodation and HMO providers, so referrers can see what you offer and contact you in one step.`,
+    scene: "hill",
+    title: "Do you need a professional website?",
+    accent: "Now half price.",
+    button: { label, url },
+    intro: `${brand.name} now builds websites for supported accommodation and HMO providers, so referrers can see what you offer and contact you in one step.`,
     rows,
     footerReason: "You are receiving this because your organisation has a RoomsNow provider account.",
   });
@@ -681,13 +792,15 @@ const FILE_AUDIT_SAMPLES = (base: string) => [
 export function renderFileAuditEmail(params: { senderName: string; intro: string; ctaLabel: string; ctaUrl: string }) {
   const sender = escapeHtml(params.senderName);
   const base = /^https:\/\//.test(APP_URL) ? APP_URL : "https://www.roomsnow.co.uk";
+  const label = escapeHtml(params.ctaLabel);
+  const url = escapeHtml(params.ctaUrl);
   const rows = [
-    mkRow(mkPicture(`${ART_URL}/file-audit-hero.png`, "A sample File Audit report: four residents rated MAJOR, HIGH, MEDIUM and OK", params.ctaUrl), 30),
     mkRow(
       `<p style="margin:0; font-size:16px; line-height:26px; color:${COLORS.ink};">Hi {{{FIRST_NAME|there}}},</p>
                 <div style="margin-top:14px;">${paragraphsHtml(params.intro, COLORS.inkSoft)}</div>`,
       28,
     ),
+    mkRow(mkDemo("audit", "A sample File Audit report: four made-up residents rated MAJOR, HIGH, MEDIUM and OK", url), 24),
     mkRow(mkSectionHeading("What it checks", "What a reviewer would pick up"), 30),
     mkRow(
       mkFeatureGrid([
@@ -713,19 +826,14 @@ export function renderFileAuditEmail(params: { senderName: string; intro: string
     mkRow(mkLinkList(FILE_AUDIT_SAMPLES(base)), 16),
     mkRow(mkParagraph("Made-up residents and staff, in the real report format.", true), 10),
     mkRow(
-      mkOfferPanel({
-        figure: "Free",
-        figureLabel: "every day",
+      mkNightPanel({
         title: "Try it today at no cost",
         text: "Each day you can run 2 Mild or 2 Oversight checks free, up to 3 files each. After that you pay for what&apos;s in your files, and one resident&apos;s whole file never costs more than &pound;25.",
+        label,
+        url,
       }),
-      30,
+      34,
     ),
-    `<tr>
-              <td class="mk-px" align="center" style="padding:30px 40px 0;">
-                ${mkButton(escapeHtml(params.ctaLabel), params.ctaUrl)}
-              </td>
-            </tr>`,
     mkRow(
       mkTintNote(`<table role="presentation" cellpadding="0" cellspacing="0" border="0"><tr><td valign="top" width="56" style="padding-right:12px;">${artIcon("lock")}</td><td valign="top"><strong>Your files are never stored or shared.</strong> They&apos;re virus-scanned, read and deleted as soon as the check finishes. Names are removed before any AI review, and only your organisation sees the results. File Audit flags things for a manager to look into; it isn&apos;t legal advice.</td></tr></table>`),
       26,
@@ -734,12 +842,13 @@ export function renderFileAuditEmail(params: { senderName: string; intro: string
     `<tr><td style="padding:34px 0 0; font-size:0; line-height:0;">&nbsp;</td></tr>`,
   ].join("\n            ");
 
-  return marketingDocument({
+  return nightDocument({
     preheader: "Check support notes, risk assessments and documents before you send them. Free checks every day.",
-    badge: "File Audit",
-    heroEyebrow: "New for providers",
-    heroTitle: "Ready for the next records request?",
-    heroIntro: "File Audit checks your residents&apos; records the way a council or housing association reviewer would, and tells you exactly what to fix.",
+    scene: "street",
+    title: "Ready for the next records request?",
+    accent: "Check your files first.",
+    button: { label, url },
+    intro: "File Audit checks your residents&apos; records the way a council or housing association reviewer would, and tells you exactly what to fix.",
     rows,
     footerReason: "You are receiving this because your organisation has a RoomsNow provider account.",
   });
@@ -832,7 +941,7 @@ export function renderAuditwellEmail(params: { senderName: string; intro: string
   const label = escapeHtml(params.ctaLabel);
   const url = escapeHtml(params.ctaUrl);
   const tel = `<a href="tel:${AUDITWELL_PHONE.replace(" ", "")}" style="color:#FFFFFF; font-weight:bold;">${AUDITWELL_PHONE}</a>`;
-  const whiteButton = `<table role="presentation" align="center" cellpadding="0" cellspacing="0" border="0" style="margin:0 auto;"><tr><td align="center" bgcolor="#FFFFFF" style="border-radius:10px; background-color:#FFFFFF;"><a href="${url}" style="display:inline-block; padding:16px 38px; font-size:16px; font-weight:bold; color:#094F67; text-decoration:none; border-radius:10px;">${label} &rarr;</a></td></tr></table>`;
+  const whiteButton = mkWhiteButton(label, url);
 
   const masthead = `<tr>
               <td bgcolor="${AUDITWELL_DARK}" style="background-color:${AUDITWELL_DARK}; padding:0;">
@@ -997,17 +1106,6 @@ Unsubscribe from RoomsNow marketing emails: ${RESEND_UNSUBSCRIBE_URL}`;
 // ---------------------------------------------------------------- people looking
 
 
-const SEEKER_ICONS: Record<string, string> = {
-  search: "&#9906;",
-  check: "&#10003;",
-  listen: "&#9835;",
-  post: "&#9998;",
-  bell: "&#9993;",
-  badge: "&#9733;",
-  heart: "&#9829;",
-  phone: "&#9742;",
-};
-
 /** Numbered steps: how RoomsNow connects someone with the right room. */
 function mkSteps(steps: { title: string; text: string }[]) {
   return steps
@@ -1052,7 +1150,7 @@ export function renderSeekerAboutEmail(params: {
       : "Thank you for being part of RoomsNow. We wanted to share who we are, everything RoomsNow offers and how we help people like you find the right room.";
 
   const services = WELCOME_SERVICES.map((service) => ({
-    icon: SEEKER_ICONS[service.icon] ?? "&#8226;",
+    icon: artIcon(service.icon),
     title: escapeHtml(service.title),
     text: `${escapeHtml(service.body)}<br /><a href="${link(service.href)}" style="display:inline-block; margin-top:6px; font-weight:bold; color:${COLORS.pine}; text-decoration:none;">${escapeHtml(service.cta)} &rarr;</a>`,
   }));
@@ -1086,14 +1184,16 @@ export function renderSeekerAboutEmail(params: {
       ),
       24,
     ),
-    `<tr>
-              <td class="mk-px" align="center" style="padding:28px 40px 0;">
-                ${mkButton("Find a room", link("/search"))}
-                <p style="margin:12px 0 0; font-size:13px; line-height:20px; color:${COLORS.inkFaint};">
-                  or <a href="${link("/eligibility")}" style="color:${COLORS.pine};">check what fits you in two minutes</a>
-                </p>
-              </td>
-            </tr>`,
+    mkRow(
+      mkNightPanel({
+        title: "Ready to look?",
+        text: "Search rooms by area, support need and move-in date.",
+        label: "Find a room",
+        url: link("/search"),
+        after: `or <a href="${link("/eligibility")}" style="color:${NIGHT_SKY};">check what fits you in two minutes</a>`,
+      }),
+      30,
+    ),
     mkRow(
       `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background-color:#FBEFE9; border-radius:12px;">
                   <tr><td style="padding:16px 20px; font-size:13.5px; line-height:21px; color:${COLORS.inkSoft};">
@@ -1111,15 +1211,16 @@ export function renderSeekerAboutEmail(params: {
     `<tr><td style="padding:34px 0 0; font-size:0; line-height:0;">&nbsp;</td></tr>`,
   ].join("\n            ");
 
-  return marketingDocument({
+  return nightDocument({
     preheader:
       mode === "welcome"
         ? "Thank you for joining. Here's who we are and how we'll help you find the right room."
         : "Who we are, what we offer, and how we help you find the right room.",
-    badge: "For people looking",
-    heroEyebrow: mode === "welcome" ? "Welcome to RoomsNow" : "About RoomsNow",
-    heroTitle: "Find the right room, with the right support",
-    heroIntro:
+    scene: "hill",
+    title: "Find the right room,",
+    accent: "with the right support",
+    button: { label: "Find a room", url: link("/search") },
+    intro:
       mode === "welcome"
         ? "Thank you for joining. RoomsNow is free for anyone looking for a room."
         : "Thank you for being part of RoomsNow. Here's how we help you find a place to call home.",
@@ -1344,7 +1445,7 @@ function mkPackageCard(p: VisibilityPackage, ctaUrl: string) {
                     <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"><tr>
                       <td width="56" valign="middle" style="padding-right:12px;">${artIcon(p.icon)}</td>
                       <td valign="middle"><p style="margin:0; font-size:20px; line-height:26px; font-weight:bold; color:${ink};">${p.title}</p></td>
-                      <td align="right" valign="middle" style="white-space:nowrap;">
+                      <td align="right" valign="middle" style="padding-left:12px; white-space:nowrap;">
                         <p style="margin:0; font-size:11px; font-weight:bold; letter-spacing:1.2px; text-transform:uppercase; color:${soft};">From</p>
                         <p style="margin:2px 0 0; font-family:${MKT.serif}; font-size:38px; line-height:40px; color:${hot ? "#FFFFFF" : COLORS.pineDark};">${p.from}</p>
                         <p style="margin:2px 0 0; font-size:12px; color:${soft};">${p.unit}</p>
@@ -1364,38 +1465,31 @@ function mkPackageCard(p: VisibilityPackage, ctaUrl: string) {
  */
 export function renderVisibilityEmail(params: { senderName: string; intro: string; ctaLabel: string; ctaUrl: string }) {
   const sender = escapeHtml(params.senderName);
+  const label = escapeHtml(params.ctaLabel);
+  const url = escapeHtml(params.ctaUrl);
   const rows = [
     mkRow(
       `<p style="margin:0; font-size:17px; line-height:27px; color:${COLORS.ink};">Hi {{{FIRST_NAME|there}}},</p>
                 <div style="margin-top:14px; font-size:16px;">${paragraphsHtml(params.intro, COLORS.inkSoft)}</div>`,
       28,
     ),
-    `<tr>
-              <td class="mk-px" align="center" style="padding:26px 40px 0;">
-                ${mkButton(escapeHtml(params.ctaLabel), params.ctaUrl)}
-              </td>
-            </tr>`,
+    mkRow(mkDemo("boost", "A boosted advert moving to the top of the search results", url), 24),
     mkRow(mkSectionHeading("Packages and prices", "Pick how you want to fill your rooms"), 38),
-    ...visibilityPackages().map((p, i) => mkRow(mkPackageCard(p, params.ctaUrl), i === 0 ? 18 : 14)),
+    ...visibilityPackages().map((p, i) => mkRow(mkPackageCard(p, url), i === 0 ? 18 : 14)),
     mkRow(mkSectionHeading("Why it works", "Seen first means filled first"), 38),
     mkRow(
       VISIBILITY_SOURCES.map((s, i) => mkParagraph(`${s.text} <a href="${s.url}" style="color:${COLORS.pine};">Source: ${s.source}</a>`, i === 0)).join(""),
       16,
     ),
     mkRow(
-      mkOfferPanel({
-        figure: gbp(BOOST_PACKAGES.SINGLE.amount),
-        figureLabel: "to start",
+      mkNightPanel({
         title: "Got an empty room today?",
-        text: "Boost it now. For 24 hours it moves up the search results, in front of referrers and people looking for a room.",
+        text: `Boost it now from ${gbp(BOOST_PACKAGES.SINGLE.amount)}. For 24 hours it moves up the search results, in front of referrers and people looking for a room.`,
+        label,
+        url,
       }),
-      30,
+      34,
     ),
-    `<tr>
-              <td class="mk-px" align="center" style="padding:30px 40px 0;">
-                ${mkButton(escapeHtml(params.ctaLabel), params.ctaUrl)}
-              </td>
-            </tr>`,
     mkRow(
       mkTintNote(`<table role="presentation" cellpadding="0" cellspacing="0" border="0"><tr><td valign="top" width="56" style="padding-right:12px;">${artIcon("shield")}</td><td valign="top"><strong>Paid placements are always labelled.</strong> Sponsored adverts and spotlights are marked as sponsored, and every advert still has to meet the same checks.</td></tr></table>`),
       26,
@@ -1404,12 +1498,13 @@ export function renderVisibilityEmail(params: { senderName: string; intro: strin
     `<tr><td style="padding:34px 0 0; font-size:0; line-height:0;">&nbsp;</td></tr>`,
   ].join("\n            ");
 
-  return marketingDocument({
+  return nightDocument({
     preheader: `Boosts from ${plain(gbp(BOOST_PACKAGES.SINGLE.amount))}, sponsored adverts, a WhatsApp button and more: every package and price inside.`,
-    badge: "For providers",
-    heroEyebrow: "Fill your rooms",
-    heroTitle: "Fill your empty rooms faster",
-    heroIntro: "Put your adverts where referrers and people looking for a room look first. Every package and price is below.",
+    scene: "above",
+    title: "Fill your empty rooms faster.",
+    accent: "Get seen first.",
+    button: { label, url },
+    intro: "Put your adverts where referrers and people looking for a room look first. Every package and price is below.",
     rows,
     footerReason: "You are receiving this because your organisation has a RoomsNow provider account.",
   });
