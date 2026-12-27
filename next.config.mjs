@@ -19,7 +19,7 @@ const csp = [
   "font-src 'self' https://fonts.gstatic.com data:",
   // Map tiles and uploaded images.
   "img-src 'self' data: blob: https: https://tile.openstreetmap.org https://*.tile.openstreetmap.org https://www.google-analytics.com",
-  `connect-src 'self' https://api.postcodes.io https://tile.openstreetmap.org https://*.tile.openstreetmap.org https://www.googletagmanager.com https://www.google-analytics.com https://*.google-analytics.com https://*.analytics.google.com https://www.googleadservices.com https://googleads.g.doubleclick.net https://stats.g.doubleclick.net https://ad.doubleclick.net https://www.google.com https://analytics.tiktok.com https://*.tiktok.com https://*.tiktokw.us ${sentryOrigin}`,
+  `connect-src 'self' https://api.postcodes.io https://tiles.openfreemap.org https://tile.openstreetmap.org https://*.tile.openstreetmap.org https://www.googletagmanager.com https://www.google-analytics.com https://*.google-analytics.com https://*.analytics.google.com https://www.googleadservices.com https://googleads.g.doubleclick.net https://stats.g.doubleclick.net https://ad.doubleclick.net https://www.google.com https://analytics.tiktok.com https://*.tiktok.com https://*.tiktokw.us ${sentryOrigin}`,
   // Own-origin empty conversion relay, plus the gallery's video embeds.
   // Private pages retain DENY / frame-ancestors 'none'.
   "frame-src 'self' https://www.youtube.com https://player.vimeo.com",
@@ -98,6 +98,10 @@ const nextConfig = {
     // APP_URL so this is the real host rather than whatever the proxy claims.
     allowedOrigins: process.env.APP_URL ? [new URL(process.env.APP_URL).host] : undefined,
   },
+  },
+  async redirects() {
+    // In-app notifications only follow links inside the site, so Auditwell's goes through here.
+    return [{ source: "/auditwell", destination: "https://auditwell.co.uk/#contact", permanent: false }];
   },
   async headers() {
     return [

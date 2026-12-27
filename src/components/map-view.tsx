@@ -1,9 +1,9 @@
 "use client";
 
-import "leaflet/dist/leaflet.css";
 import type L from "leaflet";
 import { useEffect, useRef, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
+import { addBaseMap } from "./base-map";
 import { SaveListingIcon, ShareListingButton } from "./listing-actions";
 
 // Leaflet touches `window` at module-evaluation time, so it must be loaded
@@ -32,16 +32,6 @@ const price = (from: number | null, to: number | null) => {
   if (to == null || to === from) return `£${low}`;
   return `£${low}+`;
 };
-
-/**
- * OpenStreetMap tiles by default — no key, no account, fine for development and
- * light production use. For heavier traffic set NEXT_PUBLIC_MAP_TILE_URL to a
- * provider you have a contract with; nothing else here changes.
- */
-const TILE_URL =
-  process.env.NEXT_PUBLIC_MAP_TILE_URL || "https://tile.openstreetmap.org/{z}/{x}/{y}.png";
-const TILE_ATTRIBUTION =
-  process.env.NEXT_PUBLIC_MAP_TILE_ATTRIBUTION || "&copy; OpenStreetMap contributors";
 
 /** Grid clustering: at low zoom a screenful of pins becomes a handful of counts. */
 function cluster(pins: Pin[], zoom: number) {
@@ -90,6 +80,7 @@ export function MapView({
   const map = useRef<L.Map | null>(null);
   const layer = useRef<L.LayerGroup | null>(null);
   const leaflet = useRef<LeafletModule | null>(null);
+  const removeBase = useRef<(() => void) | null>(null);
   const fitted = useRef(false);
   const [moved, setMoved] = useState(false);
   const [selected, setSelected] = useState<Pin | null>(null);
@@ -108,10 +99,11 @@ export function MapView({
       const instance = Leaflet.map(container.current, {
         center: centre ? [centre.latitude, centre.longitude] : UK_CENTRE,
         zoom: centre ? 12 : 6,
+        maxZoom: 19,
         scrollWheelZoom: true,
       });
 
-      Leaflet.tileLayer(TILE_URL, { attribution: TILE_ATTRIBUTION, maxZoom: 19 }).addTo(instance);
+      removeBase.current = addBaseMap(Leaflet, instance);
       layer.current = Leaflet.layerGroup().addTo(instance);
       instance.on("moveend", () => setMoved(true));
       map.current = instance;
@@ -120,6 +112,7 @@ export function MapView({
 
     return () => {
       cancelled = true;
+      removeBase.current?.();
       map.current?.remove();
       map.current = null;
     };
@@ -213,7 +206,7 @@ export function MapView({
   }
 
   return (
-    <div className="relative overflow-hidden rounded-card border border-line">
+    <div className="relative isolate overflow-hidden rounded-card border border-line">
       <div ref={container} className="h-[560px] w-full lg:h-[calc(100vh-230px)]" />
 
       <div className="pointer-events-none absolute inset-x-0 top-3 z-500 flex justify-center px-3">

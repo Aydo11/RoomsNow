@@ -15,6 +15,7 @@ import { Neighbourhood } from "@/components/neighbourhood";
 import { RoomMarquee } from "@/components/room-marquee";
 import { COVER_MEDIA } from "@/lib/cover-image";
 import { SpotlightCarousel } from "@/components/home-spotlight";
+import { AuditwellAd } from "@/components/auditwell-ad";
 import { liveSpotlights } from "@/lib/spotlight-server";
 import { pinnedNews } from "@/server/news";
 import { newsBannerCopy } from "@/lib/news";
@@ -195,6 +196,12 @@ export default function HomePage() {
       <Suspense fallback={null}>
         <HomeSpotlight />
       </Suspense>
+
+      <div className="border-b border-line bg-paper">
+        <div className="shell py-5 sm:py-6">
+          <AuditwellAd />
+        </div>
+      </div>
 
       {/* Real rooms straight after the search: photos persuade more than icons. */}
       <Suspense fallback={<MarqueeSkeleton />}>
