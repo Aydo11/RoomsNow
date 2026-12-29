@@ -108,10 +108,14 @@ export async function updateCompanyAction(_prev: FormState, formData: FormData):
     bannerUrl = (await storage.put(banner, `companies/${companyId}/banners`)).url;
   }
 
+  // The company name only changes once a RoomsNow admin approves it.
+  const current = await db.company.findUniqueOrThrow({ where: { id: companyId }, select: { name: true, pendingName: true } });
+  const nameRequested = d.name !== current.name && d.name !== current.pendingName;
+
   await db.company.update({
     where: { id: companyId },
     data: {
-      name: d.name,
+      ...(nameRequested ? { pendingName: d.name, pendingNameAt: new Date(), pendingNameBy: user.id } : {}),
       tradingName: d.tradingName || null,
       registrationNumber: d.registrationNumber || null,
       email: d.email,
@@ -134,10 +138,32 @@ export async function updateCompanyAction(_prev: FormState, formData: FormData):
   });
 
   await audit({ actorId: user.id, action: "company.updated", targetType: "Company", targetId: companyId });
+  if (nameRequested) {
+    await audit({ actorId: user.id, action: "company.name_change_requested", targetType: "Company", targetId: companyId, metadata: { from: current.name, to: d.name } });
+    const admins = await db.user.findMany({ where: { role: "ADMIN" }, select: { id: true } });
+    await Promise.all(
+      admins.map((admin) =>
+        notify({
+          userId: admin.id,
+          type: "SYSTEM",
+          title: "Company name change requested",
+          body: `“${current.name}” wants to change its name to “${d.name}”.`,
+          href: "/admin/companies",
+          email: true,
+        }),
+      ),
+    );
+    revalidatePath("/admin/companies");
+  }
   revalidatePath("/provider/settings");
   revalidatePath("/companies/[slug]", "page");
   revalidatePath("/listings/[id]", "page");
-  return { ok: true, message: "Company profile saved." };
+  return {
+    ok: true,
+    message: nameRequested
+      ? `Company profile saved. Your new name “${d.name}” will show once RoomsNow approves it.`
+      : "Company profile saved.",
+  };
 }
 
 /**

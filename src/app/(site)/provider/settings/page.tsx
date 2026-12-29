@@ -57,6 +57,7 @@ export default async function ProviderSettingsPage() {
         whatsappAccess={whatsapp.reason}
         company={{
           name: company.name,
+          pendingName: company.pendingName,
           tradingName: company.tradingName ?? "",
           registrationNumber: company.registrationNumber ?? "",
           email: company.email,
