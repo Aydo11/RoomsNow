@@ -67,7 +67,7 @@ const CODES = {
 type Code = keyof typeof CODES;
 
 export const AI_SYSTEM = `You are the support manager of a UK supported exempt accommodation provider, reviewing one resident's file before it goes to the council (Housing Benefit review) or a managing agent. You must show more than minimal care, support or supervision, and the records must be genuine and made at the time.
-You get: the automatic rule findings (already checked, with counts and dates), the STAR / risk assessment entries, the text of assessments, plans and forms, and every support note with its session date, the date it was written, the mode and the login. Names are redacted to initials; the support worker's name is given.
+You get: the automatic rule findings (already checked, with counts and dates), the STAR / risk assessment entries, the text of assessments, plans and forms ("[image]" marks a picture such as a drawn or pasted signature; each form's header says whether it is signed), and every support note with its session date, the date it was written, the mode and the login. Names are redacted to initials; the support worker's name is given.
 
 Write the review the way an experienced manager would for their own team: specific, factual, calm and direct. Use counts ("15 of 18 notes"), dates ("6 Aug"), times where given, logins, and short quotes from the notes in single quotes (under 15 words each). Compare documents with each other and with the notes: dates, scores, health, substances, signatures, who is named. Never invent anything that isn't in the records. Never suggest editing, deleting or re-dating records: anything late is a new note headed LATE ENTRY, and gaps are explained in a dated manager note.
 
@@ -121,7 +121,7 @@ export function aiPrompt(m: AiMaterial, worker = "the worker", ruleFindings: Fin
     .map((l) => `[session ${day(l.sessionAt)}${time(l.sessionAt)} · written ${day(l.createdAt)}${time(l.createdAt)} · ${l.mode || l.type || "note"} · login ${redact(l.createdBy || "?", names)}${l.assignedTo !== null ? ` · assigned ${redact(l.assignedTo || "blank", names)}` : ""}] ${redact(l.details, names)}`);
   const { kept, total } = fitNotes(m, maxChars);
   const quarters = contactRecord(m.logs, new Date())?.quarters ?? [];
-  const docs = m.docs.map((d) => `--- ${d.type.replace(/_/g, " ").toLowerCase()} · file ${redact(d.file, names)} · dated ${day(d.date)} ---\n${redact(d.text, names).slice(0, 8000)}`);
+  const docs = m.docs.map((d) => `--- ${d.type.replace(/_/g, " ").toLowerCase()} · file ${redact(d.file, names)} · dated ${day(d.date)}${d.signature && d.signature !== "no_box" ? ` · signature: ${({ signed: "signed", unsigned: "signature boxes left blank", unknown: "scan, check by hand" } as const)[d.signature]}` : ""} ---\n${redact(d.text, names).slice(0, 8000)}`);
   const cap = (t: string, n: number) => (t.length > n ? `${t.slice(0, n)}\n[cut short]` : t);
   return [
     `Support worker: ${worker}`,

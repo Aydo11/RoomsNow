@@ -1,4 +1,4 @@
-import { DAY, FIELD_LABELS, dayKey, field, parseDate, ukDate, type Doc, type StarEntry, type SupportLog } from "./records";
+import { DAY, FIELD_LABELS, dayKey, field, parseDate, signatureState, ukDate, type Doc, type StarEntry, type SupportLog } from "./records";
 import { hasCredentials, snippet } from "./redact";
 
 /**
@@ -351,8 +351,8 @@ export function checkResident(r: ResidentInput, ctx: RunContext, t: Thresholds =
     add({ sev: "MEDIUM", code: "short_notes", title: `Notes under ${t.minWords} words`, detail: `${short.length} of ${logs.length} notes are under ${t.minWords} words (average across the file: ${avg} words), e.g. ${dm(short[0].sessionAt)}.`, evidence: snippet(short[0].details, names, 100), file: short[0].file });
   }
   for (const d of r.docs.filter((x) => ["SUPPORT_PLAN", "RISK_ASSESSMENT", "NEEDS_ASSESSMENT", "LICENCE"].includes(x.type))) {
-    const sig = Object.entries(d.fields).filter(([k]) => /sign/.test(k));
-    if (!sig.length ? !/signed|signature/i.test(d.text) : sig.every(([, v]) => !v.trim())) {
+    const state = d.signature ?? signatureState(d.text);
+    if (state === "unsigned" || (state === "no_box" && !/signed|signature/i.test(d.text))) {
       add({ sev: "MEDIUM", code: "unsigned", title: "Missing signature", detail: `${d.file} has no completed signature.`, file: d.file });
     }
   }

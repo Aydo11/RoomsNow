@@ -104,6 +104,8 @@ export function runAudit(
       continue;
     }
     const doc = readDoc(f.name, ex.text);
+    // A scan's handwritten signature doesn't come through OCR, so an empty box there isn't proof it's unsigned.
+    if (f.text && doc.signature !== "signed") doc.signature = "unknown";
     // A document of dated sessions is support notes, whatever forms it mentions.
     const notes = narrativeLogs(ex.text, f.name);
     if (notes.length) doc.type = "SESSION_NOTE";
