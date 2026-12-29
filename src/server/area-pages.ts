@@ -2,7 +2,7 @@ import "server-only";
 import { cache } from "react";
 import { db } from "@/lib/db";
 import { COVER_MEDIA } from "@/lib/cover-image";
-import { areaStats, filterAreaInventory, inPlace, needFromSlug, placesFrom, type AreaInventoryFilter, type AreaNeed, type Place } from "@/lib/area-pages";
+import { areaStats, countPlaces, filterAreaInventory, inPlace, needFromSlug, placesFrom, type AreaInventoryFilter, type AreaNeed, type Place } from "@/lib/area-pages";
 
 const LIVE = { status: "ACTIVE" as const, company: { status: "ACTIVE" as const } };
 
@@ -32,6 +32,18 @@ const cityListings = cache(async (city: string) =>
     take: 500,
   }),
 );
+
+/** Shared rooms available across the UK, and the towns they are in, for the national HMO page. */
+export async function loadSharedRooms() {
+  const listings = await db.listing.findMany({
+    where: { ...LIVE, accommodationType: "SHARED_ACCOMMODATION", rooms: { some: { status: "AVAILABLE" } } },
+    orderBy: [{ publishedAt: "desc" }],
+    include: LISTING_INCLUDE,
+    // shortcut: counts stop at 1,000 adverts, switch to a groupBy before there are that many
+    take: 1000,
+  });
+  return { listings, stats: areaStats(listings), towns: countPlaces(listings.map((listing) => listing.property.city)) };
+}
 
 export type AreaPageData = NonNullable<Awaited<ReturnType<typeof loadAreaPage>>>;
 

@@ -3,7 +3,7 @@ import type { LandingPageContent } from "@/components/seo-landing-page";
 export const hmoRoomsContent: LandingPageContent = {
   path: "/hmo-rooms",
   eyebrow: "HMO ROOMS ACROSS THE UK",
-  title: "Find HMO rooms to rent",
+  title: "HMO rooms to rent near you",
   introduction: "Search rooms in houses in multiple occupation (HMOs), shared homes and specialist accommodation advertised by UK housing providers. Compare location, rent, facilities, availability and referral routes in one place.",
   highlights: [
     { heading: "Search live vacancies", body: "See room-level availability and move-in dates supplied by the provider." },
@@ -15,6 +15,8 @@ export const hmoRoomsContent: LandingPageContent = {
     { heading: "Search for a suitable shared home", paragraphs: ["A suitable room is about more than a postcode. Check the weekly rent, whether bills are included, when the room becomes available, the household arrangement and the facilities you will share.", "RoomsNow also includes supported, transitional and adult social care accommodation. Use the support and referral filters when you need a placement with particular services or an accepted professional referral route."] },
   ],
   faqs: [
+    { question: "How do I find an HMO room near me?", answer: "Enter your town or postcode in the RoomsNow search and choose shared accommodation. You can then narrow the results by weekly cost, bills, facilities and move-in date." },
+    { question: "Can I rent an HMO room on Universal Credit or Housing Benefit?", answer: "Many providers on RoomsNow accept Housing Benefit or the housing costs part of Universal Credit, and each advert says whether it does. Ask the provider what you would pay yourself. Receiving benefits does not guarantee acceptance." },
     { question: "Can I search HMO rooms for free?", answer: "You can browse public RoomsNow accommodation adverts and compare the details supplied by providers. An account is needed for messaging, saving adverts or sending an accommodation request." },
     { question: "Are bills included with an HMO room?", answer: "This varies by property. Each advert can state whether bills are included, along with the weekly rent and available facilities." },
     { question: "Does RoomsNow manage the properties?", answer: "No. RoomsNow is a marketplace connecting people and professional referrers with independent accommodation providers." },
@@ -22,7 +24,7 @@ export const hmoRoomsContent: LandingPageContent = {
     { question: "Do I need references or a guarantor for an HMO room?", answer: "This depends on the provider. Some ask for references, proof of income or a guarantor, and others do not. Check the advert or ask the provider directly before applying." },
     { question: "Can I view an HMO room before paying anything?", answer: "Reputable providers normally let you view a room, or at least answer detailed questions, before you commit to any payment. Be cautious of anyone asking for money before you have seen the property or verified who they are." },
   ],
-  primaryCta: { label: "Search HMO rooms", href: "/search" },
+  primaryCta: { label: "Search HMO rooms", href: "/search?type=SHARED_ACCOMMODATION" },
   secondaryCta: { label: "Advertise an HMO vacancy", href: "/advertise-accommodation" },
   relatedLinks: [
     { label: "HMO rooms in Birmingham", href: "/hmo-rooms-birmingham" },
