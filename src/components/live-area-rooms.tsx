@@ -3,11 +3,13 @@ import { ListingCard } from "@/components/listing-card";
 import { money } from "@/lib/format";
 import type { AreaPageData } from "@/server/area-pages";
 
+type LiveRooms = Pick<AreaPageData, "stats" | "listings">;
+
 /**
  * Live facts and room cards for a landing page. Real, changing numbers are what
  * make a page worth ranking over a look-alike, so every Birmingham landing page shows them.
  */
-export function LiveAreaRooms({ data, heading, searchHref, place = "Birmingham" }: { data: AreaPageData | null; heading: string; searchHref: string; place?: string }) {
+export function LiveAreaRooms({ data, heading, searchHref, place = "Birmingham" }: { data: LiveRooms | null; heading: string; searchHref: string; place?: string }) {
   if (!data || !data.stats.adverts) {
     return (
       <p className="card p-6 text-ink-soft">
@@ -39,7 +41,7 @@ export function LiveAreaRooms({ data, heading, searchHref, place = "Birmingham" 
 }
 
 /** "116 rooms available" for titles; null when there's nothing honest to say. */
-export const roomsFreeLabel = (data: AreaPageData | null) =>
+export const roomsFreeLabel = (data: LiveRooms | null) =>
   data?.stats.roomsFree ? `${data.stats.roomsFree} Room${data.stats.roomsFree === 1 ? "" : "s"} Available` : null;
 
 function Fact({ label, value }: { label: string; value: string }) {

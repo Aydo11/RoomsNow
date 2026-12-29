@@ -202,6 +202,7 @@ export function SiteFooter() {
           title="Looking for a home"
           links={[
             ["HMO rooms to rent", "/hmo-rooms"],
+            ["HMO rooms in Birmingham", "/hmo-rooms-birmingham"],
             ["Supported accommodation", "/supported-accommodation"],
             ["Supported housing by area", "/supported-housing"],
             ["Transitional accommodation", "/transitional-accommodation"],

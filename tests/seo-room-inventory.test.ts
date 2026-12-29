@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { areaStats, filterAreaInventory } from "../src/lib/area-pages";
+import { areaStats, countPlaces, filterAreaInventory, housingBenefitLine } from "../src/lib/area-pages";
 
 test("shared-room landing inventory excludes self-contained homes and unavailable adverts", () => {
   const base = { weeklyRentFrom: 15000, weeklyRentTo: null, housingBenefit: true, billsIncluded: true, supportTypes: [], referralRoutes: [], companyId: "shared-provider" };
@@ -18,4 +18,19 @@ test("shared-room landing inventory excludes self-contained homes and unavailabl
   assert.equal(areaStats(selected).providers, 1);
   assert.deepEqual(filterAreaInventory(listings), listings, "existing area pages retain their default scope");
   assert.deepEqual(filterAreaInventory([], { availableOnly: true }), []);
+});
+
+test("place counts merge spellings, skip blanks and put the biggest first", () => {
+  assert.deepEqual(countPlaces(["Aston", null, "Erdington", "erdington ", ""]), [
+    { name: "Erdington", slug: "erdington", adverts: 2 },
+    { name: "Aston", slug: "aston", adverts: 1 },
+  ]);
+});
+
+test("housing benefit line reads properly for none, one, some and all", () => {
+  const line = (adverts: number, housingBenefit: number) => housingBenefitLine({ adverts, housingBenefit });
+  assert.match(line(3, 0), /^Ask providers/);
+  assert.equal(line(1, 1), "The provider accepts Housing Benefit.");
+  assert.equal(line(5, 3), "3 of 5 adverts accept Housing Benefit.");
+  assert.equal(line(5, 5), "All 5 adverts accept Housing Benefit.");
 });

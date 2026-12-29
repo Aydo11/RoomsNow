@@ -108,6 +108,27 @@ export function areaStats(listings: AreaListing[]): AreaStats {
   };
 }
 
+/** One plain sentence for titles, intros and answers. */
+export function housingBenefitLine({ adverts, housingBenefit }: Pick<AreaStats, "adverts" | "housingBenefit">): string {
+  if (!housingBenefit) return "Ask providers whether they accept Housing Benefit.";
+  if (adverts === 1) return "The provider accepts Housing Benefit.";
+  return `${housingBenefit === adverts ? `All ${adverts}` : `${housingBenefit} of ${adverts}`} adverts accept Housing Benefit.`;
+}
+
+/** How many adverts each place name has, most first. "Aston" and "aston " are one place. */
+export function countPlaces(names: (string | null)[]): { name: string; slug: string; adverts: number }[] {
+  const places = new Map<string, { name: string; slug: string; adverts: number }>();
+  for (const raw of names) {
+    const name = raw?.trim() ?? "";
+    const slug = locationSlug(name);
+    if (!slug) continue;
+    const place = places.get(slug) ?? { name, slug, adverts: 0 };
+    place.adverts += 1;
+    places.set(slug, place);
+  }
+  return [...places.values()].sort((a, b) => b.adverts - a.adverts || a.name.localeCompare(b.name));
+}
+
 export const areaPath = (place: { slug: string }, need?: AreaNeed | null) =>
   need ? `/supported-housing/${place.slug}/${need.slug}` : `/supported-housing/${place.slug}`;
 
